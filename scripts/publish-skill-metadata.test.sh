@@ -70,6 +70,8 @@ elif [[ "$*" = *'repos/'*'/commits/'* ]]; then
   [ "$mode" != wrong-parent ] || base=$commit
   author="${FIXTURE_BOT:-botantler-1[bot]}"
   [ "$mode" != wrong-author ] || author='github-actions[bot]'
+  # The other trusted App is still the wrong author when it was not the observed writer.
+  [ "$mode" != other-app-author ] || author='botantler-2[bot]'
   jq -n --arg sha "$commit" --arg tree "$tree" --arg base "$base" --arg message "$message" --arg mode "$mode" --arg author "$author" '{sha:$sha,
     commit:{tree:{sha:$tree},message:$message,verification:{verified:($mode!="bad-readback-signature"),reason:"valid"}},
     parents:[{sha:$base}],author:{login:$author},committer:{login:"web-flow"}}'
@@ -192,7 +194,7 @@ for mode in wrong-head wrong-writer wrong-repo partial-observation duplicate-obs
   export MODE=$mode
   reject "$mode" before
 done
-for mode in race unsigned partial-write bad-readback-signature wrong-tree wrong-parent moved-ref wrong-author; do
+for mode in race unsigned partial-write bad-readback-signature wrong-tree wrong-parent moved-ref wrong-author other-app-author; do
   fixture
   export MODE=$mode
   reject "$mode" after

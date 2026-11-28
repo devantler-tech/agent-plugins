@@ -124,6 +124,8 @@ jq -es -L "$here" --arg branch "$branch" --arg base "$base" 'include "graphql-ob
   length==1 and (.[0]|graphql_complete and (.data.viewer.login | IN("botantler-1[bot]", "botantler-2[bot]")) and
     (.data.repository|.nameWithOwner=="devantler-tech/agent-plugins" and .isArchived==false and
       .ref.name==$branch and .ref.target.__typename=="Commit" and .ref.target.oid==$base))' "$temp/before" >/dev/null || fail 'writer, repository or expected branch head is unproven'
+# Either App may write, but the readback must name the same App that was observed writing.
+writer=$(jq -r '.data.viewer.login' "$temp/before") || fail 'writer rebind failed'
 current_base=$(git -C "$repo_dir" rev-parse HEAD) || fail 'local HEAD rebind failed'
 current_tree=$(git -C "$repo_dir" write-tree) || fail 'local index rebind failed'
 if [ "$current_base" != "$base" ] || [ "$current_tree" != "$tree" ]; then
@@ -142,10 +144,10 @@ commit=$(jq -esr -L "$here" 'include "graphql-observation";
   then .[0].data.createCommitOnBranch.commit.oid else error("signed publication response incomplete") end' "$temp/created") || fail 'signature response is unproven'
 gh api --hostname github.com "repos/$repo/commits/$commit" >"$temp/commit" || fail 'independent commit readback failed'
 json_object_unique "$temp/commit" || fail 'ambiguous independent commit readback'
-jq -es --arg commit "$commit" --arg base "$base" --arg tree "$tree" --arg message "$message" '
+jq -es --arg commit "$commit" --arg base "$base" --arg tree "$tree" --arg message "$message" --arg writer "$writer" '
   length==1 and (.[0]|.sha==$commit and .commit.verification.verified==true and .commit.verification.reason=="valid" and
     .commit.tree.sha==$tree and (.parents|length)==1 and .parents[0].sha==$base and .commit.message==$message and
-    (.author.login | IN("botantler-1[bot]", "botantler-2[bot]")) and .committer.login=="web-flow")' "$temp/commit" >/dev/null || fail 'signature, actor, parent or complete tree readback mismatch'
+    .author.login==$writer and .committer.login=="web-flow")' "$temp/commit" >/dev/null || fail 'signature, actor, parent or complete tree readback mismatch'
 qualified=$(jq -rn --arg branch "$branch" '$branch|@uri')
 gh api --hostname github.com "repos/$repo/git/ref/heads/$qualified" >"$temp/ref" || fail 'final branch readback failed'
 json_object_unique "$temp/ref" || fail 'ambiguous final branch readback'

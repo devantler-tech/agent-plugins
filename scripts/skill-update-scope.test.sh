@@ -54,7 +54,7 @@ printf '%s\n' "$workflow" | jq -se 'length == 1 and (.[0] |
   .jobs.scope.outputs.pins == "${{ steps.scope.outputs.pins }}" and
   .jobs.update.with.pins == "${{ needs.scope.outputs.pins }}" and
   .jobs.update.permissions == {contents:"write","pull-requests":"write"} and
-  .jobs."bump-versions".permissions == {contents:"read"})' >/dev/null
+  .jobs."bump-versions".permissions == {contents:"read","id-token":"write"})' >/dev/null
 # Releasing a hold is a deliberate, manual act: only a dispatch that sets `unpin`
 # clears pinned metadata, and the scheduled run never does.
 printf '%s\n' "$workflow" | jq -se 'length == 1 and (.[0] |

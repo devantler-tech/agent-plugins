@@ -39,8 +39,21 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=scripts/frontmatter.lib.sh
 source "$REPO_ROOT/scripts/frontmatter.lib.sh"
 
-SYNC_ACTOR="${SYNC_ACTOR:-botantler-1[bot]}"
+# The programmed updater's token comes from the GitHub token broker, which mints from either
+# botantler App, so either may open the sync. Space-separated exact logins.
+SYNC_ACTOR="${SYNC_ACTOR:-botantler-1[bot] botantler-2[bot]}"
 SYNC_BRANCH="${SYNC_BRANCH:-deps/agent-skills-update}"
+
+# is_sync_actor LOGIN: LOGIN is exactly one of the SYNC_ACTOR logins.
+is_sync_actor() {
+  local actor actors
+  # read -a splits on spaces without pathname expansion: `[bot]` is a glob character class.
+  read -r -a actors <<<"$SYNC_ACTOR"
+  for actor in "${actors[@]}"; do
+    [ "$1" = "$actor" ] && return 0
+  done
+  return 1
+}
 
 usage() {
   cat <<'USAGE'
@@ -67,7 +80,8 @@ Environment:
                    "fix it upstream" message that cannot be acted on.
   PR_ACTOR         the login that opened the change  (required, same condition)
   PR_HEAD_BRANCH   the head branch name              (required, same condition)
-  SYNC_ACTOR       override the exempt actor         (default: botantler-1[bot])
+  SYNC_ACTOR       override the exempt actors, space-separated exact logins
+                   (default: botantler-1[bot] botantler-2[bot])
   SYNC_BRANCH      override the exempt branch        (default: deps/agent-skills-update)
                    `<SYNC_BRANCH>-<slug>` is exempt for the one skill with that slug
   GUARD_REPO_DIR   run git against this repo instead of the script's own
@@ -203,8 +217,8 @@ main() {
 
   # BOTH must match. Either alone is forgeable by anyone who can name a branch or
   # who happens to be the App acting on some other branch.
-  if [ "$PR_ACTOR" = "$SYNC_ACTOR" ] && [ "$PR_HEAD_BRANCH" = "$SYNC_BRANCH" ]; then
-    echo "✓ programmed skill sync (${SYNC_ACTOR} on ${SYNC_BRANCH}) — bundled trees are its to write"
+  if is_sync_actor "$PR_ACTOR" && [ "$PR_HEAD_BRANCH" = "$SYNC_BRANCH" ]; then
+    echo "✓ programmed skill sync (${PR_ACTOR} on ${SYNC_BRANCH}) — bundled trees are its to write"
     exit 0
   fi
 
@@ -212,7 +226,7 @@ main() {
   # `<SYNC_BRANCH>-<slug>` and owns exactly ONE skill: the one whose slug that is. It is
   # exempt for that skill only, so a sync PR cannot be used to hand-edit a different skill.
   local sync_slug=""
-  if [ "$PR_ACTOR" = "$SYNC_ACTOR" ] && [ "${PR_HEAD_BRANCH#"${SYNC_BRANCH}-"}" != "$PR_HEAD_BRANCH" ]; then
+  if is_sync_actor "$PR_ACTOR" && [ "${PR_HEAD_BRANCH#"${SYNC_BRANCH}-"}" != "$PR_HEAD_BRANCH" ]; then
     sync_slug="${PR_HEAD_BRANCH#"${SYNC_BRANCH}-"}"
   fi
 
@@ -249,7 +263,7 @@ main() {
 
   if [ "${#offenders[@]}" -eq 0 ]; then
     if [ "${#synced[@]}" -gt 0 ]; then
-      echo "✓ per-skill programmed sync (${SYNC_ACTOR} on ${PR_HEAD_BRANCH}) — its own skill is its to write:"
+      echo "✓ per-skill programmed sync (${PR_ACTOR} on ${PR_HEAD_BRANCH}) — its own skill is its to write:"
       for d in "${synced[@]}"; do printf '  %s\n' "$d"; done
     fi
     if [ "${#retired[@]}" -gt 0 ]; then

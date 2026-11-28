@@ -1,0 +1,14 @@
+---
+# Repository trust policy for .github/workflows/release-please.yaml, served by the GitHub token broker
+# (devantler-tech/monorepo ADR 0020). Only that workflow, on this repository's main branch, may
+# exchange its Actions OIDC token. It grants contents and pull requests write on this repository
+# alone: release-please creates the vX.Y.Z tag and release, and opens or updates the release pull
+# request. It names no App: both botantler Apps may create release tags, so the broker mints from either.
+issuer: https://token.actions.githubusercontent.com
+subject: repo:devantler-tech/agent-plugins:ref:refs/heads/main
+claim_pattern:
+  repository_owner_id: "178524219"
+  job_workflow_ref: devantler-tech/agent-plugins/\.github/workflows/release-please\.yaml@refs/heads/main
+permissions:
+  contents: write
+  pull_requests: write

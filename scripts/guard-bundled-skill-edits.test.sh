@@ -122,6 +122,19 @@ expect 1 'silently revert' 'the sync actor on another branch is NOT exempt'
 ACTOR='someone' BRANCH='deps/agent-skills-update' run "$REF"
 expect 1 'silently revert' 'the sync branch under another actor is NOT exempt'
 
+# The updater's broker token comes from either botantler App, so both are the sync actor.
+ACTOR='botantler-2[bot]' BRANCH='deps/agent-skills-update' run "$REF"
+expect 0 'programmed skill sync' 'botantler-2 on the sync branch is exempt too'
+
+ACTOR='botantler-2[bot]' BRANCH='deps/agent-skills-update-github-skills-github-issues' run "$REF"
+expect 0 'per-skill programmed sync' 'botantler-2 may write its own per-skill sync'
+
+ACTOR='botantler-3[bot]' BRANCH='deps/agent-skills-update' run "$REF"
+expect 1 'silently revert' 'an unlisted bot on the sync branch is NOT exempt'
+
+ACTOR='botantler-1' BRANCH='deps/agent-skills-update' run "$REF"
+expect 1 'silently revert' 'a login that only resembles a sync actor is NOT exempt'
+
 # Per-skill sync PRs (#175): `<SYNC_BRANCH>-<slug>` owns exactly the skill whose slug that is.
 ACTOR='botantler-1[bot]' BRANCH='deps/agent-skills-update-github-skills-github-issues' run "$REF"
 expect 0 'per-skill programmed sync' 'a per-skill sync PR may write its own skill'

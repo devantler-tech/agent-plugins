@@ -56,7 +56,7 @@ jobs:
       contents: write # The shared updater writes the signed skill-sync commits.
       pull-requests: write # The shared updater opens per-skill update proposals.
       id-token: write # lets update-agent-skills-action's shared workflow prove itself to the GitHub token broker
-    uses: devantler-tech/update-agent-skills-action/.github/workflows/update-agent-skills.yaml@3e6065399abc604ab24e1e81bdaea0c3c7dc8a68 # v1.1.0
+    uses: devantler-tech/update-agent-skills-action/.github/workflows/update-agent-skills.yaml@b69a4e3169b679f08ff04cead3c96c4b89aa8809 # v1.2.0
     with:
       dir: ${{ needs.scope.outputs.dir }}
       pr-branch: ${{ needs.scope.outputs.branch }}
@@ -73,8 +73,6 @@ jobs:
       # repo's required CI (a PR opened with GITHUB_TOKEN does not), instead
       # of landing permanently blocked on missing required checks.
       use-app-token: true
-    secrets:
-      APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
 
   # A skill sync changes shipped plugin content, and two repository gates then reject the
   # branch the sync produced. Consumers cache plugins by version, so without a matching

@@ -121,7 +121,7 @@ query='query($branch:String!){viewer{login} repository(owner:"devantler-tech",na
 gh api graphql --hostname github.com -f "query=$query" -f "branch=refs/heads/$branch" >"$temp/before" || fail 'native branch observation failed'
 json_object_unique "$temp/before" || fail 'ambiguous native branch observation'
 jq -es -L "$here" --arg branch "$branch" --arg base "$base" 'include "graphql-observation";
-  length==1 and (.[0]|graphql_complete and .data.viewer.login=="botantler-1[bot]" and
+  length==1 and (.[0]|graphql_complete and (.data.viewer.login | IN("botantler-1[bot]", "botantler-2[bot]")) and
     (.data.repository|.nameWithOwner=="devantler-tech/agent-plugins" and .isArchived==false and
       .ref.name==$branch and .ref.target.__typename=="Commit" and .ref.target.oid==$base))' "$temp/before" >/dev/null || fail 'writer, repository or expected branch head is unproven'
 current_base=$(git -C "$repo_dir" rev-parse HEAD) || fail 'local HEAD rebind failed'
@@ -145,7 +145,7 @@ json_object_unique "$temp/commit" || fail 'ambiguous independent commit readback
 jq -es --arg commit "$commit" --arg base "$base" --arg tree "$tree" --arg message "$message" '
   length==1 and (.[0]|.sha==$commit and .commit.verification.verified==true and .commit.verification.reason=="valid" and
     .commit.tree.sha==$tree and (.parents|length)==1 and .parents[0].sha==$base and .commit.message==$message and
-    .author.login=="botantler-1[bot]" and .committer.login=="web-flow")' "$temp/commit" >/dev/null || fail 'signature, actor, parent or complete tree readback mismatch'
+    (.author.login | IN("botantler-1[bot]", "botantler-2[bot]")) and .committer.login=="web-flow")' "$temp/commit" >/dev/null || fail 'signature, actor, parent or complete tree readback mismatch'
 qualified=$(jq -rn --arg branch "$branch" '$branch|@uri')
 gh api --hostname github.com "repos/$repo/git/ref/heads/$qualified" >"$temp/ref" || fail 'final branch readback failed'
 json_object_unique "$temp/ref" || fail 'ambiguous final branch readback'

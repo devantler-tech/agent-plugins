@@ -68,9 +68,11 @@ elif [[ "$*" = *'repos/'*'/commits/'* ]]; then
   tree=$(cat "$STATE/tree")
   [ "$mode" != wrong-tree ] || tree=$base
   [ "$mode" != wrong-parent ] || base=$commit
-  jq -n --arg sha "$commit" --arg tree "$tree" --arg base "$base" --arg message "$message" --arg mode "$mode" '{sha:$sha,
+  author="${FIXTURE_BOT:-botantler-1[bot]}"
+  [ "$mode" != wrong-author ] || author='github-actions[bot]'
+  jq -n --arg sha "$commit" --arg tree "$tree" --arg base "$base" --arg message "$message" --arg mode "$mode" --arg author "$author" '{sha:$sha,
     commit:{tree:{sha:$tree},message:$message,verification:{verified:($mode!="bad-readback-signature"),reason:"valid"}},
-    parents:[{sha:$base}],author:{login:"botantler-1[bot]"},committer:{login:"web-flow"}}'
+    parents:[{sha:$base}],author:{login:$author},committer:{login:"web-flow"}}'
 elif [[ "$*" = *'/git/ref/'* ]]; then
   commit=$(cat "$STATE/commit")
   [ "$mode" != moved-ref ] || commit=$base
@@ -78,7 +80,7 @@ elif [[ "$*" = *'/git/ref/'* ]]; then
 else
   [ "$mode" != partial-observation ] || { printf '{"data":'; exit; }
   [ "$mode" != wrong-head ] || base=0000000000000000000000000000000000000000
-  viewer='botantler-1[bot]'
+  viewer="${FIXTURE_BOT:-botantler-1[bot]}"
   [ "$mode" != wrong-writer ] || viewer=devantler
   [ "$mode" != wrong-repo ] || repo=devantler-tech/other
   [ "$mode" != duplicate-observation ] || { printf '{"data":{},"data":{}}'; exit; }
@@ -176,13 +178,21 @@ grep -q '^NOOP:' "$STATE/out"
 [ ! -e "$STATE/calls" ]
 printf 'PASS: no-op makes no forge call\n'
 
+# The GitHub token broker mints from either botantler App, so both publish alike.
+fixture
+if ! FIXTURE_BOT='botantler-2[bot]' publish; then
+  cat "$STATE/err" >&2
+  exit 1
+fi
+printf 'PASS: botantler-2 publishes like botantler-1\n'
+
 for mode in wrong-head wrong-writer wrong-repo partial-observation duplicate-observation short-diff short-blob failed-rebind; do
   fixture
   if [ "$mode" = short-diff ]; then fixture full; fi
   export MODE=$mode
   reject "$mode" before
 done
-for mode in race unsigned partial-write bad-readback-signature wrong-tree wrong-parent moved-ref; do
+for mode in race unsigned partial-write bad-readback-signature wrong-tree wrong-parent moved-ref wrong-author; do
   fixture
   export MODE=$mode
   reject "$mode" after

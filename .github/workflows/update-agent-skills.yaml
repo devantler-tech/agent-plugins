@@ -55,6 +55,7 @@ jobs:
     permissions:
       contents: write # The shared updater writes the signed skill-sync commits.
       pull-requests: write # The shared updater opens per-skill update proposals.
+      id-token: write # lets update-agent-skills-action's shared workflow prove itself to the GitHub token broker
     uses: devantler-tech/update-agent-skills-action/.github/workflows/update-agent-skills.yaml@3e6065399abc604ab24e1e81bdaea0c3c7dc8a68 # v1.1.0
     with:
       dir: ${{ needs.scope.outputs.dir }}

@@ -42,7 +42,7 @@
           "executable": true
         }
       ],
-      "entrypointSha256": "91876a518b1f154e4bc1530ca28111d8f88fbe2e5c6890a2de8ec6b7318ecf24",
+      "entrypointSha256": "f8236455b312b3b745c40f449567cbbcbe3c5e71a3f6cd356e9b65c87d3d5b45",
       "updatePolicy": "latest-reviewed-default-branch",
       "providerPolicy": "neutral",
       "refreshTiming": "before-starting-each-run",

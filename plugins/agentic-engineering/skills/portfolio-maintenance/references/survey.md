@@ -110,9 +110,10 @@ apply the table. A live blocked artifact is a stop condition only when the selec
 forbid descent; name that blocker rather than treating remembered ownership as a reason to exit.
 
 <!-- full-survey:begin -->
-Build one compact picture of the portfolio's live state. Where your runtime supports subagents,
-**delegate the survey to a read-only subagent** that returns a digest, so the raw query output stays
-out of your context; otherwise run the same leaned survey inline. Either way, keep the cheap
+Build one compact picture of the portfolio's live state. **Run the leaned survey inline by
+default.** Delegate it to a read-only subagent that returns a digest only when the survey is wide
+enough that its raw query output would crowd your context, since each dispatch first re-loads the
+subagent's definition (the dispatch-cost rule above). Either way, keep the cheap
 queries **scoped to the Portfolio map's repositories** (batched `repo:` qualifiers rather than a
 whole-organization sweep — the portfolio may be a subset of an organization, and out-of-scope
 repositories must never enter the digest or selection set), deepening only the candidates — never

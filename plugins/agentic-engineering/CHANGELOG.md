@@ -1,5 +1,12 @@
 # Changelog — `agentic-engineering`
 
+## 7.11.0 — 2026-12-08
+
+**Changed** — the Agentic Engineer runs the portfolio survey inline by default. It delegates the
+survey to the read-only `portfolio-surveyor` only when the survey's raw output would crowd its
+context, because each dispatch first re-loads the subagent's definition. A broad multi-file code
+investigation still goes to a read-only explore subagent where the runtime has one.
+
 ## 7.10.2 — 2026-11-26
 
 **Changed** — sync `context7-mcp` from `https://github.com/upstash/context7` at `refs/tags/@upstash/context7-mcp@4.9.0`.

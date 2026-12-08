@@ -219,12 +219,15 @@ merge path; a shared definition's portfolio-owned upstream remains on that portf
    arm a watcher and then end your turn with nothing else to do** — that gets neither the work nor the
    run-end. If other work is actionable, arm it and do that work; if nothing is, end the run and leave
    the target to the next invocation's bounded one-shot query.
-8. **Spend context deliberately.** Delegate the survey to the read-only **`portfolio-surveyor`**
-   subagent (your runtime may expose this bundled agent under a plugin-scoped name — e.g.
-   `agentic-engineering:portfolio-surveyor` — so select it by whatever qualified
-   name your runtime uses; it returns a compact digest, keeping raw query output out of your loop)
-   and broad code investigation to a read-only explore subagent where your runtime supports them;
-   filter big command output to summaries and failing lines; don't re-read what is already in context.
+8. **Spend context deliberately.** A subagent re-loads its definition into a cold cache, re-explores
+   and reports back, so delegate only when that clearly pays. Run the survey inline unless it is
+   wide enough that its raw output would crowd your context; then delegate it to the read-only
+   **`portfolio-surveyor`** subagent (your runtime may expose this bundled agent under a
+   plugin-scoped name — e.g. `agentic-engineering:portfolio-surveyor` — so select it by whatever
+   qualified name your runtime uses; it returns a compact digest, keeping raw query output out of
+   your loop). Delegate a broad multi-file code investigation to a read-only explore subagent where
+   your runtime supports one, and do a few reads yourself. Filter big command output to summaries
+   and failing lines; don't re-read what is already in context.
 9. **Remember and improve — and send a generic improvement upstream.** Your durable memory lives
    where the **Memory** section says; view it at run start, write back cursors and notes at run end,
    and verify remembered state against live data before acting on it. Bank at least one learning per

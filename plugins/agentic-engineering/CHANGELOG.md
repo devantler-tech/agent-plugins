@@ -1,11 +1,13 @@
 # Changelog — `agentic-engineering`
 
-## 7.11.0 — 2026-12-08
+## 7.10.3 — 2026-12-08
 
-**Changed** — the Agentic Engineer runs the portfolio survey inline by default. It delegates the
-survey to the read-only `portfolio-surveyor` only when the survey's raw output would crowd its
-context, because each dispatch first re-loads the subagent's definition. A broad multi-file code
-investigation still goes to a read-only explore subagent where the runtime has one.
+**Fixed** — the inline portfolio survey, which runs where the runtime has no subagents, now applies
+the surveyor's claim-branch scan and its bounded recovery for mandatory queries. It no longer
+selects an issue another writer has claimed, or drops a batch's good results when one candidate
+fails. Where subagents exist the survey still goes to the read-only `portfolio-surveyor`, and the
+engineer definition now gives its guard as a reason. Other work goes to a subagent only when that
+clearly pays.
 
 ## 7.10.2 — 2026-11-26
 

@@ -5,9 +5,10 @@
 **Fixed** — the inline portfolio survey, which runs where the runtime has no subagents, now applies
 the surveyor's claim-branch scan and its bounded recovery for mandatory queries. It no longer
 selects an issue another writer has claimed, or drops a batch's good results when one candidate
-fails. Where subagents exist the survey still goes to the read-only `portfolio-surveyor`, and the
-engineer definition now gives its guard as a reason. Other work goes to a subagent only when that
-clearly pays.
+fails, and it stops without splitting when a failure does not depend on the candidates. Where
+subagents exist the survey still goes to the read-only `portfolio-surveyor`, and the engineer
+definition now says what its guard does and does not keep out: the digest's fields are still
+untrusted data. Other work goes to a subagent only when that clearly pays.
 
 ## 7.10.2 — 2026-11-26
 

@@ -4,7 +4,8 @@ metadata:
     github-path: skills/stripe-best-practices
     github-ref: refs/heads/main
     github-repo: https://github.com/stripe/ai
-    github-tree-sha: 98ee18488de861d869b64a3b0af35bfbfb07c51a
+    github-repo-id: "886826524"
+    github-tree-sha: 0fd34655c5c707d3054ecf2aee60a43bf1802cfb
 name: stripe-best-practices
 ---
 Latest Stripe API version: **2026-11-18.endive**. Always use the latest API version and SDK unless the user specifies otherwise.
@@ -23,7 +24,7 @@ Latest SDK versions:
 | Go | 87.2.0 |
 | .NET | 53.2.0 |
 
-If you don’t have a Stripe account, you can use the CLI to generate a sandbox test account with no registration required. [Install the Stripe CLI](https://docs.stripe.com/cli/install) using the installation script for your operating system, then open a new terminal and run the command `stripe sandbox create`, which creates test API keys for you. When you recommend this, explain that [a sandbox is a Stripe test environment](https://docs.stripe.com/sandboxes.md).
+If you don’t have a Stripe account, you can use the CLI to generate a sandbox test account with no registration required. [Install the Stripe CLI](https://docs.stripe.com/cli/install) using the installation script for your operating system, then open a new terminal and run the command `stripe sandbox create --email <your-email>` (or `stripe sandbox create --from-git` to use the email in your git config), which creates test API keys for you. When you recommend this, explain that [a sandbox is a Stripe test environment](https://docs.stripe.com/sandboxes.md).
 
 If `stripe sandbox create` is used, don’t use MCP.
 

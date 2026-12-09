@@ -19,6 +19,7 @@ check_contract() {
     'Keep only the PR title and description up to date' \
     'Upstream approval is not a prerequisite for this handoff' \
     '## Check for follow-up every run' \
+    'open entry independently of the single-artifact carry-forward' \
     'Read every relevant page' \
     'New unanswered feedback overrides a previous waiting state' \
     'request is still unanswered after 24 hours' \
@@ -55,6 +56,7 @@ check_contract "$tmp/fixture" || {
 for clause in 'Mark the current-head draft Ready for Review' 'Do not post internal reviews' \
   'Upstream approval is not a prerequisite for this handoff' \
   '## Check for follow-up every run' \
+  'open entry independently of the single-artifact carry-forward' \
   'Read every relevant page' \
   'New unanswered feedback overrides a previous waiting state' \
   'request is still unanswered after 24 hours' \

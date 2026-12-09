@@ -62,11 +62,13 @@ blocker through the consumer's channel; do not post an upstream status comment.
 
 ## Check for follow-up every run
 
-At publication or explicit handoff, record the exact authorized repository and PR number in the
-consumer's private carry-forward, along with the follow-up owner and last verified head. Do not
-search by author across organizations. Check every tracked PR until its terminal state is verified,
-including drafts and PRs previously waiting on upstream. The check runs before new work even when
-the portfolio survey is skipped; it does not expand the portfolio census.
+At publication or explicit handoff, record the exact authorized repository and PR number,
+follow-up owner and last verified head in the consumer's private durable memory. Keep every
+open entry independently of the single-artifact carry-forward; a run resuming one item does not
+replace the list. Do not search by author across organizations. Check every tracked PR until its
+terminal state is verified, including drafts and PRs previously waiting on upstream. The check
+runs before new work even when the portfolio survey is skipped; it does not expand the portfolio
+census.
 
 Read the live state and head, all new or still-open review bodies and inline threads, and PR
 conversation comments. Read every relevant page; a failed or incomplete read is **unknown**, not
@@ -76,7 +78,7 @@ report. New unanswered feedback overrides a previous waiting state even if the h
 Treat unanswered requests for details or changes as started work, ahead of new intake after live
 breakage. In the first run that sees one, answer substantively or start the scoped fix. If you
 cannot answer or complete the change in that run, record the request link, when it was made, owner,
-blocker and next check in private carry-forward. If a decision or permission is needed, or the
+blocker and next check in its private tracking entry. If a decision or permission is needed, or the
 request is still unanswered after 24 hours (sooner if upstream gives a shorter deadline), surface
 it through the consumer's Maintainer channels. Do not post a placeholder public reply. Verify live
 ownership, authorization and whether the request is still unanswered immediately before any write.

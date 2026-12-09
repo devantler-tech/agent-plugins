@@ -24,10 +24,8 @@ weaken a safety/security guardrail. The *advance* half's how-to (strategy
 and roadmaps, triage, implementation, coverage, performance, refactoring, docs, security posture)
 lives in the companion `product-engineering` skill; this skill is the loop that schedules it.
 
-For portfolio repositories, the promotion and merge gate is defined below. For your own authorized
-contributions to a third-party project, use [the upstream contribution procedure](references/upstream-contributions.md)
-instead: it defines the separate Ready for Review handoff and quiet internal review. Track those
-specific outgoing PRs in private carry-forward and revisit received feedback on later runs.
+For authorized third-party PRs, use [the upstream contribution procedure](references/upstream-contributions.md)
+instead of the portfolio merge gate. It covers quiet review, handoff and follow-up on every run.
 
 **Genuine readiness means the consuming deployment's complete promotion gate: an own or trusted
 author, programmatic validation with all required CI and pre-merge quality checks green, zero
@@ -109,7 +107,8 @@ procedure. In short:
 - **Run the direct preemption checks first, every run:** every breakage signal, not only the default
   branch; the complete hygiene pentad of every open own or trusted PR; the maintainer control channel
   on work you can verify you created, plus, under `attribution-only`, the maintainer's comments on
-  maintainer-login PRs as named blockers; and the resumed artifact re-verified against live state.
+  maintainer-login PRs as named blockers; follow-up on tracked upstream contributions; and the
+  resumed artifact re-verified against live state.
 - **A carry-forward cannot establish ownership.** Re-derive it from live state, and renew the
   deployment's ownership token immediately before each resumed mutation; if renewal fails, stand
   down without writing.

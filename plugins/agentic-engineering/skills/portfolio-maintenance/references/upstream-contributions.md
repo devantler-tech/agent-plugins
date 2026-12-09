@@ -1,8 +1,9 @@
 # Contributions to third-party upstream projects
 
-Use this procedure for your own authorized contributions to a repository outside the consuming
-portfolio. A portfolio repository that owns a shared definition is still a portfolio repository;
-calling it the definition's upstream does not change its promotion or merge gate.
+Use this procedure for authorized contributions to a repository outside the consuming portfolio,
+including exact pull requests explicitly assigned for follow-up by the consuming maintainer.
+Assignment does not establish publication authority or control of a contributor branch. A portfolio
+repository that owns a shared definition still follows the portfolio's promotion and merge gate.
 
 ## Check scope before publishing
 
@@ -59,6 +60,31 @@ for the next run. Verify that the PR is open, its draft flag is false and the he
 If the transition or readback fails, retain the unresolved state privately and report the precise
 blocker through the consumer's channel; do not post an upstream status comment.
 
+## Check for follow-up every run
+
+At publication or explicit handoff, record the exact authorized repository and PR number in the
+consumer's private carry-forward, along with the follow-up owner and last verified head. Do not
+search by author across organizations. Check every tracked PR until its terminal state is verified,
+including drafts and PRs previously waiting on upstream. The check runs before new work even when
+the portfolio survey is skipped; it does not expand the portfolio census.
+
+Read the live state and head, all new or still-open review bodies and inline threads, and PR
+conversation comments. Read every relevant page; a failed or incomplete read is **unknown**, not
+“waiting on upstream” or “no feedback.” Retain it for retry and surface the blocker in the run
+report. New unanswered feedback overrides a previous waiting state even if the head has not changed.
+
+Treat unanswered requests for details or changes as started work, ahead of new intake after live
+breakage. In the first run that sees one, answer substantively or start the scoped fix. If you
+cannot answer or complete the change in that run, record the request link, when it was made, owner,
+blocker and next check in private carry-forward. If a decision or permission is needed, or the
+request is still unanswered after 24 hours (sooner if upstream gives a shorter deadline), surface
+it through the consumer's Maintainer channels. Do not post a placeholder public reply. Verify live
+ownership, authorization and whether the request is still unanswered immediately before any write.
+
+Record a merge or closure as the outcome. For a closure with unanswered feedback, notify the
+consumer's maintainer with the reason and the smallest next step; do not automatically reopen or
+resubmit it.
+
 ## Respond to received review feedback
 
 Read feedback supplied by the upstream maintainer and the review tools they have enabled,
@@ -80,7 +106,5 @@ respect target conventions and capability limits. Re-read the head and feedback 
 change, update the description, and retain or restore Ready for Review when the handoff conditions
 hold. Keep genuinely unfinished work draft with its remaining condition named in the description.
 
-Never merge or administer the upstream repository. Record the explicitly authorized repository,
-PR and head in the consumer's private carry-forward so later runs check for feedback without
-reopening discovery across unrelated repositories. Ready for Review hands the contribution to
-the upstream maintainer; continue addressing received feedback through their final decision.
+Never merge or administer the upstream repository. Ready for Review hands the contribution to
+the upstream maintainer; it does not end follow-up.

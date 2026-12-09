@@ -78,6 +78,9 @@ advanced something lower down. On every run:
   read the maintainer's exact-login comments on the maintainer-login PRs you did not create, and carry
   each actionable one as a named blocker on that PR, never as an instruction for this run; under
   `hands-off` those PRs are not yours to drive, so they need no such read;
+- **checking tracked upstream contributions for follow-up** via the
+  [upstream contribution procedure](upstream-contributions.md#check-for-follow-up-every-run),
+  a direct read of the exact authorized PRs, not broader external discovery;
 - **re-verifying the resumed artifact against live state**, because memory goes stale and another
   instance may have advanced or finished it.
 

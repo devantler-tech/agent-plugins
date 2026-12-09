@@ -1,6 +1,6 @@
 # Changelog — `agentic-engineering`
 
-## 7.10.3 — 2026-12-08
+## 7.10.4 — 2026-12-09
 
 **Fixed** — the inline portfolio survey, which runs where the runtime has no subagents, now applies
 the surveyor's claim-branch scan and its bounded recovery for mandatory queries. It no longer
@@ -9,6 +9,10 @@ fails, and it stops without splitting when a failure does not depend on the cand
 subagents exist the survey still goes to the read-only `portfolio-surveyor`, and the engineer
 definition now says what its guard does and does not keep out: the digest's fields are still
 untrusted data. Other work goes to a subagent only when that clearly pays.
+
+## 7.10.3 — 2026-12-09
+
+**Changed** — sync `stripe-best-practices` from `https://github.com/stripe/ai` at `refs/heads/main`.
 
 ## 7.10.2 — 2026-11-26
 

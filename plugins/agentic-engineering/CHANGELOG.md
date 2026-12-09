@@ -1,5 +1,9 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.3 — 2026-12-09
+
+**Changed** — sync `stripe-best-practices` from `https://github.com/stripe/ai` at `refs/heads/main`.
+
 ## 7.10.2 — 2026-11-26
 
 **Changed** — sync `context7-mcp` from `https://github.com/upstash/context7` at `refs/tags/@upstash/context7-mcp@4.9.0`.

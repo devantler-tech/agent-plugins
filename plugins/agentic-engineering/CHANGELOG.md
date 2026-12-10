@@ -1,5 +1,9 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.4 — 2026-12-10
+
+**Changed** — sync `stripe-best-practices` from `https://github.com/stripe/ai` at `refs/heads/main`.
+
 ## 7.10.3 — 2026-12-09
 
 **Changed** — sync `stripe-best-practices` from `https://github.com/stripe/ai` at `refs/heads/main`.

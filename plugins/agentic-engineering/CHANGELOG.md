@@ -1,5 +1,9 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.5 — 2026-12-11
+
+**Changed** — sync `gitops-cluster-debug` from `https://github.com/fluxcd/agent-skills` at `refs/tags/v0.5.0`.
+
 ## 7.10.4 — 2026-12-10
 
 **Changed** — sync `stripe-best-practices` from `https://github.com/stripe/ai` at `refs/heads/main`.

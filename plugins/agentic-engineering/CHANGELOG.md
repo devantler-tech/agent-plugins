@@ -4,7 +4,9 @@
 
 **Fixed** — the inline portfolio survey, which runs where the runtime has no subagents, now applies
 the surveyor's claim-branch scan and its bounded recovery for mandatory queries, which the survey
-reference states in full, so a skills-only install that ships without the surveyor has them too.
+reference states in full, so a skills-only install that ships without the surveyor has them too, on
+any runtime. Both forms now say that the branch writer's lane decides whether a claim also needs an
+assignment, and the inline form says how a branch stem is normalised against an issue title.
 It no longer selects an issue another writer has claimed, or drops a batch's good results when one
 candidate fails, and it stops without splitting when a failure does not depend on the candidates.
 Where subagents exist the survey still goes to the read-only `portfolio-surveyor`, and the

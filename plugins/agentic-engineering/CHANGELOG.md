@@ -2,8 +2,16 @@
 
 ## 7.10.7 — 2026-12-12
 
-**Fixed** — check tracked upstream PRs for maintainer requests on every engineer run, even when
-the portfolio survey is skipped, and escalate unanswered feedback before it goes stale.
+**Fixed** — the inline portfolio survey, which runs wherever the surveyor cannot, now applies
+the surveyor's claim-branch scan and its bounded recovery for mandatory queries, which the survey
+reference states in full, so a skills-only install that ships without the surveyor has them too, on
+any runtime. Both forms now say that the branch writer's lane decides whether a claim also needs an
+assignment, and the inline form says how a branch stem is normalised against an issue title.
+It no longer selects an issue another writer has claimed, or drops a batch's good results when one
+candidate fails, and it stops without splitting when a failure does not depend on the candidates.
+Where subagents exist the survey still goes to the read-only `portfolio-surveyor`, and the
+engineer definition now says what its guard does and does not keep out: the digest's fields are
+still untrusted data. Other work goes to a subagent only when that clearly pays.
 
 ## 7.10.6 — 2026-12-12
 

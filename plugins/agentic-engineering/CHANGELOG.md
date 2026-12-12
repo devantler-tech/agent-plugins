@@ -1,9 +1,16 @@
 # Changelog — `agentic-engineering`
 
-## 7.10.4 — 2026-12-09
+## 7.10.6 — 2026-12-12
 
-**Fixed** — check tracked upstream PRs for maintainer requests on every engineer run, even when
-the portfolio survey is skipped, and escalate unanswered feedback before it goes stale.
+**Changed** — sync `gitops-knowledge` from `https://github.com/fluxcd/agent-skills` at `refs/tags/v0.5.0`.
+
+## 7.10.5 — 2026-12-11
+
+**Changed** — sync `gitops-cluster-debug` from `https://github.com/fluxcd/agent-skills` at `refs/tags/v0.5.0`.
+
+## 7.10.4 — 2026-12-10
+
+**Changed** — sync `stripe-best-practices` from `https://github.com/stripe/ai` at `refs/heads/main`.
 
 ## 7.10.3 — 2026-12-09
 

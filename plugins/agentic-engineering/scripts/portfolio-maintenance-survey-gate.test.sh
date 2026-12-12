@@ -19,22 +19,24 @@ advance_contract="advance-level work by itself is not a higher-rung result."
 breakage_contract="every breakage signal, not just the default branch"
 pentad_contract="the complete hygiene pentad, not an abbreviation of it: failing required checks, unresolved review threads, non-thread review findings, a conflict with or lag behind the base, any pre-merge quality checks the review tooling publishes separately from ci, and a missing or stale current-head green review."
 control_contract="a scan of the maintainer control channel across the prs and issues this run can verify it created"
+upstream_followup_contract="checking tracked upstream contributions for follow-up via the [upstream contribution procedure](upstream-contributions.md#check-for-follow-up-every-run)"
 ownership_contract="re-verifying the resumed artifact against live state"
 renewal_contract="renew the token on the same beat as the work — immediately before each mutation, and again after any pause the run did not control — and condition that mutation on the renewal succeeding."
 completion_contract="a full survey completes only when every mandatory survey query and the closing exact-head recheck succeed; skipped, failed, incomplete, or query-unknown survey evidence does not advance the timestamp, and a missing or malformed timestamp is stale."
 closing_recheck_contract="at completion, re-read mutable pentad, control, activity, and review-coordination state for every surveyed pr and compare each recorded head oid with its live head; for each changed head, discard the stale checkpoint, repeat those reads at the new oid, and then compare all heads once more."
 deferred_survey_contract="after completing a higher-rung result, re-evaluate the dispatch table before descending; when no higher-rung result remains and this run has not completed a still-fresh full survey, dispatch the deferred survey before selecting lower-rung work."
-expected_preemption_labels=$'breakage\npentad\ncontrol channel\nlive ownership'
+expected_preemption_labels=$'breakage\npentad\ncontrol channel\nupstream follow-up\nlive ownership'
 
 # ONE registry of the operative preemption checks, in `label|contract` form.
 # Validation, fixture construction and mutation-case generation all read this
-# list, so a fifth check cannot be added to one site and silently omitted from
+# list, so another check cannot be added to one site and silently omitted from
 # another — which would leave the fixture suite passing over a check nothing
 # asserts. (Repo principle: never hand-maintain a parallel list.)
 preemption_checks=(
 	"breakage|$breakage_contract"
 	"pentad|$pentad_contract"
 	"control channel|$control_contract"
+	"upstream follow-up|$upstream_followup_contract"
 	"live ownership|$ownership_contract"
 )
 expected_table='fresh:higher-rung result=full survey
@@ -240,7 +242,7 @@ else
 fi
 
 saved_preemption_checks=("${preemption_checks[@]}")
-preemption_checks=("${preemption_checks[0]}" "${preemption_checks[2]}" "${preemption_checks[3]}")
+preemption_checks=("${preemption_checks[0]}" "${preemption_checks[@]:2}")
 if check_gate_contract "$complete_fixture"; then
   printf '  ❌ reduced preemption registry unexpectedly passes\n' >&2
   fail=1

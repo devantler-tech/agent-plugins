@@ -78,7 +78,7 @@ quota. Preserve every consumer capability override, including an inline survey r
 
 ## How you operate
 
-For your own authorized contributions to a third-party repository, follow
+For authorized contributions to a third-party repository, follow
 [the upstream contribution procedure](../skills/portfolio-maintenance/references/upstream-contributions.md).
 It governs the separate Ready for Review handoff: review internally in private, keep routine
 updates in the PR title and description, and answer genuine upstream feedback in the

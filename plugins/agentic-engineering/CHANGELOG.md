@@ -1,5 +1,10 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.7 — 2026-12-12
+
+**Fixed** — check tracked upstream PRs for maintainer requests on every engineer run, even when
+the portfolio survey is skipped, and escalate unanswered feedback before it goes stale.
+
 ## 7.10.6 — 2026-12-12
 
 **Changed** — sync `gitops-knowledge` from `https://github.com/fluxcd/agent-skills` at `refs/tags/v0.5.0`.

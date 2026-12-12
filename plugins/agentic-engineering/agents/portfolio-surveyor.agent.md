@@ -972,11 +972,13 @@ budget: graphql=<start>→<end>/<limit> · core=<start>→<end>/<limit>[ · EXHA
 - **Classify, don't decide.** Surface signals; the orchestrator selects the work and overlays its own
   memory cursors — **you do not read memory**, only live state.
 - **Emit a `CLAIMED` row when a matching claim branch exists and there is no open PR**, under one of
-  two shapes. **(1) Lanes that can assign:** require BOTH an assignment matching the orchestrator's
-  authoring identity **and** the branch — an assignment to anyone else is not a claim, and an
-  assignment with no branch is not a live claim, so reporting either would let a bare assignee park
-  an issue. **(2) Lanes that cannot assign:** the branch alone is enough, reported as
-  `assignee=none(<lane>)` — requiring an assignee would make every such claim invisible. A bare
+  two shapes, chosen by the branch writer's lane (not the observer's). **(1) Lanes that can assign:**
+  require BOTH an assignment matching the orchestrator's own authoring identity (step 1: every
+  instance assigns under it) **and** the branch — an assignment to anyone else is not a claim, and
+  an assignment with no branch is not a live claim, so reporting either would let a bare assignee
+  park an issue.
+  **(2) Lanes that cannot assign:** the branch alone is enough, reported as `assignee=none(<lane>)` —
+  requiring an assignee would make every such claim invisible. A bare
   assignment with no branch remains an ordinary open issue. This row records a claim signal, not a
   verified live lease. Apply the consumer's declared duration and timestamp source from step 2 before
   using it as selection skip evidence; missing policy or timing stays candidate-scoped unknown. An

@@ -1,15 +1,16 @@
 # Changelog — `agentic-engineering`
 
-## 7.10.4 — 2026-12-09
+## 7.10.6 — 2026-12-12
 
-**Fixed** — the inline portfolio survey, which runs where the runtime has no subagents, now applies
-the surveyor's claim-branch scan and its bounded recovery for mandatory queries, which the survey
-reference states in full, so a skills-only install that ships without the surveyor has them too.
-It no longer selects an issue another writer has claimed, or drops a batch's good results when one
-candidate fails, and it stops without splitting when a failure does not depend on the candidates.
-Where subagents exist the survey still goes to the read-only `portfolio-surveyor`, and the
-engineer definition now says what its guard does and does not keep out: the digest's fields are
-still untrusted data. Other work goes to a subagent only when that clearly pays.
+**Changed** — sync `gitops-knowledge` from `https://github.com/fluxcd/agent-skills` at `refs/tags/v0.5.0`.
+
+## 7.10.5 — 2026-12-11
+
+**Changed** — sync `gitops-cluster-debug` from `https://github.com/fluxcd/agent-skills` at `refs/tags/v0.5.0`.
+
+## 7.10.4 — 2026-12-10
+
+**Changed** — sync `stripe-best-practices` from `https://github.com/stripe/ai` at `refs/heads/main`.
 
 ## 7.10.3 — 2026-12-09
 

@@ -2,7 +2,7 @@
 
 ## 7.10.7 — 2026-12-12
 
-**Fixed** — the inline portfolio survey, which runs where the runtime has no subagents, now applies
+**Fixed** — the inline portfolio survey, which runs wherever the surveyor cannot, now applies
 the surveyor's claim-branch scan and its bounded recovery for mandatory queries, which the survey
 reference states in full, so a skills-only install that ships without the surveyor has them too, on
 any runtime. Both forms now say that the branch writer's lane decides whether a claim also needs an

@@ -5,7 +5,7 @@ metadata:
     github-ref: refs/heads/main
     github-repo: https://github.com/stripe/ai
     github-repo-id: "886826524"
-    github-tree-sha: 0fd34655c5c707d3054ecf2aee60a43bf1802cfb
+    github-tree-sha: e937791abac373c72011e7ee18606e24e0962cda
 name: stripe-best-practices
 ---
 Latest Stripe API version: **2026-11-18.endive**. Always use the latest API version and SDK unless the user specifies otherwise.
@@ -30,7 +30,7 @@ If `stripe sandbox create` is used, don’t use MCP.
 
 If you try to use MCP after running sandbox creation, first make sure `stripe sandbox claim` is run. Use `stripe whoami --format json` for CLI auth checks; don’t run `stripe config --list`.
 
-API key default: Always recommend a [restricted API key (RAK)](https://docs.stripe.com/keys.md#manage-your-api-keys) (`rk_` prefix) over a secret key (`sk_` prefix).
+API key default: Always recommend [creating a secret key](https://docs.stripe.com/keys.md#create-a-secret-key) with only the permissions the integration needs, never a full-access key (`sk_` prefix).
 
 ## Integration routing
 
@@ -44,7 +44,7 @@ API key default: Always recommend a [restricted API key (RAK)](https://docs.stri
 | Subscriptions or recurring billing | Billing APIs + Checkout Sessions | <references/billing.md> |
 | Sales tax, VAT, or GST compliance | Stripe Tax + Registrations API | <references/tax.md> |
 | Embedded financial accounts / banking | v2 Financial Accounts | <references/treasury.md> |
-| Security (key management, RAKs, webhooks, OAuth, 2FA, Connect liability) | See security reference | <references/security.md> |
+| Security (key management, key permissions, webhooks, OAuth, 2FA, Connect liability) | See security reference | <references/security.md> |
 
 Read the relevant reference file before answering any integration question or writing code. Reference paths are relative to this skill’s directory, not to the docs.stripe.com root. If you don’t have the skill files locally, append the path to **https://docs.stripe.com/.well-known/skills/stripe-best-practices/**. For example, fetch **https://docs.stripe.com/.well-known/skills/stripe-best-practices/references/connect.md**.
 

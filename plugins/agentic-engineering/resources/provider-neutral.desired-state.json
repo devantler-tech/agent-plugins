@@ -76,7 +76,7 @@
       "portfolio-surveyor": {
         "enabled": true,
         "mode": "delegated-read-only",
-        "definitionSha256": "6e34f00c1eb198df7b63ebbc7c74b80c459ea89a6bec23cb3346cd12f28b3d12"
+        "definitionSha256": "efecfe7e450e96ff28c42525d5db88dbf20d65d5618361e6b8de0f7d2b8e822c"
       },
       "agent-improver": {
         "enabledWhen": "Both optional consumer contract sections are present",

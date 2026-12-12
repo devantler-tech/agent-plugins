@@ -127,11 +127,11 @@ execution* section are the complete form.
   title. To normalise, strip area prefixes and hyphens and fold predictable spelling variants (such
   as `our` to `or`) on both sides. Never gate this scan on assignees. The branch writer's lane, not
   yours, decides which claim shape applies. When that lane can assign, a claim needs both an
-  assignment to that lane's authoring identity and the branch: an assignment to anyone else, or an
-  assignment with no branch, leaves the issue ordinary open work. When the branch writer's lane
-  cannot assign, the branch alone is the claim. Judge a claim live or expired only by the lease
-  duration and timestamp source that Writer namespaces or its Claim protocol declares; a missing
-  policy or timestamp makes that issue's claim `QUERY-UNKNOWN`.
+  assignment to your authoring identity, which every instance assigns under, and the branch: an
+  assignment to anyone else, or an assignment with no branch, leaves the issue ordinary open work.
+  When the branch writer's lane cannot assign, the branch alone is the claim. Judge a claim live or
+  expired only by the lease duration and timestamp source that Writer namespaces or its Claim
+  protocol declares; a missing policy or timestamp makes that issue's claim `QUERY-UNKNOWN`.
 - **Mandatory-query recovery.** Run mandatory queries in deterministic batches of at most eight
   candidates, and keep every successful batch. Split a failed batch into two contiguous halves,
   recursively, and mark only a failed single candidate `QUERY-UNKNOWN`. A failure that does not

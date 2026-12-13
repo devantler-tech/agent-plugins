@@ -2,19 +2,15 @@
 # Exercise changelog generation and the publication gate in real temporary repositories.
 set -euo pipefail
 script="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/plugin-changelog.sh"
+# shellcheck source=scripts/changelog-fixture.shlib
+source "${script%/*}/changelog-fixture.shlib"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 passed=0
 # Build two plugins with tracked provenance; no network or global configuration is used.
 fixture() {
-  dir=$(mktemp -d "$work/case.XXXXXX")
-  git -C "$dir" init -q -b main
-  git -C "$dir" config user.name Test
-  git -C "$dir" config user.email test@example.invalid
-  git -C "$dir" config commit.gpgsign false
+  dir=$(changelog_fixture_init "$work")
   for plugin in alpha beta; do
-    mkdir -p "$dir/plugins/$plugin/skills/example" "$dir/plugins/$plugin/.claude-plugin"
-    printf '{"version":"1.2.3"}\n' >"$dir/plugins/$plugin/.claude-plugin/plugin.json"
     cat >"$dir/plugins/$plugin/skills/example/SKILL.md" <<'MD'
 ---
 name: example

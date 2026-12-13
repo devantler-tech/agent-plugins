@@ -10,6 +10,8 @@
 set -Eeuo pipefail
 
 plugin_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=plugins/agentic-engineering/scripts/contract-test.shlib
+source "$plugin_root/scripts/contract-test.shlib"
 agent="$plugin_root/agents/agentic-engineer.agent.md"
 surveyor="$plugin_root/agents/portfolio-surveyor.agent.md"
 skill_dir="$plugin_root/skills/portfolio-maintenance"
@@ -94,19 +96,6 @@ forbidden_clauses=(
   "goes to the maintainer"
 )
 
-normalize() {
-  LC_ALL=C awk '{
-		line=tolower($0)
-		gsub(/\*/, "", line)
-		gsub(/[[:space:]]+/, " ", line)
-		gsub(/^[[:space:]]+|[[:space:]]+$/, "", line)
-		if (line != "") printf "%s ", line
-	}
-	# One terminated line, so an awk pass that removes nothing reproduces it byte for byte and the
-	# "found nothing to remove" guard below can actually fire.
-	END { printf "\n" }' "$1"
-}
-
 # check <file> <clause>... — exit 0 when every clause is present and no forbidden one is.
 check() {
   local file="$1" text clause
@@ -125,23 +114,6 @@ check() {
 # in references/survey.md. Check the text an agent reads by following those links: the skill with
 # each reference inserted after the first line that links it. A dropped link or an emptied reference
 # removes the clauses, so the check fails closed.
-linked_skill() { # skill-dir output reference...
-  local dir="$1" out="$2"
-  shift 2
-  LC_ALL=C awk -v dir="$dir" -v refs="$*" '
-		BEGIN { n = split(refs, ref, " ") }
-		{
-			print
-			for (i = 1; i <= n; i++) {
-				if (!done[i] && index($0, "](" ref[i] ")")) {
-					while ((getline line < (dir "/" ref[i])) > 0) print line
-					close(dir "/" ref[i])
-					done[i] = 1
-				}
-			}
-		}
-	' "$dir/SKILL.md" >"$out"
-}
 
 fail=0
 for f in "$agent" "$surveyor" "$skill_dir/SKILL.md" "$skill_dir/references/driving-prs.md" "$skill_dir/references/survey.md"; do

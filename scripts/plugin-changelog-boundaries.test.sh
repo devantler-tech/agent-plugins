@@ -1,19 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 script="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/plugin-changelog.sh"
+# shellcheck source=scripts/changelog-fixture.shlib
+source "${script%/*}/changelog-fixture.shlib"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 failed=0
 # Make real committed plugin history; fake only one external observation per failure case.
 fixture() {
-  dir=$(mktemp -d "$work/case.XXXXXX")
-  git -C "$dir" init -q -b main
-  git -C "$dir" config user.name Test
-  git -C "$dir" config user.email test@example.invalid
-  git -C "$dir" config commit.gpgsign false
+  dir=$(changelog_fixture_init "$work")
   for plugin in alpha beta; do
-    mkdir -p "$dir/plugins/$plugin/skills/example" "$dir/plugins/$plugin/.claude-plugin"
-    printf '{"version":"1.2.3"}\n' >"$dir/plugins/$plugin/.claude-plugin/plugin.json"
     printf '%s\n' '---' 'name: example' 'metadata:' '  github-repo: https://github.com/example/fixture-skills' '  github-ref: refs/tags/v1.0.0' '---' 'Example.' >"$dir/plugins/$plugin/skills/example/SKILL.md"
     printf '## 1.2.3 — 2026-01-01\n\nOriginal history.\n' >"$dir/plugins/$plugin/CHANGELOG.md"
   done

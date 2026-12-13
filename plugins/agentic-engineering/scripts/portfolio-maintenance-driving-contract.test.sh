@@ -14,6 +14,8 @@
 set -Eeuo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../skills" && pwd)"
+# shellcheck source=plugins/agentic-engineering/scripts/contract-test.shlib
+source "$repo_root/../scripts/contract-test.shlib"
 skill="$repo_root/portfolio-maintenance/SKILL.md"
 tmp="$(mktemp -d)"
 # Bash 3.2 can report an errexit abort as success once an EXIT trap has run, so the
@@ -38,19 +40,6 @@ forbidden_clauses=(
   "a pr you have no record of creating is not yours: leave it hands-off"
 )
 
-normalize() {
-  LC_ALL=C awk '{
-		line=tolower($0)
-		gsub(/\*/, "", line)
-		gsub(/[[:space:]]+/, " ", line)
-		gsub(/^[[:space:]]+|[[:space:]]+$/, "", line)
-		if (line != "") printf "%s ", line
-	}
-	# One terminated line, so an awk pass that removes nothing reproduces it byte for byte and the
-	# "found nothing to remove" guard below can actually fire.
-	END { printf "\n" }' "$1"
-}
-
 # check <file> — exit 0 when every required clause is present and no forbidden one is.
 check() {
   local text clause
@@ -68,23 +57,6 @@ check() {
 # live, in references/survey.md. Check the text an agent reads by following that link: the skill with
 # the reference inserted after the first line that links it. A dropped link or an emptied reference
 # removes the clauses, so the check fails closed.
-linked_skill() { # skill-dir output reference...
-  local dir="$1" out="$2"
-  shift 2
-  LC_ALL=C awk -v dir="$dir" -v refs="$*" '
-		BEGIN { n = split(refs, ref, " ") }
-		{
-			print
-			for (i = 1; i <= n; i++) {
-				if (!done[i] && index($0, "](" ref[i] ")")) {
-					while ((getline line < (dir "/" ref[i])) > 0) print line
-					close(dir "/" ref[i])
-					done[i] = 1
-				}
-			}
-		}
-	' "$dir/SKILL.md" >"$out"
-}
 
 fail=0
 [ -r "$skill" ] || {

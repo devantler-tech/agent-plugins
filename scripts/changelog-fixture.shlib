@@ -1,0 +1,16 @@
+# shellcheck shell=bash
+
+# Initialize a temporary fixture with the two plugin manifests used by the changelog tests.
+changelog_fixture_init() {
+  local dir plugin
+  dir=$(mktemp -d "$1/case.XXXXXX") || return 1
+  git -C "$dir" init -q -b main || return 1
+  git -C "$dir" config user.name Test || return 1
+  git -C "$dir" config user.email test@example.invalid || return 1
+  git -C "$dir" config commit.gpgsign false || return 1
+  for plugin in alpha beta; do
+    mkdir -p "$dir/plugins/$plugin/skills/example" "$dir/plugins/$plugin/.claude-plugin" || return 1
+    printf '{"version":"1.2.3"}\n' >"$dir/plugins/$plugin/.claude-plugin/plugin.json" || return 1
+  done
+  printf '%s\n' "$dir"
+}

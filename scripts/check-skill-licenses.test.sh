@@ -24,7 +24,7 @@ fixture() {
   local root=$work/$1
   rm -rf "$root"
   mkdir -p "$root/scripts" "$root/docs" "$root/plugins/alpha/resources"
-  cp "$here/check-skill-licenses.sh" "$here/frontmatter.lib.sh" "$here/frontmatter.awk" "$root/scripts/"
+  cp "$here/check-skill-licenses.sh" "$here/frontmatter.shlib" "$here/frontmatter.awk" "$root/scripts/"
   skill "$root" alpha ours devantler-tech/fixture-skills Apache-2.0
   skill "$root" alpha theirs example/skills MIT
   skill "$root" alpha other example/skills

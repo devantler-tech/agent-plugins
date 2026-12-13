@@ -25,9 +25,9 @@ takes a single manual dispatch of the updater with `unpin` set. That run propose
 skill pinned in its metadata, including `check-skills` at its release tag: close the proposal for
 any pin that should stay.
 
-Files ending in `.test.sh` contain regression cases. Shared `.lib.sh`, `.jq`, `.cjs` and Go
-files support the helpers; they are not all standalone commands. Follow the calling script's
-header rather than running each file in the directory.
+Files ending in `.test.sh` contain regression cases. Entry points and tests are executable.
+Scripts load the shared `.shlib` files with `source` and ShellCheck lints them alongside the
+entry points. The calling script's header describes its arguments and safeguards.
 
 The skill updater publishes digest, version and release-note follow-ups together through
 [`publish-skill-metadata.sh`](../scripts/publish-skill-metadata.sh). It uses the existing App's

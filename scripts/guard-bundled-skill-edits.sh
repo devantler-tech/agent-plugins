@@ -36,8 +36,8 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# shellcheck source=scripts/frontmatter.lib.sh
-source "$REPO_ROOT/scripts/frontmatter.lib.sh"
+# shellcheck source=scripts/frontmatter.shlib
+source "$REPO_ROOT/scripts/frontmatter.shlib"
 
 # The programmed updater's token comes from the GitHub token broker, which mints from either
 # botantler App, so either may open the sync. Space-separated exact logins.

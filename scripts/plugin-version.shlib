@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+# shellcheck shell=bash
 # Cache versions use the same bounded, canonical stable syntax as marketplace releases.
 plugin_version_library_dir=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 # Observe the current checkout without inherited repository selectors or object substitutions.
@@ -16,8 +16,8 @@ plugin_version_history() {
   if [ -z "$grafts" ] || [ -s "$grafts" ]; then
     echo '::error::Grafted history is unsupported.' >&2; return 1
   fi
-  # shellcheck source=scripts/complete-clone.lib.sh
-  . "$plugin_version_library_dir/complete-clone.lib.sh"
+  # shellcheck source=scripts/complete-clone.shlib
+  . "$plugin_version_library_dir/complete-clone.shlib"
   assert_complete_clone_config
 }
 # Print one canonical version only when the manifest has one identity and version key.

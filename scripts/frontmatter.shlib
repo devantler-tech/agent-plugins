@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+# shellcheck shell=bash
 # Shared minimum header observation; never examine instruction bodies for metadata.
 FRONTMATTER_PARSER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/frontmatter.awk"
 frontmatter_has_value() {

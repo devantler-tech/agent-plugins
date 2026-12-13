@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+# shellcheck shell=bash
 # Observe one complete JSON value without erasing repeated decoded keys.
 json_source_retain() {
   local data='' converted status=0 i=0 length in_string=0 char hex low backslash=$'\\'

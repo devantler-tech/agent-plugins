@@ -31,12 +31,12 @@ README="docs/plugins.md"
 
 # Digest helpers are shared with the desired-state digest generator, so the value this
 # gate demands and the value that generator writes cannot drift apart. See
-# scripts/sha256.lib.sh.
-# shellcheck source=scripts/sha256.lib.sh
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/sha256.lib.sh"
+# scripts/sha256.shlib.
+# shellcheck source=scripts/sha256.shlib
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/sha256.shlib"
 validator_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-# shellcheck source=scripts/json-object.lib.sh
-source "$validator_dir/json-object.lib.sh"
+# shellcheck source=scripts/json-object.shlib
+source "$validator_dir/json-object.shlib"
 
 # Consumers read only a retained complete inventory. Process substitutions hide
 # producer failures from their loops, including failures after valid partial output.
@@ -311,8 +311,8 @@ validate_mcp_json() {
 # it. An empty, quoted-empty (`""`/`''`), comment-only (`# …`), or bare-block-indicator value
 # with no body is rejected, and a file with no frontmatter yields no match. Staying awk-only
 # (no yq dependency), mirroring validate_skill_provenance.
-# shellcheck source=scripts/frontmatter.lib.sh
-source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/frontmatter.lib.sh"
+# shellcheck source=scripts/frontmatter.shlib
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/frontmatter.shlib"
 
 # A bundled custom-agents resource (ADR 0001 §D1/§D3): an agents/ directory must hold at least
 # one agents/*.agent.md, and every agent file must carry YAML frontmatter with a non-empty 'name'

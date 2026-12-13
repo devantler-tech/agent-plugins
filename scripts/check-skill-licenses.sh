@@ -20,8 +20,8 @@
 # skills could not be enumerated.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-# shellcheck source=scripts/frontmatter.lib.sh
-source "$here/frontmatter.lib.sh"
+# shellcheck source=scripts/frontmatter.shlib
+source "$here/frontmatter.shlib"
 cd "${1:-$here/..}"
 
 catalogue=docs/plugins.md

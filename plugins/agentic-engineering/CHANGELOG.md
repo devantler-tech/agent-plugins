@@ -3,6 +3,7 @@
 ## 7.10.8 — 2026-12-13
 
 **Fixed** — normalize Markdown tables and spacing in authored agent and skill documentation.
+Bundled shell commands and tests now carry their executable permission in Git.
 
 ## 7.10.7 — 2026-12-12
 

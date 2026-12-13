@@ -156,7 +156,7 @@ exit "$rc"
 STUB
 chmod +x "$root/bin/mv" "$root/bin/cmp"
 rc=0
-(cd "$root" && PATH="$root/bin:$PATH" REAL_MV="$real_mv" REAL_CMP="$(command -v cmp)" FAULT_ROOT="$root" ATOMIC_LIB="$plugins/scripts/atomic-write.lib.sh" bash "$bump" alpha patch) > "$work/out" 2>&1 || rc=$?
+(cd "$root" && PATH="$root/bin:$PATH" REAL_MV="$real_mv" REAL_CMP="$(command -v cmp)" FAULT_ROOT="$root" ATOMIC_LIB="$plugins/scripts/atomic-write.shlib" bash "$bump" alpha patch) > "$work/out" 2>&1 || rc=$?
 label='rollback interleaving reaches the supported second writer'; check test -f "$root/second-status"
 label='supported second writer cannot enter the recovery window'; check test "$(cat "$root/second-status")" -ne 0
 label='writer refusal identifies the shared lock'; check grep -Fq 'Generated writes are already locked' "$root/second-output"
@@ -194,7 +194,7 @@ printf '%s\0%s\0%s\0' plugins/alpha/.claude-plugin/plugin.json "$root/planned-so
 printf 'concurrent second target\n' > "$root/.claude-plugin/marketplace.json"
 cp "$root/.claude-plugin/marketplace.json" "$root/concurrent-second"
 rc=0
-(cd "$root" && bash -c '. "$1"; atomic_write_batch stale-plan' _ "$plugins/scripts/atomic-write.lib.sh") > "$work/out" 2>&1 || rc=$?
+(cd "$root" && bash -c '. "$1"; atomic_write_batch stale-plan' _ "$plugins/scripts/atomic-write.shlib") > "$work/out" 2>&1 || rc=$?
 label='stale later destination refuses publication'; check test "$rc" -ne 0
 label='stale later destination leaves the first target unchanged'; check cmp -s "$root/first-observed" "$root/plugins/alpha/.claude-plugin/plugin.json"
 label='stale later destination preserves the foreign update'; check cmp -s "$root/concurrent-second" "$root/.claude-plugin/marketplace.json"
@@ -206,14 +206,14 @@ printf '%s\0%s\0%s\0' plugins/alpha/CHANGELOG.md "$root/planned-source" '' > "$r
 printf 'concurrent release notes\n' > "$root/plugins/alpha/CHANGELOG.md"
 cp "$root/plugins/alpha/CHANGELOG.md" "$root/concurrent-log"
 rc=0
-(cd "$root" && bash -c '. "$1"; atomic_write_batch new-plan true' _ "$plugins/scripts/atomic-write.lib.sh") > "$work/out" 2>&1 || rc=$?
+(cd "$root" && bash -c '. "$1"; atomic_write_batch new-plan true' _ "$plugins/scripts/atomic-write.shlib") > "$work/out" 2>&1 || rc=$?
 label='concurrent creation refuses an absent-target plan'; check test "$rc" -ne 0
 label='concurrent creation preserves foreign release notes'; check cmp -s "$root/concurrent-log" "$root/plugins/alpha/CHANGELOG.md"
 version_fixture
 printf 'new release notes\n' > "$root/planned-source"
 printf '%s\0%s\0%s\0' plugins/alpha/CHANGELOG.md "$root/planned-source" '' > "$root/new-plan"
 rc=0
-(cd "$root" && bash -c '. "$1"; atomic_write_batch new-plan true' _ "$plugins/scripts/atomic-write.lib.sh") > "$work/out" 2>&1 || rc=$?
+(cd "$root" && bash -c '. "$1"; atomic_write_batch new-plan true' _ "$plugins/scripts/atomic-write.shlib") > "$work/out" 2>&1 || rc=$?
 label='an uncontended absent destination remains supported'; check test "$rc" -eq 0
 label='an uncontended new file contains the planned bytes'; check cmp -s "$root/planned-source" "$root/plugins/alpha/CHANGELOG.md"
 
@@ -233,7 +233,7 @@ printf 'wrong parent bytes\n' > "$root/plugins/alpha/staging/source"
 cp "$root/plugins/alpha/.claude-plugin/plugin.json" "$root/staging/original"
 printf '%s\0%s\0%s\0' plugins/alpha/.claude-plugin/plugin.json staging/source staging/original > "$root/relative-plan"
 rc=0
-(cd "$root" && bash -c '. "$1"; atomic_write_batch relative-plan' _ "$plugins/scripts/atomic-write.lib.sh") > "$work/out" 2>&1 || rc=$?
+(cd "$root" && bash -c '. "$1"; atomic_write_batch relative-plan' _ "$plugins/scripts/atomic-write.shlib") > "$work/out" 2>&1 || rc=$?
 label='relative staging source stays bound to caller root'; check test "$rc" -eq 0
 label='relative staging cannot publish a destination-parent impostor'; check cmp "$root/staging/source" "$root/plugins/alpha/.claude-plugin/plugin.json"
 
@@ -257,7 +257,7 @@ exec "$REAL_CP" "$@"
 STUB
 chmod +x "$root/bin/cp"
 rc=0
-(cd "$root" && PATH="$root/bin:$PATH" RACE_ROOT="$root" RACE_OUTSIDE="$outside" RACE_FLAG="$work/moved-flag" REAL_CP="$(command -v cp)" REAL_MV="$(command -v mv)" bash -c '. "$1"; atomic_write_batch moved-plan' _ "$plugins/scripts/atomic-write.lib.sh") > "$work/out" 2>&1 || rc=$?
+(cd "$root" && PATH="$root/bin:$PATH" RACE_ROOT="$root" RACE_OUTSIDE="$outside" RACE_FLAG="$work/moved-flag" REAL_CP="$(command -v cp)" REAL_MV="$(command -v mv)" bash -c '. "$1"; atomic_write_batch moved-plan' _ "$plugins/scripts/atomic-write.shlib") > "$work/out" 2>&1 || rc=$?
 label='moved checkout refuses publication'; check test "$rc" -ne 0
 label='moved checkout leaves external destination untouched'; check cmp "$outside/plugins/alpha/.claude-plugin/plugin.json" "$root.owned/plugins/alpha/.claude-plugin/plugin.json"
 label='moved checkout retains its original for recovery'; check test "$(find "$root.owned" -name '*.original.*' | wc -l | tr -d ' ')" -eq 1

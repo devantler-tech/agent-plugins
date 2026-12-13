@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+# shellcheck shell=bash
 # Replace a validated NUL-triple (destination, staged source, observed original) batch without
 # truncating live files. Helpers share one checkout-root lock through snapshots,
 # replacement and recovery. Uncontended originals are restored; a conflict or

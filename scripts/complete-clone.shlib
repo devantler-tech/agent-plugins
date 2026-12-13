@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+# shellcheck shell=bash
 # A successful no-match is distinct from an unreadable config query.
 clone_config_observation() {
   local result status=0

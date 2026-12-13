@@ -5,17 +5,17 @@
 # The writer reads working-tree versions after bump-plugin-version.sh. The gate reads commits.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-# shellcheck source=scripts/marketplace-git-context.lib.sh
-source "$here/marketplace-git-context.lib.sh"
+# shellcheck source=scripts/marketplace-git-context.shlib
+source "$here/marketplace-git-context.shlib"
 marketplace_git_context
-# shellcheck source=scripts/plugin-version.lib.sh
-source "$here/plugin-version.lib.sh"
-# shellcheck source=scripts/json-object.lib.sh
-source "$here/json-object.lib.sh"
-# shellcheck source=scripts/atomic-write.lib.sh
-source "$here/atomic-write.lib.sh"
-# shellcheck source=scripts/frontmatter.lib.sh
-source "$here/frontmatter.lib.sh"
+# shellcheck source=scripts/plugin-version.shlib
+source "$here/plugin-version.shlib"
+# shellcheck source=scripts/json-object.shlib
+source "$here/json-object.shlib"
+# shellcheck source=scripts/atomic-write.shlib
+source "$here/atomic-write.shlib"
+# shellcheck source=scripts/frontmatter.shlib
+source "$here/frontmatter.shlib"
 mode=${1:-}
 base_ref=${2:-}
 fail() { printf 'plugin-changelog: %s\n' "$*" >&2; exit 1; }

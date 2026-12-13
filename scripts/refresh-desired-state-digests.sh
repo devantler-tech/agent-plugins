@@ -9,7 +9,7 @@
 # re-running the sync fixes it. Only a hand edit did, and a hand edit on a generated
 # branch is force-pushed away on the next sync with no signal that it happened.
 #
-# The digest helpers are sourced from scripts/sha256.lib.sh, the same file
+# The digest helpers are sourced from scripts/sha256.shlib, the same file
 # validate-manifests.sh sources, so the value written here and the value demanded
 # there cannot drift apart.
 #
@@ -26,10 +26,10 @@
 #   2  usage error, or a required tool is unavailable
 set -euo pipefail
 
-# shellcheck source=scripts/sha256.lib.sh
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/sha256.lib.sh"
-# shellcheck source=scripts/atomic-write.lib.sh
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/atomic-write.lib.sh"
+# shellcheck source=scripts/sha256.shlib
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/sha256.shlib"
+# shellcheck source=scripts/atomic-write.shlib
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/atomic-write.shlib"
 
 mode="write"
 case "${1-}" in

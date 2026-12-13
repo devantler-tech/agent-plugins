@@ -18,8 +18,8 @@
 # Fail-closed: an unresolvable ref is an error, never a pass — a shallow checkout must not
 # silently downgrade this gate to a no-op.
 set -euo pipefail
-# shellcheck source=scripts/plugin-version.lib.sh
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/plugin-version.lib.sh"
+# shellcheck source=scripts/plugin-version.shlib
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/plugin-version.shlib"
 plugin_version_git_context
 plugin_version_history || exit 1
 

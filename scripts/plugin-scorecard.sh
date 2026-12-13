@@ -8,8 +8,8 @@ set -euo pipefail
 umask 077
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=$(dirname "$here")
-# shellcheck source=scripts/json-object.lib.sh
-. "$here/json-object.lib.sh"
+# shellcheck source=scripts/json-object.shlib
+. "$here/json-object.shlib"
 fail() { printf 'plugin scorecard: UNKNOWN - %s\n' "$1" >&2; exit 2; }
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

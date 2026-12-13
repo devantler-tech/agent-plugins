@@ -3,8 +3,8 @@
 # Fetch public Git objects only; never check out or execute upstream code.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-# shellcheck source=scripts/frontmatter.lib.sh
-source "$here/frontmatter.lib.sh"
+# shellcheck source=scripts/frontmatter.shlib
+source "$here/frontmatter.shlib"
 unknown() { printf 'Matt Pocock license: incomplete observation\n' >&2; exit 2; }
 reject() { printf 'Matt Pocock license: %s\n' "$1" >&2; exit 1; }
 [[ $# == 1 && -f $1 && ! -L $1 ]] || unknown

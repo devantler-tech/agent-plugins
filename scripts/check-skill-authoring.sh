@@ -31,8 +31,8 @@
 set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-# shellcheck source=scripts/frontmatter.lib.sh
-. "$here/frontmatter.lib.sh"
+# shellcheck source=scripts/frontmatter.shlib
+. "$here/frontmatter.shlib"
 
 unusable() {
   printf 'check-skill-authoring: %s\n' "$*" >&2

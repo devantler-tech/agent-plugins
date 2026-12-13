@@ -47,8 +47,8 @@ unknown() {
   exit 2
 }
 
-# shellcheck source=scripts/json-object.lib.sh
-. "$helper_dir/json-object.lib.sh" || unknown 'cannot load the complete JSON observer'
+# shellcheck source=scripts/json-object.shlib
+. "$helper_dir/json-object.shlib" || unknown 'cannot load the complete JSON observer'
 
 # Build only the installed observer; inspected packages are never compiled or executed.
 ensure_decoder() {

@@ -47,7 +47,7 @@ Their documented interfaces are supported here; none establishes an independent 
 | [`gh-json-go/main.go`](../scripts/gh-json-go/main.go) | The guidance guard builds this installed decoder and passes retained Go source; CI also runs its tests | Retain Go for syntax/literal interpretation, using the standard library. It decodes source as data; it never builds the inspected package. |
 | [`plugin-changelog.sh`](../scripts/plugin-changelog.sh) | Skill update writes notes; CI checks notes for changed plugin versions | Keep version/changelog policy here, reuse the locked CommonMark decoder for heading syntax rather than duplicating that grammar. |
 | [`refresh-desired-state-digests.sh`](../scripts/refresh-desired-state-digests.sh) | Skill update recomputes declared resource digests; maintainers can check without writing | The writer must share hashing rules with the manifest validator; keep both under one repository owner. |
-| [`sha256.lib.sh`](../scripts/sha256.lib.sh) | The validator and digest writer source the same hashing functions | Keep local sharing. Two callers within the marketplace are one product need, not evidence for a separate hashing library. |
+| [`sha256.shlib`](../scripts/sha256.shlib) | The validator and digest writer source the same hashing functions | Keep local sharing. Two callers within the marketplace are one product need, not evidence for a separate hashing library. |
 | [`install-skills-ref.sh`](../scripts/install-skills-ref.sh) | Each spec-validation job installs the pinned skill validator with bounded recovery | Keep the CI dependency wrapper and its existing installer. Installing a validator is not independent product demand. |
 
 ## Marketplace release tools

@@ -18,21 +18,63 @@ fail() {
 # or another review lane does not establish the operative rule for this lane.
 scope() {
   case "$1" in
-    budget) START='### 0. Budget sample'; END='### 1. Open PRs' ;;
-    claims) START='### 2. Claim branches'; END='### 3. Short-circuit' ;;
-    automation) START='### 3. Short-circuit'; END='### 3a. Maintainer-login' ;;
-    hygiene) START='### 3b. Hygiene pentad'; END='### 3c. (e) Green-review' ;;
-    green_review) START='### 3c. (e) Green-review'; END='**Connector lane.**' ;;
-    connector) START='**Connector lane.**'; END='**Check-run lane.**' ;;
-    check_run) START='**Check-run lane.**'; END=$'**`self@<sha>`**' ;;
-    exemption) START='### 3d. Programmed-bot'; END='### 3e. Review coordination' ;;
-    pagination) START='### 6. Reconcile the repo set'; END='## Return —' ;;
-    reporting) START='## Return —'; END='## Survey digest —' ;;
-    digest_budget) START='## Survey digest —'; END='### Operate' ;;
-    digest_operate) START='### Operate'; END='### Advance' ;;
-    digest_advance) START='### Advance'; END='### Digest rules' ;;
-    digest_rules) START='### Digest rules'; END='' ;;
-    *) fail "unknown test scope: $1" ;;
+  budget)
+    START='### 0. Budget sample'
+    END='### 1. Open PRs'
+    ;;
+  claims)
+    START='### 2. Claim branches'
+    END='### 3. Short-circuit'
+    ;;
+  automation)
+    START='### 3. Short-circuit'
+    END='### 3a. Maintainer-login'
+    ;;
+  hygiene)
+    START='### 3b. Hygiene pentad'
+    END='### 3c. (e) Green-review'
+    ;;
+  green_review)
+    START='### 3c. (e) Green-review'
+    END='**Connector lane.**'
+    ;;
+  connector)
+    START='**Connector lane.**'
+    END='**Check-run lane.**'
+    ;;
+  check_run)
+    START='**Check-run lane.**'
+    END=$'**`self@<sha>`**'
+    ;;
+  exemption)
+    START='### 3d. Programmed-bot'
+    END='### 3e. Review coordination'
+    ;;
+  pagination)
+    START='### 6. Reconcile the repo set'
+    END='## Return —'
+    ;;
+  reporting)
+    START='## Return —'
+    END='## Survey digest —'
+    ;;
+  digest_budget)
+    START='## Survey digest —'
+    END='### Operate'
+    ;;
+  digest_operate)
+    START='### Operate'
+    END='### Advance'
+    ;;
+  digest_advance)
+    START='### Advance'
+    END='### Digest rules'
+    ;;
+  digest_rules)
+    START='### Digest rules'
+    END=''
+    ;;
+  *) fail "unknown test scope: $1" ;;
   esac
 }
 
@@ -175,15 +217,15 @@ awk -v start="$START" -v end="$END" '
       if (i != ending) print lines[i]
     }
   }
-' "$SURVEYOR" > "$WORK/reordered.md"
+' "$SURVEYOR" >"$WORK/reordered.md"
 awk '
   { gsub(/Require at least a 10-character prefix/, ""); print }
   END { print "\n## Non-operative example\nRequire at least a 10-character prefix" }
-' "$WORK/reordered.md" > "$WORK/reordered-rescued.md"
-awk -v end="$END" 'index($0, end) != 1' "$SURVEYOR" > "$WORK/missing-end.md"
-awk -v end="$END" '{ print; if (index($0, end) == 1) print }' "$SURVEYOR" > "$WORK/repeated-end.md"
+' "$WORK/reordered.md" >"$WORK/reordered-rescued.md"
+awk -v end="$END" 'index($0, end) != 1' "$SURVEYOR" >"$WORK/missing-end.md"
+awk -v end="$END" '{ print; if (index($0, end) == 1) print }' "$SURVEYOR" >"$WORK/repeated-end.md"
 for boundary in reordered reordered-rescued missing-end repeated-end; do
-  if check_contract "$WORK/$boundary.md" > "$WORK/output"; then
+  if check_contract "$WORK/$boundary.md" >"$WORK/output"; then
     fail "$boundary: malformed section boundaries were accepted"
   fi
   grep -Fq 'missing section: connector (' "$WORK/output" || fail "$boundary: unrelated rejection"
@@ -208,22 +250,22 @@ while IFS='|' read -r id group clause; do
   [[ "$tail_text" != *"$clause"* ]] || fail "$id: mutation is ambiguous (clause occurs twice)"
 
   # Reflowing the same content is a positive control for the mutation renderer.
-  replace_section "$text" > "$WORK/reflow.md"
-  check_contract "$WORK/reflow.md" > "$WORK/output" || fail "$id: whitespace-only reflow was rejected"
+  replace_section "$text" >"$WORK/reflow.md"
+  check_contract "$WORK/reflow.md" >"$WORK/output" || fail "$id: whitespace-only reflow was rejected"
 
   mutated=${text/"$clause"/}
   [ "$mutated" != "$text" ] || fail "$id: removal made no change"
-  replace_section "$mutated" > "$WORK/mutant.md"
-  printf '\n## Non-operative example\n%s\n' "$clause" >> "$WORK/mutant.md"
-  if check_contract "$WORK/mutant.md" > "$WORK/output"; then
+  replace_section "$mutated" >"$WORK/mutant.md"
+  printf '\n## Non-operative example\n%s\n' "$clause" >>"$WORK/mutant.md"
+  if check_contract "$WORK/mutant.md" >"$WORK/output"; then
     fail "$id: out-of-section wording rescued the removed contract"
   fi
   grep -Fxq "missing contract: $id" "$WORK/output" || fail "$id: mutation failed for an unrelated reason"
   total=$((total + 1))
 done < <(requirements)
 
-: > "$WORK/empty.md"
-if check_contract "$WORK/empty.md" > "$WORK/output"; then
+: >"$WORK/empty.md"
+if check_contract "$WORK/empty.md" >"$WORK/output"; then
   fail 'an empty definition was accepted'
 fi
 

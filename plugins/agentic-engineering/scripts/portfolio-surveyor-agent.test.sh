@@ -258,7 +258,10 @@ ISSUE_SUMMARY=$(jq -c "$ISSUE_AGGREGATION_FILTER" <<<"$ISSUE_PAGES") ||
   fail 'the prescribed issue aggregation rejected valid issue rows'
 [ "$ISSUE_SUMMARY" = '{"total":4,"types":[{"type":null,"count":1},{"type":"Bug","count":1},{"type":"Task","count":1},{"type":"untyped","count":1}]}' ] ||
   fail "the prescribed issue aggregation returned the wrong summary: $ISSUE_SUMMARY"
-if (set +o pipefail; { false; } | jq -ce "$ISSUE_AGGREGATION_FILTER" >/dev/null 2>&1); then
+if (
+  set +o pipefail
+  { false; } | jq -ce "$ISSUE_AGGREGATION_FILTER" >/dev/null 2>&1
+); then
   fail 'an upstream failure with no response pages was masked as a successful empty summary'
 fi
 if jq -c "$ISSUE_AGGREGATION_FILTER" \

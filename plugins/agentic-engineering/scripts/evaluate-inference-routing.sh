@@ -16,7 +16,7 @@ elif [[ $# == 2 && "$1" == --now && "$2" =~ ^[0-9]{1,12}$ ]]; then
 else
   invalid
 fi
-command -v jq > /dev/null || invalid
+command -v jq >/dev/null || invalid
 result=$(jq -sce --argjson now "$now" '
   def exact($allowed): type == "object" and (keys | sort) == ($allowed | sort);
   def text: type == "string" and length > 0 and length <= 256;
@@ -105,4 +105,4 @@ result=$(jq -sce --argjson now "$now" '
       boundary: "Caller reports are unauthenticated. No inference launch, billing enforcement, or quota reservation occurred."}
 ' 2>/dev/null) || invalid
 printf '%s\n' "$result"
-[[ "$(jq -r '.decision' <<< "$result")" == RECOMMEND ]] || exit 1
+[[ "$(jq -r '.decision' <<<"$result")" == RECOMMEND ]] || exit 1

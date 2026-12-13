@@ -1,5 +1,7 @@
 # Source-only Bash libraries remain covered by syntax, formatting and duplication checks.
 ERROR_ON_MISSING_EXEC_BIT: true
+BASH_SHFMT_DISABLE_ERRORS: false
 BASH_SHELLCHECK_FILE_EXTENSIONS: [".sh", ".bash", ".dash", ".ksh", ".shlib"]
 BASH_SHFMT_FILE_EXTENSIONS: [".sh", ".bash", ".dash", ".ksh", ".shlib"]
+BASH_SHFMT_ARGUMENTS: [-i, "2"]
 COPYPASTE_JSCPD_ARGUMENTS: --formats-exts bash:shlib

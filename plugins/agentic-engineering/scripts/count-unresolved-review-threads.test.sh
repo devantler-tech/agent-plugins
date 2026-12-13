@@ -165,8 +165,11 @@ expect 'a failed read is UNKNOWN, not zero' "$COUNTER" failed 2 'UNKNOWN read-fa
 for position in first later; do
   mkdir -p "$TEST_TMP/pages/graphql-errors-$position"
   total=0
-  if [ "$position" = later ]; then total=1; page 1 true first true > "$TEST_TMP/pages/graphql-errors-$position/page-1"; fi
-  page "$total" false last | jq '.errors=[{message:"Review thread field failed"}]' > "$TEST_TMP/pages/graphql-errors-$position/page-2"
+  if [ "$position" = later ]; then
+    total=1
+    page 1 true first true >"$TEST_TMP/pages/graphql-errors-$position/page-1"
+  fi
+  page "$total" false last | jq '.errors=[{message:"Review thread field failed"}]' >"$TEST_TMP/pages/graphql-errors-$position/page-2"
   if [ "$position" = first ]; then mv "$TEST_TMP/pages/graphql-errors-$position/page-2" "$TEST_TMP/pages/graphql-errors-$position/page-1"; fi
   expect "$position-page GraphQL errors cannot clear threads" "$COUNTER" "graphql-errors-$position" 2 'UNKNOWN malformed'
 done

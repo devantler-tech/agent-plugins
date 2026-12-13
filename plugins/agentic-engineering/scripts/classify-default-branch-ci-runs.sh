@@ -43,27 +43,27 @@ input_path=""
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --repo)
-      if [ "$#" -lt 2 ] || [ -n "$repo" ] || [ -z "$2" ]; then usage; fi
-      repo=$2
-      shift 2
-      ;;
-    --branch)
-      if [ "$#" -lt 2 ] || [ -n "$branch" ] || [ -z "$2" ]; then usage; fi
-      branch=$2
-      shift 2
-      ;;
-    --head-sha)
-      if [ "$#" -lt 2 ] || [ -n "$head_sha" ] || [ -z "$2" ]; then usage; fi
-      head_sha=$2
-      shift 2
-      ;;
-    --input)
-      if [ "$#" -lt 2 ] || [ -n "$input_path" ] || [ -z "$2" ]; then usage; fi
-      input_path=$2
-      shift 2
-      ;;
-    *) usage ;;
+  --repo)
+    if [ "$#" -lt 2 ] || [ -n "$repo" ] || [ -z "$2" ]; then usage; fi
+    repo=$2
+    shift 2
+    ;;
+  --branch)
+    if [ "$#" -lt 2 ] || [ -n "$branch" ] || [ -z "$2" ]; then usage; fi
+    branch=$2
+    shift 2
+    ;;
+  --head-sha)
+    if [ "$#" -lt 2 ] || [ -n "$head_sha" ] || [ -z "$2" ]; then usage; fi
+    head_sha=$2
+    shift 2
+    ;;
+  --input)
+    if [ "$#" -lt 2 ] || [ -n "$input_path" ] || [ -z "$2" ]; then usage; fi
+    input_path=$2
+    shift 2
+    ;;
+  *) usage ;;
   esac
 done
 
@@ -399,7 +399,7 @@ jq_filter='
     )
   | map(select(. != null and red))
   | sort_by([.workflow_id, (.name // "")])
-' 
+'
 
 classification=""
 if [ -n "$payload_path" ]; then

@@ -41,13 +41,13 @@ unusable() {
 
 [ "$#" -eq 0 ] || unusable 'usage: check-skill-authoring.sh (no arguments; run from the repository root)'
 for tool in jq yq awk find sort; do
-  command -v "$tool" > /dev/null 2>&1 || unusable "$tool is required"
+  command -v "$tool" >/dev/null 2>&1 || unusable "$tool is required"
 done
 # The description is decoded by a YAML parser, never by pattern matching. Only the Go yq
 # (mikefarah) reads Markdown front matter; another yq must not be trusted to mean the same.
 case $(yq --version 2>&1) in
-  *mikefarah*) ;;
-  *) unusable 'the Go yq (github.com/mikefarah/yq) is required' ;;
+*mikefarah*) ;;
+*) unusable 'the Go yq (github.com/mikefarah/yq) is required' ;;
 esac
 [ -d plugins ] || unusable 'no plugins directory here: run from the repository root'
 
@@ -68,15 +68,15 @@ jq -e '
     (.exceptions | type == "array" and all(.[];
       type == "object" and (keys == ["file", "reason"]) and (.file | text) and (.reason | text)))) and
   ((.references.exceptions | map(.file)) as $files | ($files | unique | length) == ($files | length))
-' "$exceptions" > /dev/null 2>&1 || unusable "$exceptions does not have the expected shape"
+' "$exceptions" >/dev/null 2>&1 || unusable "$exceptions does not have the expected shape"
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 limit=$(jq -r '.description.limit' "$exceptions")
-jq -r '.description.exceptions[] | [.skill, (.ceiling | tostring)] | @tsv' "$exceptions" > "$work/description-exceptions"
-jq -r '.references.exceptions[].file' "$exceptions" > "$work/reference-exceptions"
-: > "$work/description-exceptions-used"
-: > "$work/reference-exceptions-used"
+jq -r '.description.exceptions[] | [.skill, (.ceiling | tostring)] | @tsv' "$exceptions" >"$work/description-exceptions"
+jq -r '.references.exceptions[].file' "$exceptions" >"$work/reference-exceptions"
+: >"$work/description-exceptions-used"
+: >"$work/reference-exceptions-used"
 
 failed=0
 fail() { # file message
@@ -114,7 +114,7 @@ character_count() {
 
 check_description() { # skill-dir
   local dir=$1 skill=$1/SKILL.md tag description length ceiling
-  tag=$(yq --front-matter=extract '.description | tag' "$skill" 2> /dev/null) || tag=''
+  tag=$(yq --front-matter=extract '.description | tag' "$skill" 2>/dev/null) || tag=''
   if [ "$tag" != '!!str' ]; then
     fail "$skill" "the description could not be read as text, so its length is unknown"
     return 0
@@ -124,7 +124,7 @@ check_description() { # skill-dir
   printf '  %4s characters  %s\n' "$length" "$dir"
   ceiling=$(awk -F '\t' -v skill="$dir" '$1 == skill { print $2 }' "$work/description-exceptions")
   if [ -n "$ceiling" ]; then
-    printf '%s\n' "$dir" >> "$work/description-exceptions-used"
+    printf '%s\n' "$dir" >>"$work/description-exceptions-used"
     if [ "$length" -le "$limit" ]; then
       fail "$exceptions" "$dir: the description is now $length characters, within the limit of $limit; remove its exception"
     elif [ "$length" -gt "$ceiling" ]; then
@@ -144,17 +144,17 @@ check_references() { # skill-dir
     fail "$refs" 'references must be a real directory'
     return 0
   fi
-  link_targets "$dir/SKILL.md" | sed 's|^\./||' > "$work/entry-links"
-  : > "$work/reference-links"
-  if ! find "$refs" -mindepth 1 -maxdepth 1 -type f -name '*.md' -print0 > "$work/documents" ||
-     ! find "$refs" -mindepth 1 -print0 > "$work/entries-unsorted" ||
-     ! LC_ALL=C sort -z "$work/entries-unsorted" > "$work/entries"; then
+  link_targets "$dir/SKILL.md" | sed 's|^\./||' >"$work/entry-links"
+  : >"$work/reference-links"
+  if ! find "$refs" -mindepth 1 -maxdepth 1 -type f -name '*.md' -print0 >"$work/documents" ||
+    ! find "$refs" -mindepth 1 -print0 >"$work/entries-unsorted" ||
+    ! LC_ALL=C sort -z "$work/entries-unsorted" >"$work/entries"; then
     fail "$refs" 'the references folder could not be read, so nothing in it was checked'
     return 0
   fi
   while IFS= read -r -d '' document; do
-    link_targets "$document" | sed 's|^\./||' >> "$work/reference-links"
-  done < "$work/documents"
+    link_targets "$document" | sed 's|^\./||' >>"$work/reference-links"
+  done <"$work/documents"
   while IFS= read -r -d '' entry; do
     rel=${entry#"$dir"/}
     if [ -L "$entry" ]; then
@@ -168,37 +168,37 @@ check_references() { # skill-dir
     fi
     name=${rel#references/}
     case $name in
-      */*)
-        fail "$entry" "references sit one level deep: move this file directly into $refs"
-        continue
-        ;;
+    */*)
+      fail "$entry" "references sit one level deep: move this file directly into $refs"
+      continue
+      ;;
     esac
     if grep -Fxq -- "$rel" "$work/entry-links"; then
       if grep -Fxq -- "$entry" "$work/reference-exceptions"; then
-        printf '%s\n' "$entry" >> "$work/reference-exceptions-used"
+        printf '%s\n' "$entry" >>"$work/reference-exceptions-used"
         fail "$exceptions" "$entry is now linked from SKILL.md; remove its exception"
       fi
       continue
     fi
     case $name in
-      *.md) ;;
-      *)
-        # A worked example belongs to the document that explains it.
-        if grep -Fxq -- "$name" "$work/reference-links"; then continue; fi
-        fail "$entry" "this file is not linked from SKILL.md or from a Markdown file in $refs"
-        continue
-        ;;
+    *.md) ;;
+    *)
+      # A worked example belongs to the document that explains it.
+      if grep -Fxq -- "$name" "$work/reference-links"; then continue; fi
+      fail "$entry" "this file is not linked from SKILL.md or from a Markdown file in $refs"
+      continue
+      ;;
     esac
     if grep -Fxq -- "$entry" "$work/reference-exceptions"; then
-      printf '%s\n' "$entry" >> "$work/reference-exceptions-used"
+      printf '%s\n' "$entry" >>"$work/reference-exceptions-used"
       continue
     fi
     fail "$entry" "this reference is not linked from SKILL.md. Link it there, so a reader of the entry file can find it"
-  done < "$work/entries"
+  done <"$work/entries"
 }
 
-if ! find plugins -type f -path '*/skills/*/SKILL.md' -print0 > "$work/skills-unsorted" ||
-   ! LC_ALL=C sort -z "$work/skills-unsorted" > "$work/skills"; then
+if ! find plugins -type f -path '*/skills/*/SKILL.md' -print0 >"$work/skills-unsorted" ||
+  ! LC_ALL=C sort -z "$work/skills-unsorted" >"$work/skills"; then
   unusable 'the skills under plugins could not be listed'
 fi
 [ -s "$work/skills" ] || unusable 'no skills found under plugins: run from the repository root'
@@ -206,7 +206,7 @@ fi
 echo "First-party skill descriptions (limit: $limit characters):"
 first_party=0
 while IFS= read -r -d '' skill; do
-  if owner=$(frontmatter_repository < "$skill") && ! frontmatter_has_value "$skill" github-repo; then
+  if owner=$(frontmatter_repository <"$skill") && ! frontmatter_has_value "$skill" github-repo; then
     [ -z "$owner" ] || continue
   else
     fail "$skill" 'the skill cannot be classified as first-party or external (validate-manifests.sh reports why)'
@@ -216,19 +216,19 @@ while IFS= read -r -d '' skill; do
   dir=${skill%/SKILL.md}
   check_description "$dir"
   check_references "$dir"
-done < "$work/skills"
+done <"$work/skills"
 
 # An exception that matched nothing protects nothing: it names a skill or file that is gone.
 while IFS=$'\t' read -r skill _; do
   [ -n "$skill" ] || continue
   grep -Fxq -- "$skill" "$work/description-exceptions-used" ||
     fail "$exceptions" "$skill: the description exception names no first-party skill; remove it"
-done < "$work/description-exceptions"
+done <"$work/description-exceptions"
 while IFS= read -r file; do
   [ -n "$file" ] || continue
   grep -Fxq -- "$file" "$work/reference-exceptions-used" ||
     fail "$exceptions" "$file: the reference exception names no reference of a first-party skill; remove it"
-done < "$work/reference-exceptions"
+done <"$work/reference-exceptions"
 
 if [ "$failed" -ne 0 ]; then
   echo "✗ first-party skill authoring rules: see the errors above" >&2

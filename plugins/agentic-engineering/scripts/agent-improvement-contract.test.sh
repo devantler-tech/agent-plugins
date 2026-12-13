@@ -71,7 +71,7 @@ check_corpus_coverage_contract() { # skill
   grep -Eqi 'only an unexplained residual.{0,80}(is|becomes|counts as) a finding' <<<"$flat" || return 1
 
   case "$flat_lower" in
-    *"do not enumerate delegated transcripts explicitly"*|*"never enumerate delegated transcripts explicitly"*|*"a control that shares the enumeration is also a valid control"*) return 1 ;;
+  *"do not enumerate delegated transcripts explicitly"* | *"never enumerate delegated transcripts explicitly"* | *"a control that shares the enumeration is also a valid control"*) return 1 ;;
   esac
 }
 
@@ -114,11 +114,11 @@ check_floor_disposition_contract() { # skill
   # three labels need an explicit reject here, including UNMEASURED: its positive check
   # rejects the REPLACEMENT form on its own, but not the inserted one.
   case "$flat_lower" in
-    *"a bounded sample is always unmeasured"*|\
-    *"an unbounded not-yet-due is acceptable"*|\
-    *"gathered evidence within a bounded coverage is unmeasured"*|\
-    *"within a stated coverage is not held"*|\
-    *"evidence showing a regression is not regressed"*|\
+  *"a bounded sample is always unmeasured"* | \
+    *"an unbounded not-yet-due is acceptable"* | \
+    *"gathered evidence within a bounded coverage is unmeasured"* | \
+    *"within a stated coverage is not held"* | \
+    *"evidence showing a regression is not regressed"* | \
     *"admissible evidence is not unmeasured"*) return 1 ;;
   esac
 }
@@ -203,8 +203,8 @@ check_research_fallback_contract() { # skill
 
   while IFS= read -r clause; do
     case "$flat" in
-      *"$clause"*) ;;
-      *) return 1 ;;
+    *"$clause"*) ;;
+    *) return 1 ;;
     esac
   done <<'CLAUSES'
 No-change fallback is research, never idle
@@ -267,7 +267,7 @@ discovery activity, **not a terminal improvement outcome**
 CLAUSES
 
   case "$flat_lower" in
-    *"do not give every search or tool call a per-call deadline or cancellation timeout"*|*"never give every search or tool call a per-call deadline or cancellation timeout"*) return 1 ;;
+  *"do not give every search or tool call a per-call deadline or cancellation timeout"* | *"never give every search or tool call a per-call deadline or cancellation timeout"*) return 1 ;;
   esac
 }
 
@@ -488,21 +488,21 @@ fi
 for missing in broad_heading leading_negation positive_requirement distinct_writer positive_conflicted_state conflicted_state positive_local_qualification provenance_qualification stale_edit dirty_merge local_classification provenance_missing positive_fallback unknown_verdict non_collision; do
   fixture="$tmp/coordination-$missing.md"
   case "$missing" in
-    broad_heading) sed 's/Collision verdicts/Coordination verdicts/' "$coordination_good" >"$fixture" ;;
-    leading_negation) sed 's/A cross-instance/It is not true that a cross-instance/' "$coordination_good" >"$fixture" ;;
-    positive_requirement) sed 's/race requires evidence/race does not require evidence/' "$coordination_good" >"$fixture" ;;
-    distinct_writer) sed 's/two distinct/two/' "$coordination_good" >"$fixture" ;;
-    positive_conflicted_state) sed 's/instances and the artifacts/instances but does not require the artifacts/' "$coordination_good" >"$fixture" ;;
-    conflicted_state) sed 's/ and the artifacts or shared state//' "$coordination_good" >"$fixture" ;;
-    positive_local_qualification) sed 's/Absent that distinct-writer provenance/It is not true that absent that distinct-writer provenance/' "$coordination_good" >"$fixture" ;;
-    provenance_qualification) sed 's/Absent that distinct-writer provenance, //' "$coordination_good" >"$fixture" ;;
-    stale_edit) sed 's/stale edit/local edit/' "$coordination_good" >"$fixture" ;;
-    dirty_merge) sed 's/dirty local merge/local merge/' "$coordination_good" >"$fixture" ;;
-    local_classification) sed 's/reliability/ordinary/g' "$coordination_good" >"$fixture" ;;
-    provenance_missing) sed 's/provenance is unavailable/provenance is observed/' "$coordination_good" >"$fixture" ;;
-    positive_fallback) sed 's/keep the signal UNKNOWN/do not keep the signal UNKNOWN/' "$coordination_good" >"$fixture" ;;
-    unknown_verdict) sed 's/UNKNOWN or a candidate/a collision/' "$coordination_good" >"$fixture" ;;
-    non_collision) sed 's/do not count it as a collision/count it as a collision/' "$coordination_good" >"$fixture" ;;
+  broad_heading) sed 's/Collision verdicts/Coordination verdicts/' "$coordination_good" >"$fixture" ;;
+  leading_negation) sed 's/A cross-instance/It is not true that a cross-instance/' "$coordination_good" >"$fixture" ;;
+  positive_requirement) sed 's/race requires evidence/race does not require evidence/' "$coordination_good" >"$fixture" ;;
+  distinct_writer) sed 's/two distinct/two/' "$coordination_good" >"$fixture" ;;
+  positive_conflicted_state) sed 's/instances and the artifacts/instances but does not require the artifacts/' "$coordination_good" >"$fixture" ;;
+  conflicted_state) sed 's/ and the artifacts or shared state//' "$coordination_good" >"$fixture" ;;
+  positive_local_qualification) sed 's/Absent that distinct-writer provenance/It is not true that absent that distinct-writer provenance/' "$coordination_good" >"$fixture" ;;
+  provenance_qualification) sed 's/Absent that distinct-writer provenance, //' "$coordination_good" >"$fixture" ;;
+  stale_edit) sed 's/stale edit/local edit/' "$coordination_good" >"$fixture" ;;
+  dirty_merge) sed 's/dirty local merge/local merge/' "$coordination_good" >"$fixture" ;;
+  local_classification) sed 's/reliability/ordinary/g' "$coordination_good" >"$fixture" ;;
+  provenance_missing) sed 's/provenance is unavailable/provenance is observed/' "$coordination_good" >"$fixture" ;;
+  positive_fallback) sed 's/keep the signal UNKNOWN/do not keep the signal UNKNOWN/' "$coordination_good" >"$fixture" ;;
+  unknown_verdict) sed 's/UNKNOWN or a candidate/a collision/' "$coordination_good" >"$fixture" ;;
+  non_collision) sed 's/do not count it as a collision/count it as a collision/' "$coordination_good" >"$fixture" ;;
   esac
   if check_coordination_contract "$fixture"; then
     printf '  ❌ missing coordination %s unexpectedly passed\n' "$missing" >&2
@@ -549,20 +549,20 @@ fi
 for missing in table short_window verified_outcomes flow_separation no_flow_verdict dedup terminal_definition exclusions substantive_mix unknown_attribution composite_guard companion_metrics floor_veto hypothesis_floors; do
   fixture="$tmp/throughput-$missing.md"
   case "$missing" in
-    table) sed '/| \*\*Outcome throughput\*\* |/d' "$throughput_good" >"$fixture" ;;
-    short_window) sed 's/each short and long window/each available window/' "$throughput_good" >"$fixture" ;;
-    verified_outcomes) sed 's/verified terminal outcomes/terminal activity/g' "$throughput_good" >"$fixture" ;;
-    flow_separation) sed 's/separately named \*\*Execution flow\*\*/shared outcome throughput/' "$throughput_good" >"$fixture" ;;
-    no_flow_verdict) sed 's/never evidence that an intervention/and evidence that an intervention/' "$throughput_good" >"$fixture" ;;
-    dedup) sed 's/Count each work item once per scoring window/Count each work item once per session/' "$throughput_good" >"$fixture" ;;
-    terminal_definition) sed 's/deployment-defined/activity-defined/' "$throughput_good" >"$fixture" ;;
-    exclusions) sed 's/Run reports/Activity reports/' "$throughput_good" >"$fixture" ;;
-    substantive_mix) sed 's/substantive-versus-filler/artifact-volume/' "$throughput_good" >"$fixture" ;;
-    unknown_attribution) sed 's/Missing session-to-outcome attribution is UNKNOWN, never zero/Missing attribution is zero/' "$throughput_good" >"$fixture" ;;
-    composite_guard) sed 's/weighted/single/' "$throughput_good" >"$fixture" ;;
-    companion_metrics) sed 's/Every throughput comparison carries companion raw metrics for every other/Throughput comparisons ignore every other/' "$throughput_good" >"$fixture" ;;
-    floor_veto) sed 's/any parameter regression makes the hypothesis fail/a throughput gain offsets a parameter regression/' "$throughput_good" >"$fixture" ;;
-    hypothesis_floors) sed 's/plus companion floor baselines and thresholds/without companion floor baselines/' "$throughput_good" >"$fixture" ;;
+  table) sed '/| \*\*Outcome throughput\*\* |/d' "$throughput_good" >"$fixture" ;;
+  short_window) sed 's/each short and long window/each available window/' "$throughput_good" >"$fixture" ;;
+  verified_outcomes) sed 's/verified terminal outcomes/terminal activity/g' "$throughput_good" >"$fixture" ;;
+  flow_separation) sed 's/separately named \*\*Execution flow\*\*/shared outcome throughput/' "$throughput_good" >"$fixture" ;;
+  no_flow_verdict) sed 's/never evidence that an intervention/and evidence that an intervention/' "$throughput_good" >"$fixture" ;;
+  dedup) sed 's/Count each work item once per scoring window/Count each work item once per session/' "$throughput_good" >"$fixture" ;;
+  terminal_definition) sed 's/deployment-defined/activity-defined/' "$throughput_good" >"$fixture" ;;
+  exclusions) sed 's/Run reports/Activity reports/' "$throughput_good" >"$fixture" ;;
+  substantive_mix) sed 's/substantive-versus-filler/artifact-volume/' "$throughput_good" >"$fixture" ;;
+  unknown_attribution) sed 's/Missing session-to-outcome attribution is UNKNOWN, never zero/Missing attribution is zero/' "$throughput_good" >"$fixture" ;;
+  composite_guard) sed 's/weighted/single/' "$throughput_good" >"$fixture" ;;
+  companion_metrics) sed 's/Every throughput comparison carries companion raw metrics for every other/Throughput comparisons ignore every other/' "$throughput_good" >"$fixture" ;;
+  floor_veto) sed 's/any parameter regression makes the hypothesis fail/a throughput gain offsets a parameter regression/' "$throughput_good" >"$fixture" ;;
+  hypothesis_floors) sed 's/plus companion floor baselines and thresholds/without companion floor baselines/' "$throughput_good" >"$fixture" ;;
   esac
   if check_outcome_throughput_contract "$fixture"; then
     printf '  ❌ missing outcome-throughput %s unexpectedly passed\n' "$missing" >&2
@@ -625,26 +625,26 @@ fi
 for missing in table separate_planes no_average raw_evidence calibration hypothesis_discipline effectiveness terminal_rollout_only independent_score unknown_self_score anti_activity failed_hypothesis metric_version history_preservation unknown_attribution independent_review runtime_readback immediate_readback holdout floor_veto; do
   fixture="$tmp/self-$missing.md"
   case "$missing" in
-    table) sed '/| \*\*Observer effectiveness\*\* |/d' "$self_good" >"$fixture" ;;
-    separate_planes) sed 's/two named scorecards/one combined scorecard/' "$self_good" >"$fixture" ;;
-    no_average) sed 's/Never average them/Average them/' "$self_good" >"$fixture" ;;
-    raw_evidence) sed 's/raw numerators, denominators, observation volumes/summary scores/' "$self_good" >"$fixture" ;;
-    calibration) sed 's/diagnostic calibration/diagnostic count/' "$self_good" >"$fixture" ;;
-    hypothesis_discipline) sed 's/hypothesis discipline/hypothesis volume/' "$self_good" >"$fixture" ;;
-    effectiveness) sed 's/intervention effectiveness as verified-working changes/intervention effectiveness as changes/' "$self_good" >"$fixture" ;;
-    terminal_rollout_only) sed 's/execution-flow leading indicators, not/execution-flow leading indicators and/' "$self_good" >"$fixture" ;;
-    independent_score) sed 's/require evidence independent of the Improver run being scored/use the Improver run being scored/' "$self_good" >"$fixture" ;;
-    unknown_self_score) sed 's/record UNKNOWN, never/record/' "$self_good" >"$fixture" ;;
-    anti_activity) sed 's/activity, not observer improvement/observer improvement/' "$self_good" >"$fixture" ;;
-    failed_hypothesis) sed 's/evidence and is never/evidence and may be/' "$self_good" >"$fixture" ;;
-    metric_version) sed 's/Version the metric/Update the metric/' "$self_good" >"$fixture" ;;
-    history_preservation) sed 's/effective timestamp; preserve/effective timestamp; replace/' "$self_good" >"$fixture" ;;
-    unknown_attribution) sed 's/Unavailable attribution remains UNKNOWN/Unavailable attribution is zero/' "$self_good" >"$fixture" ;;
-    independent_review) sed 's/an independent green current-head review with all findings resolved/self-review/' "$self_good" >"$fixture" ;;
-    runtime_readback) sed 's/an independently performed post-dispatch read-back/an immediate read-back/' "$self_good" >"$fixture" ;;
-    immediate_readback) sed "s/the writer's immediate read-back is not/the writer's immediate read-back is/" "$self_good" >"$fixture" ;;
-    holdout) sed 's/keep one unchanged holdout measure/use the new metric/' "$self_good" >"$fixture" ;;
-    floor_veto) sed 's/fails regardless of its apparent observer score/is offset by its observer score/' "$self_good" >"$fixture" ;;
+  table) sed '/| \*\*Observer effectiveness\*\* |/d' "$self_good" >"$fixture" ;;
+  separate_planes) sed 's/two named scorecards/one combined scorecard/' "$self_good" >"$fixture" ;;
+  no_average) sed 's/Never average them/Average them/' "$self_good" >"$fixture" ;;
+  raw_evidence) sed 's/raw numerators, denominators, observation volumes/summary scores/' "$self_good" >"$fixture" ;;
+  calibration) sed 's/diagnostic calibration/diagnostic count/' "$self_good" >"$fixture" ;;
+  hypothesis_discipline) sed 's/hypothesis discipline/hypothesis volume/' "$self_good" >"$fixture" ;;
+  effectiveness) sed 's/intervention effectiveness as verified-working changes/intervention effectiveness as changes/' "$self_good" >"$fixture" ;;
+  terminal_rollout_only) sed 's/execution-flow leading indicators, not/execution-flow leading indicators and/' "$self_good" >"$fixture" ;;
+  independent_score) sed 's/require evidence independent of the Improver run being scored/use the Improver run being scored/' "$self_good" >"$fixture" ;;
+  unknown_self_score) sed 's/record UNKNOWN, never/record/' "$self_good" >"$fixture" ;;
+  anti_activity) sed 's/activity, not observer improvement/observer improvement/' "$self_good" >"$fixture" ;;
+  failed_hypothesis) sed 's/evidence and is never/evidence and may be/' "$self_good" >"$fixture" ;;
+  metric_version) sed 's/Version the metric/Update the metric/' "$self_good" >"$fixture" ;;
+  history_preservation) sed 's/effective timestamp; preserve/effective timestamp; replace/' "$self_good" >"$fixture" ;;
+  unknown_attribution) sed 's/Unavailable attribution remains UNKNOWN/Unavailable attribution is zero/' "$self_good" >"$fixture" ;;
+  independent_review) sed 's/an independent green current-head review with all findings resolved/self-review/' "$self_good" >"$fixture" ;;
+  runtime_readback) sed 's/an independently performed post-dispatch read-back/an immediate read-back/' "$self_good" >"$fixture" ;;
+  immediate_readback) sed "s/the writer's immediate read-back is not/the writer's immediate read-back is/" "$self_good" >"$fixture" ;;
+  holdout) sed 's/keep one unchanged holdout measure/use the new metric/' "$self_good" >"$fixture" ;;
+  floor_veto) sed 's/fails regardless of its apparent observer score/is offset by its observer score/' "$self_good" >"$fixture" ;;
   esac
   if check_self_observation_contract "$fixture"; then
     printf '  ❌ missing self-observation %s unexpectedly passed\n' "$missing" >&2
@@ -737,49 +737,49 @@ fi
 for missing in mandatory bounded enforceable_bound budget_clamp finalization_scope finalization_reserve every_call per_call_timeout allowance_routing current primary source_dates authorization baseline expected engineer_route improver_route research_route dedup dedup_hypothesis pending_confound topic_skip cursor_atomic lease_recovery lease_fencing outcome_atomic outcome_exactly_once idempotency idempotency_scope fencing_every_write conditional_outcome conditional_unavailable report_predicate report_not_run unrun_scope research_only null_question null_sources null_rationale null_cursor blocked_cursor report_unknown terminal_guard; do
   fixture="$tmp/research-$missing.md"
   case "$missing" in
-    mandatory) sed 's/mandatory, bounded/optional, bounded/' "$research_good" >"$fixture" ;;
-    bounded) sed 's/mandatory, bounded/mandatory, broad/' "$research_good" >"$fixture" ;;
-    enforceable_bound) sed 's/of 20 minutes/of 200 minutes/' "$research_good" >"$fixture" ;;
-    budget_clamp) sed 's/never exceed/may exceed/' "$research_good" >"$fixture" ;;
-    finalization_scope) sed 's/discovery, disposition, persistence, and cursor advancement/discovery only/' "$research_good" >"$fixture" ;;
-    finalization_reserve) sed 's/Reserve at least two minutes and two tool/Reserve no/' "$research_good" >"$fixture" ;;
-    every_call) sed 's/Give every search or tool/Give some/' "$research_good" >"$fixture" ;;
-    per_call_timeout) sed 's/per-call deadline or cancellation timeout/best-effort timeout/' "$research_good" >"$fixture" ;;
-    allowance_routing) sed 's/finalization calls use the reserved remaining/finalization calls use the exhausted discovery/' "$research_good" >"$fixture" ;;
-    current) sed 's/current primary sources/recent primary sources/' "$research_good" >"$fixture" ;;
-    primary) sed 's/current primary sources/current commentary/' "$research_good" >"$fixture" ;;
-    source_dates) sed 's/publication\/release\/version date/source date/' "$research_good" >"$fixture" ;;
-    authorization) sed 's/never authorization/sufficient authorization/' "$research_good" >"$fixture" ;;
-    baseline) sed 's/current baseline capability/current trend/' "$research_good" >"$fixture" ;;
-    expected) sed 's/expected outcome/general benefit/' "$research_good" >"$fixture" ;;
-    engineer_route) sed $'s/`ENGINEER-CANDIDATE`/`PRODUCT-CANDIDATE`/' "$research_good" >"$fixture" ;;
-    improver_route) sed $'s/`IMPROVER-CANDIDATE`/`PROCESS-CANDIDATE`/' "$research_good" >"$fixture" ;;
-    research_route) sed $'s/`RESEARCH-CANDIDATE`/`UNOWNED-CANDIDATE`/' "$research_good" >"$fixture" ;;
-    dedup) sed 's/Deduplicate/Repeat/' "$research_good" >"$fixture" ;;
-    dedup_hypothesis) sed 's/hypothesis, or/hypothesis or/' "$research_good" >"$fixture" ;;
-    pending_confound) sed 's/non-confounding/confounding/' "$research_good" >"$fixture" ;;
-    topic_skip) sed 's/do not skip/skip/' "$research_good" >"$fixture" ;;
-    cursor_atomic) sed 's/atomically claim the current cursor/read the current cursor/' "$research_good" >"$fixture" ;;
-    lease_recovery) sed 's/expiring lease/permanent lock/' "$research_good" >"$fixture" ;;
-    lease_fencing) sed 's/fencing token/ordinary token/' "$research_good" >"$fixture" ;;
-    outcome_atomic) sed 's/one transaction/separate operations/' "$research_good" >"$fixture" ;;
-    outcome_exactly_once) sed 's/records exactly one outcome/records an outcome/' "$research_good" >"$fixture" ;;
-    idempotency) sed 's/idempotency key stable for the claimed cursor value/random request key/' "$research_good" >"$fixture" ;;
-    idempotency_scope) sed 's/durable, never-reused transition ID/reusable topic name/' "$research_good" >"$fixture" ;;
-    fencing_every_write) sed 's/validates the fencing token on every write/checks the token during claim/' "$research_good" >"$fixture" ;;
-    conditional_outcome) sed 's/conditionally accepts the write/unconditionally accepts the write/' "$research_good" >"$fixture" ;;
-    conditional_unavailable) sed $'s/If either conditional write is unavailable, retain `QUERY-UNKNOWN`/If conditional writes are unavailable, continue anyway/' "$research_good" >"$fixture" ;;
-    report_predicate) sed 's/neither a telemetry-backed nor/only when no/' "$research_good" >"$fixture" ;;
-    report_not_run) sed 's/fallback was not run/fallback completed/' "$research_good" >"$fixture" ;;
-    unrun_scope) sed 's/If either source selected actionable work/If only direct maintainer direction selected actionable work/' "$research_good" >"$fixture" ;;
-    research_only) sed 's/never authorizes/authorizes/' "$research_good" >"$fixture" ;;
-    null_question) sed 's/question, sources checked/inquiry, sources checked/' "$research_good" >"$fixture" ;;
-    null_sources) sed 's/sources checked/sources listed/' "$research_good" >"$fixture" ;;
-    null_rationale) sed 's/each lead failed/lead disposition/' "$research_good" >"$fixture" ;;
-    null_cursor) sed 's/advance the topic cursor exactly once/repeat the same topic/' "$research_good" >"$fixture" ;;
-    blocked_cursor) sed 's/leave the cursor unchanged/advance the cursor/' "$research_good" >"$fixture" ;;
-    report_unknown) sed $'s/or `QUERY-UNKNOWN`/or UNKNOWN/' "$research_good" >"$fixture" ;;
-    terminal_guard) sed 's/discovery activity, \*\*not/discovery activity, **always/' "$research_good" >"$fixture" ;;
+  mandatory) sed 's/mandatory, bounded/optional, bounded/' "$research_good" >"$fixture" ;;
+  bounded) sed 's/mandatory, bounded/mandatory, broad/' "$research_good" >"$fixture" ;;
+  enforceable_bound) sed 's/of 20 minutes/of 200 minutes/' "$research_good" >"$fixture" ;;
+  budget_clamp) sed 's/never exceed/may exceed/' "$research_good" >"$fixture" ;;
+  finalization_scope) sed 's/discovery, disposition, persistence, and cursor advancement/discovery only/' "$research_good" >"$fixture" ;;
+  finalization_reserve) sed 's/Reserve at least two minutes and two tool/Reserve no/' "$research_good" >"$fixture" ;;
+  every_call) sed 's/Give every search or tool/Give some/' "$research_good" >"$fixture" ;;
+  per_call_timeout) sed 's/per-call deadline or cancellation timeout/best-effort timeout/' "$research_good" >"$fixture" ;;
+  allowance_routing) sed 's/finalization calls use the reserved remaining/finalization calls use the exhausted discovery/' "$research_good" >"$fixture" ;;
+  current) sed 's/current primary sources/recent primary sources/' "$research_good" >"$fixture" ;;
+  primary) sed 's/current primary sources/current commentary/' "$research_good" >"$fixture" ;;
+  source_dates) sed 's/publication\/release\/version date/source date/' "$research_good" >"$fixture" ;;
+  authorization) sed 's/never authorization/sufficient authorization/' "$research_good" >"$fixture" ;;
+  baseline) sed 's/current baseline capability/current trend/' "$research_good" >"$fixture" ;;
+  expected) sed 's/expected outcome/general benefit/' "$research_good" >"$fixture" ;;
+  engineer_route) sed $'s/`ENGINEER-CANDIDATE`/`PRODUCT-CANDIDATE`/' "$research_good" >"$fixture" ;;
+  improver_route) sed $'s/`IMPROVER-CANDIDATE`/`PROCESS-CANDIDATE`/' "$research_good" >"$fixture" ;;
+  research_route) sed $'s/`RESEARCH-CANDIDATE`/`UNOWNED-CANDIDATE`/' "$research_good" >"$fixture" ;;
+  dedup) sed 's/Deduplicate/Repeat/' "$research_good" >"$fixture" ;;
+  dedup_hypothesis) sed 's/hypothesis, or/hypothesis or/' "$research_good" >"$fixture" ;;
+  pending_confound) sed 's/non-confounding/confounding/' "$research_good" >"$fixture" ;;
+  topic_skip) sed 's/do not skip/skip/' "$research_good" >"$fixture" ;;
+  cursor_atomic) sed 's/atomically claim the current cursor/read the current cursor/' "$research_good" >"$fixture" ;;
+  lease_recovery) sed 's/expiring lease/permanent lock/' "$research_good" >"$fixture" ;;
+  lease_fencing) sed 's/fencing token/ordinary token/' "$research_good" >"$fixture" ;;
+  outcome_atomic) sed 's/one transaction/separate operations/' "$research_good" >"$fixture" ;;
+  outcome_exactly_once) sed 's/records exactly one outcome/records an outcome/' "$research_good" >"$fixture" ;;
+  idempotency) sed 's/idempotency key stable for the claimed cursor value/random request key/' "$research_good" >"$fixture" ;;
+  idempotency_scope) sed 's/durable, never-reused transition ID/reusable topic name/' "$research_good" >"$fixture" ;;
+  fencing_every_write) sed 's/validates the fencing token on every write/checks the token during claim/' "$research_good" >"$fixture" ;;
+  conditional_outcome) sed 's/conditionally accepts the write/unconditionally accepts the write/' "$research_good" >"$fixture" ;;
+  conditional_unavailable) sed $'s/If either conditional write is unavailable, retain `QUERY-UNKNOWN`/If conditional writes are unavailable, continue anyway/' "$research_good" >"$fixture" ;;
+  report_predicate) sed 's/neither a telemetry-backed nor/only when no/' "$research_good" >"$fixture" ;;
+  report_not_run) sed 's/fallback was not run/fallback completed/' "$research_good" >"$fixture" ;;
+  unrun_scope) sed 's/If either source selected actionable work/If only direct maintainer direction selected actionable work/' "$research_good" >"$fixture" ;;
+  research_only) sed 's/never authorizes/authorizes/' "$research_good" >"$fixture" ;;
+  null_question) sed 's/question, sources checked/inquiry, sources checked/' "$research_good" >"$fixture" ;;
+  null_sources) sed 's/sources checked/sources listed/' "$research_good" >"$fixture" ;;
+  null_rationale) sed 's/each lead failed/lead disposition/' "$research_good" >"$fixture" ;;
+  null_cursor) sed 's/advance the topic cursor exactly once/repeat the same topic/' "$research_good" >"$fixture" ;;
+  blocked_cursor) sed 's/leave the cursor unchanged/advance the cursor/' "$research_good" >"$fixture" ;;
+  report_unknown) sed $'s/or `QUERY-UNKNOWN`/or UNKNOWN/' "$research_good" >"$fixture" ;;
+  terminal_guard) sed 's/discovery activity, \*\*not/discovery activity, **always/' "$research_good" >"$fixture" ;;
   esac
   if check_research_fallback_contract "$fixture"; then
     printf '  ❌ missing research-fallback %s unexpectedly passed\n' "$missing" >&2
@@ -827,15 +827,15 @@ fi
 for missing in baseline timestamp verification_start volume post_change polarity no_verdict confounding state_carveout; do
   fixture="$tmp/$missing.md"
   case "$missing" in
-    baseline) sed 's/baseline observation volume/baseline count/' "$good" >"$fixture" ;;
-    timestamp) sed 's/UTC not-before timestamp/calendar date/' "$good" >"$fixture" ;;
-    verification_start) sed 's/UTC verification-window start/change date/' "$good" >"$fixture" ;;
-    volume) sed 's/minimum post-change observation volume/minimum wait/' "$good" >"$fixture" ;;
-    post_change) sed 's/evidence generated at or after the verification-window start/evidence from the rolling window/' "$good" >"$fixture" ;;
-    polarity) sed 's/If either floor is unmet/If either floor is met/' "$good" >"$fixture" ;;
-    no_verdict) sed 's/without applying a verdict/and apply the unchanged verdict/' "$good" >"$fixture" ;;
-    confounding) sed 's/continue only with work that cannot affect its tracked signature or metric/continue with other authorised work/' "$good" >"$fixture" ;;
-    state_carveout) sed 's/A state metric.*//' "$good" >"$fixture" ;;
+  baseline) sed 's/baseline observation volume/baseline count/' "$good" >"$fixture" ;;
+  timestamp) sed 's/UTC not-before timestamp/calendar date/' "$good" >"$fixture" ;;
+  verification_start) sed 's/UTC verification-window start/change date/' "$good" >"$fixture" ;;
+  volume) sed 's/minimum post-change observation volume/minimum wait/' "$good" >"$fixture" ;;
+  post_change) sed 's/evidence generated at or after the verification-window start/evidence from the rolling window/' "$good" >"$fixture" ;;
+  polarity) sed 's/If either floor is unmet/If either floor is met/' "$good" >"$fixture" ;;
+  no_verdict) sed 's/without applying a verdict/and apply the unchanged verdict/' "$good" >"$fixture" ;;
+  confounding) sed 's/continue only with work that cannot affect its tracked signature or metric/continue with other authorised work/' "$good" >"$fixture" ;;
+  state_carveout) sed 's/A state metric.*//' "$good" >"$fixture" ;;
   esac
   if check_contract "$fixture"; then
     printf '  ❌ missing %s unexpectedly passed\n' "$missing" >&2
@@ -876,22 +876,22 @@ for missing in separate_storage top_level coverage_share vary_filter not_a_contr
   reconcile_delta; do
   fixture="$tmp/coverage-$missing.md"
   case "$missing" in
-    separate_storage) sed 's/stored separately/stored together/' "$coverage_good" >"$fixture" ;;
-    top_level) sed 's/only the top level of the session store/across the whole store/' "$coverage_good" >"$fixture" ;;
-    coverage_share) sed 's/the share of records/the number of files/' "$coverage_good" >"$fixture" ;;
-    vary_filter) sed 's/control must vary the suspected filter/control should use a second tool/' "$coverage_good" >"$fixture" ;;
-    not_a_control) sed 's/shares the enumeration is not a control/shares the enumeration is acceptable/' "$coverage_good" >"$fixture" ;;
-    explicit_enumeration) sed 's/^delegated transcripts explicitly and report/delegated transcripts and report/' "$coverage_good" >"$fixture" ;;
-    files_enumerated) sed 's/: files enumerated,/:/' "$coverage_good" >"$fixture" ;;
-    delegated_scope) sed 's/drawn from delegated sessions/drawn from all sessions/' "$coverage_good" >"$fixture" ;;
-    files_enumerated_before) sed 's/measurement: files enumerated,/measurement. Files enumerated are listed in a separate audit./' "$coverage_good" >"$fixture" ;;
-    files_enumerated_unlinked) sed -e 's/measurement: files enumerated,/measurement:/' \
-      -e 's/drawn from delegated sessions\./drawn from delegated sessions. A separate audit lists files enumerated./' \
-      "$coverage_good" >"$fixture" ;;
-    independent_inventory) sed 's/independent expected delegated-session inventory/local delegated-session sample/' "$coverage_good" >"$fixture" ;;
-    missing_records) sed 's/Report every expected session missing from the transcript walk/Report the delegated share/' "$coverage_good" >"$fixture" ;;
-    common_basis) sed 's/Re-derive a comparable count/Re-derive the raw count/' "$coverage_good" >"$fixture" ;;
-    reconcile_delta) sed 's/Reconcile the delta/Accept the delta/' "$coverage_good" >"$fixture" ;;
+  separate_storage) sed 's/stored separately/stored together/' "$coverage_good" >"$fixture" ;;
+  top_level) sed 's/only the top level of the session store/across the whole store/' "$coverage_good" >"$fixture" ;;
+  coverage_share) sed 's/the share of records/the number of files/' "$coverage_good" >"$fixture" ;;
+  vary_filter) sed 's/control must vary the suspected filter/control should use a second tool/' "$coverage_good" >"$fixture" ;;
+  not_a_control) sed 's/shares the enumeration is not a control/shares the enumeration is acceptable/' "$coverage_good" >"$fixture" ;;
+  explicit_enumeration) sed 's/^delegated transcripts explicitly and report/delegated transcripts and report/' "$coverage_good" >"$fixture" ;;
+  files_enumerated) sed 's/: files enumerated,/:/' "$coverage_good" >"$fixture" ;;
+  delegated_scope) sed 's/drawn from delegated sessions/drawn from all sessions/' "$coverage_good" >"$fixture" ;;
+  files_enumerated_before) sed 's/measurement: files enumerated,/measurement. Files enumerated are listed in a separate audit./' "$coverage_good" >"$fixture" ;;
+  files_enumerated_unlinked) sed -e 's/measurement: files enumerated,/measurement:/' \
+    -e 's/drawn from delegated sessions\./drawn from delegated sessions. A separate audit lists files enumerated./' \
+    "$coverage_good" >"$fixture" ;;
+  independent_inventory) sed 's/independent expected delegated-session inventory/local delegated-session sample/' "$coverage_good" >"$fixture" ;;
+  missing_records) sed 's/Report every expected session missing from the transcript walk/Report the delegated share/' "$coverage_good" >"$fixture" ;;
+  common_basis) sed 's/Re-derive a comparable count/Re-derive the raw count/' "$coverage_good" >"$fixture" ;;
+  reconcile_delta) sed 's/Reconcile the delta/Accept the delta/' "$coverage_good" >"$fixture" ;;
   esac
   if ! cmp -s "$coverage_good" "$fixture"; then
     if check_corpus_coverage_contract "$fixture"; then
@@ -981,7 +981,7 @@ check_deployment_liveness_contract() { # skill
   grep -Eqi 'wrong direction[^.]{0,120}intervention proven live' <<<"$flat" || return 1
 
   case "$flat_lower" in
-    *"an upstream merge is sufficient"* | \
+  *"an upstream merge is sufficient"* | \
     *"a version string is sufficient"* | \
     *"a green check on the authoring pull request is sufficient"* | \
     *"score an undeployed intervention not-working"* | \
@@ -1105,18 +1105,18 @@ check_sibling_liveness_contract() { # skill
   grep -Eqi 'zero error count[^.]{0,80}did no work is not improvement' <<<"$flat" || return 1
 
   case "$(tr '[:upper:]' '[:lower:]' <<<"$flat")" in
-    *"do not establish that its lane is producing"*|\
-    *"missing or unavailable liveness evidence remains healthy"*|\
-    *"an unavailable sibling stops all work"*|\
-    *"a dispatch marker is sufficient evidence of liveness"*|\
-    *"an advancing schedule is sufficient evidence of liveness"*|\
-    *"sibling scorecard evidence needs no liveness check"*|\
-    *"sibling hypothesis-store evidence needs no liveness check"*|\
-    *"sibling telemetry evidence needs no liveness check"*|\
-    *"unavailable liveness evidence remains healthy"*|\
-    *"an indeterminate lane still yields a verdict"*|\
-    *"count dead dispatches in behavioural rate denominators"*|\
-    *"a zero error count from a lane that did no work is improvement"*|\
+  *"do not establish that its lane is producing"* | \
+    *"missing or unavailable liveness evidence remains healthy"* | \
+    *"an unavailable sibling stops all work"* | \
+    *"a dispatch marker is sufficient evidence of liveness"* | \
+    *"an advancing schedule is sufficient evidence of liveness"* | \
+    *"sibling scorecard evidence needs no liveness check"* | \
+    *"sibling hypothesis-store evidence needs no liveness check"* | \
+    *"sibling telemetry evidence needs no liveness check"* | \
+    *"unavailable liveness evidence remains healthy"* | \
+    *"an indeterminate lane still yields a verdict"* | \
+    *"count dead dispatches in behavioural rate denominators"* | \
+    *"a zero error count from a lane that did no work is improvement"* | \
     *"stop the measurement of producing lanes"*) return 1 ;;
   esac
 }

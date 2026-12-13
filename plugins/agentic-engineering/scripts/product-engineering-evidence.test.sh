@@ -12,22 +12,25 @@ passed=0
 # The diagnostic prevents another missing prerequisite from masking removal of the intended guard.
 check() {
   local name=$1 expected=$2 mutation=$3 reason=${4:-}
-  jq "$mutation" "$example" > "$work/input.json"
-  jq --stream -s --arg now "$now" -f "$filter" "$work/input.json" > "$work/output.json"
+  jq "$mutation" "$example" >"$work/input.json"
+  jq --stream -s --arg now "$now" -f "$filter" "$work/input.json" >"$work/output.json"
   jq -e --arg expected "$expected" --arg reason "$reason" '
     .decision == $expected and (.reasons | type == "array")
     and ($reason == "" or (.reasons | index($reason) != null))
   ' "$work/output.json" >/dev/null || {
-    printf 'FAIL %s\n' "$name"; cat "$work/output.json"; exit 1;
+    printf 'FAIL %s\n' "$name"
+    cat "$work/output.json"
+    exit 1
   }
   passed=$((passed + 1))
 }
 # Assert that a malformed bundle fails evaluation, rather than emitting a successful assessment.
 invalid() {
   local name=$1 mutation=$2
-  jq "$mutation" "$example" > "$work/input.json"
-  if jq --stream -s --arg now "$now" -f "$filter" "$work/input.json" > "$work/output.json" 2> "$work/error"; then
-    printf 'FAIL malformed bundle accepted: %s\n' "$name"; exit 1
+  jq "$mutation" "$example" >"$work/input.json"
+  if jq --stream -s --arg now "$now" -f "$filter" "$work/input.json" >"$work/output.json" 2>"$work/error"; then
+    printf 'FAIL malformed bundle accepted: %s\n' "$name"
+    exit 1
   fi
   passed=$((passed + 1))
 }
@@ -67,7 +70,9 @@ check 'very large finite endpoints avoid arithmetic overflow' ADOPT '
   | .observations[].values[0] |= (.baseline={lower:-1e308,upper:-1e308} | .candidate={lower:1e308,upper:1e308})'
 invalid 'decimal exponent exceeds explicit arithmetic bound' '.observations[].values[0].candidate={lower:1e-1025,upper:1e-1025}'
 grep -Fq 'decimal inputs exceed 1024-digit/exponent bound' "$work/error" || {
-  printf 'FAIL bound diagnostic missing\n'; cat "$work/error"; exit 1;
+  printf 'FAIL bound diagnostic missing\n'
+  cat "$work/error"
+  exit 1
 }
 check 'faster but less reliable' REJECT '.observations[].values[1].candidate = {lower:980000,upper:990000}'
 check 'floor breach survives unmeasured baseline' REJECT '.observations[0].values[1] |= (.baseline = null | .candidate = {lower:980000,upper:990000})' 'protected floor breached: reliability'
@@ -155,14 +160,15 @@ invalid 'missing uncertainty method' 'del(.plan.measures[0].uncertaintyMethod)'
 invalid 'empty input' 'empty'
 invalid 'multiple input bundles' '., .'
 
-if jq --stream -s --arg now yesterday -f "$filter" "$example" > "$work/output.json" 2> "$work/error"; then
-  printf 'FAIL invalid evaluation time accepted\n'; exit 1
+if jq --stream -s --arg now yesterday -f "$filter" "$example" >"$work/output.json" 2>"$work/error"; then
+  printf 'FAIL invalid evaluation time accepted\n'
+  exit 1
 fi
 passed=$((passed + 1))
 
 # The package works after installation, independent of the repository's scripts directory.
 cp -R "$root/product-engineering" "$work/installed"
-(cd "$work" && jq --stream -s --arg now "$now" -f installed/scripts/check-evidence.jq installed/references/evidence-example.json) > "$work/installed.json"
+(cd "$work" && jq --stream -s --arg now "$now" -f installed/scripts/check-evidence.jq installed/references/evidence-example.json) >"$work/installed.json"
 jq -e '.decision == "ADOPT"' "$work/installed.json" >/dev/null
 passed=$((passed + 1))
 printf 'product engineering evidence: PASS (%s cases)\n' "$passed"

@@ -386,8 +386,8 @@ expect_schedule() {
 nightly_red=$'21\tfailure\thttps://example.test/run-500\tNightly\tschedule\t\t'"$t_old"$'\t500\t1'
 
 new_case advanced
-run_json 600 31 push success "$t_new" "$head_sha" CI | pages > "$SCHEDULE_CASE/head.json"
-run_json 500 21 schedule failure "$t_old" "$old_sha" | pages > "$SCHEDULE_CASE/failure.json"
+run_json 600 31 push success "$t_new" "$head_sha" CI | pages >"$SCHEDULE_CASE/head.json"
+run_json 500 21 schedule failure "$t_old" "$old_sha" | pages >"$SCHEDULE_CASE/failure.json"
 expect_schedule 'a scheduled failure on an older head stays red after main advances' 0 "$nightly_red"
 if [ "$(grep -c . "$SCHEDULE_CASE/calls")" -eq 6 ] &&
   grep -Fq 'repos/devantler-tech/example/actions/workflows/21/runs -f branch=main -f event=schedule -f status=success -F per_page=1' "$SCHEDULE_CASE/calls" &&
@@ -400,9 +400,9 @@ else
 fi
 
 new_case cleared
-run_json 600 31 push success "$t_new" "$head_sha" CI | pages > "$SCHEDULE_CASE/head.json"
-run_json 500 21 schedule failure "$t_old" "$old_sha" | pages > "$SCHEDULE_CASE/failure.json"
-run_json 501 21 schedule success "$t_new" "$old_sha" | page > "$SCHEDULE_CASE/success-21.json"
+run_json 600 31 push success "$t_new" "$head_sha" CI | pages >"$SCHEDULE_CASE/head.json"
+run_json 500 21 schedule failure "$t_old" "$old_sha" | pages >"$SCHEDULE_CASE/failure.json"
+run_json 501 21 schedule success "$t_new" "$old_sha" | page >"$SCHEDULE_CASE/success-21.json"
 expect_schedule 'a later successful run of the same scheduled workflow clears it' 0 ''
 
 new_case deleted
@@ -410,95 +410,98 @@ new_case deleted
   run_json 500 21 schedule failure "$t_old" "$old_sha"
   run_json 502 22 schedule failure "$t_new" "$old_sha"
   run_json 503 23 schedule failure "$t_new" "$head_sha"
-} | pages > "$SCHEDULE_CASE/failure.json"
-run_json 503 23 schedule failure "$t_new" "$head_sha" | pages > "$SCHEDULE_CASE/head.json"
-printf '%s\n' '{"id":22,"state":"deleted"}' > "$SCHEDULE_CASE/workflow-22.json"
-printf '%s\n' '{"id":23,"state":"deleted"}' > "$SCHEDULE_CASE/workflow-23.json"
+} | pages >"$SCHEDULE_CASE/failure.json"
+run_json 503 23 schedule failure "$t_new" "$head_sha" | pages >"$SCHEDULE_CASE/head.json"
+printf '%s\n' '{"id":22,"state":"deleted"}' >"$SCHEDULE_CASE/workflow-22.json"
+printf '%s\n' '{"id":23,"state":"deleted"}' >"$SCHEDULE_CASE/workflow-23.json"
 expect_schedule 'deleted scheduled failures on and off head drop out while the active failure stays' 0 "$nightly_red"
 
 new_case disabled
-run_json 500 21 schedule failure "$t_old" "$old_sha" | pages > "$SCHEDULE_CASE/failure.json"
-printf '%s\n' '{"id":21,"state":"disabled_manually"}' > "$SCHEDULE_CASE/workflow-21.json"
+run_json 500 21 schedule failure "$t_old" "$old_sha" | pages >"$SCHEDULE_CASE/failure.json"
+printf '%s\n' '{"id":21,"state":"disabled_manually"}' >"$SCHEDULE_CASE/workflow-21.json"
 expect_schedule 'a disabled workflow stays red until it recovers or is deleted' 0 "$nightly_red"
 
 new_case lifecycle-failed
 {
   run_json 500 21 schedule failure "$t_old" "$old_sha"
   run_json 502 22 schedule failure "$t_new" "$old_sha"
-} | pages > "$SCHEDULE_CASE/failure.json"
+} | pages >"$SCHEDULE_CASE/failure.json"
 touch "$SCHEDULE_CASE/fail-workflow-22"
 expect_schedule 'an unreadable workflow lifecycle makes health unknown with no partial result' 2 ''
 
 new_case lifecycle-mismatched
-run_json 500 21 schedule failure "$t_old" "$old_sha" | pages > "$SCHEDULE_CASE/failure.json"
-printf '%s\n' '{"id":22,"state":"deleted"}' > "$SCHEDULE_CASE/workflow-21.json"
+run_json 500 21 schedule failure "$t_old" "$old_sha" | pages >"$SCHEDULE_CASE/failure.json"
+printf '%s\n' '{"id":22,"state":"deleted"}' >"$SCHEDULE_CASE/workflow-21.json"
 expect_schedule 'deletion evidence for a different workflow makes health unknown' 2 ''
 
 new_case lifecycle-ambiguous
-run_json 500 21 schedule failure "$t_old" "$old_sha" | pages > "$SCHEDULE_CASE/failure.json"
-printf '%s\n' '{"id":21,"state":"active","state":"deleted"}' > "$SCHEDULE_CASE/workflow-21.json"
+run_json 500 21 schedule failure "$t_old" "$old_sha" | pages >"$SCHEDULE_CASE/failure.json"
+printf '%s\n' '{"id":21,"state":"active","state":"deleted"}' >"$SCHEDULE_CASE/workflow-21.json"
 expect_schedule 'ambiguous deletion evidence makes health unknown' 2 ''
 
 new_case older-success
-run_json 500 21 schedule failure "$t_new" "$old_sha" | pages > "$SCHEDULE_CASE/failure.json"
-run_json 499 21 schedule success "$t_old" "$old_sha" | page > "$SCHEDULE_CASE/success-21.json"
+run_json 500 21 schedule failure "$t_new" "$old_sha" | pages >"$SCHEDULE_CASE/failure.json"
+run_json 499 21 schedule success "$t_old" "$old_sha" | page >"$SCHEDULE_CASE/success-21.json"
 expect_schedule 'an older success does not clear a newer scheduled failure' 0 \
   $'21\tfailure\thttps://example.test/run-500\tNightly\tschedule\t\t'"$t_new"$'\t500\t1'
 
 new_case head-success
-run_json 600 21 workflow_dispatch success "$t_new" "$head_sha" | pages > "$SCHEDULE_CASE/head.json"
-run_json 500 21 schedule failure "$t_old" "$old_sha" | pages > "$SCHEDULE_CASE/failure.json"
+run_json 600 21 workflow_dispatch success "$t_new" "$head_sha" | pages >"$SCHEDULE_CASE/head.json"
+run_json 500 21 schedule failure "$t_old" "$old_sha" | pages >"$SCHEDULE_CASE/failure.json"
 expect_schedule 'a later success of the same workflow on the current head clears it' 0 ''
 
 new_case startup
-run_json 500 21 schedule startup_failure "$t_old" "$old_sha" | pages > "$SCHEDULE_CASE/startup_failure.json"
+run_json 500 21 schedule startup_failure "$t_old" "$old_sha" | pages >"$SCHEDULE_CASE/startup_failure.json"
 expect_schedule 'a startup-failed scheduled run is red' 0 \
   $'21\tstartup_failure\thttps://example.test/run-500\tNightly\tschedule\t\t'"$t_old"$'\t500\t1'
 
 new_case on-head
-run_json 500 21 schedule failure "$t_old" "$head_sha" | pages > "$SCHEDULE_CASE/head.json"
-run_json 500 21 schedule failure "$t_old" "$head_sha" | pages > "$SCHEDULE_CASE/failure.json"
+run_json 500 21 schedule failure "$t_old" "$head_sha" | pages >"$SCHEDULE_CASE/head.json"
+run_json 500 21 schedule failure "$t_old" "$head_sha" | pages >"$SCHEDULE_CASE/failure.json"
 expect_schedule 'a scheduled failure seen by both reads is reported once' 0 \
   $'21\tfailure\thttps://example.test/run-500\tNightly\tschedule\t\t'"$t_old"$'\t500\t1'
 
 new_case push-unchanged
-run_json 600 31 push failure "$t_old" "$old_sha" CI | pages > "$SCHEDULE_CASE/failure.json.unused"
-run_json 601 31 push success "$t_new" "$head_sha" CI | pages > "$SCHEDULE_CASE/head.json"
+run_json 600 31 push failure "$t_old" "$old_sha" CI | pages >"$SCHEDULE_CASE/failure.json.unused"
+run_json 601 31 push success "$t_new" "$head_sha" CI | pages >"$SCHEDULE_CASE/head.json"
 expect_schedule 'a push failure on an older head keeps current-head semantics' 0 ''
 
 # Incomplete, mismatched or contradictory scheduled evidence makes health unknown.
 new_case capped
-run_json 500 21 schedule failure "$t_old" "$old_sha" | jq -cs '[{total_count: 1001, workflow_runs: .}]' > "$SCHEDULE_CASE/failure.json"
+run_json 500 21 schedule failure "$t_old" "$old_sha" | jq -cs '[{total_count: 1001, workflow_runs: .}]' >"$SCHEDULE_CASE/failure.json"
 expect_schedule 'a capped scheduled-failure read makes health unknown' 2 ''
 
 new_case pages-disagree
-{ run_json 500 21 schedule failure "$t_old" "$old_sha"; run_json 501 22 schedule failure "$t_old" "$old_sha"; } |
-  jq -cs '[{total_count: 2, workflow_runs: [.[0]]}, {total_count: 3, workflow_runs: [.[1]]}]' > "$SCHEDULE_CASE/failure.json"
+{
+  run_json 500 21 schedule failure "$t_old" "$old_sha"
+  run_json 501 22 schedule failure "$t_old" "$old_sha"
+} |
+  jq -cs '[{total_count: 2, workflow_runs: [.[0]]}, {total_count: 3, workflow_runs: [.[1]]}]' >"$SCHEDULE_CASE/failure.json"
 expect_schedule 'scheduled pages that disagree on total_count make health unknown' 2 ''
 
 for mutation in '.event="push"' '.head_branch="feature"' '.conclusion="success"' \
   '.status="in_progress" | .conclusion=null' ".created_at=\"$t_ancient\"" '.id=0' 'del(.run_attempt)'; do
   new_case mutation
-  run_json 500 21 schedule failure "$t_old" "$old_sha" | jq -c "$mutation" | pages > "$SCHEDULE_CASE/failure.json"
+  run_json 500 21 schedule failure "$t_old" "$old_sha" | jq -c "$mutation" | pages >"$SCHEDULE_CASE/failure.json"
   expect_schedule "a scheduled red run that is not what was asked for makes health unknown: $mutation" 2 ''
 done
 
 for mutation in '.workflow_runs[0].workflow_id=22' '.workflow_runs[0].event="push"' \
   '.workflow_runs[0].conclusion="failure"' '.workflow_runs=[]' '.total_count=-1' '[.]'; do
   new_case success-mutation
-  run_json 500 21 schedule failure "$t_old" "$old_sha" | pages > "$SCHEDULE_CASE/failure.json"
-  run_json 501 21 schedule success "$t_new" "$old_sha" | page | jq -c "$mutation" > "$SCHEDULE_CASE/success-21.json"
+  run_json 500 21 schedule failure "$t_old" "$old_sha" | pages >"$SCHEDULE_CASE/failure.json"
+  run_json 501 21 schedule success "$t_new" "$old_sha" | page | jq -c "$mutation" >"$SCHEDULE_CASE/success-21.json"
   expect_schedule "a newest-success page that does not answer the question makes health unknown: $mutation" 2 ''
 done
 
 new_case contradiction
-run_json 500 21 schedule success "$t_old" "$head_sha" | pages > "$SCHEDULE_CASE/head.json"
-run_json 500 21 schedule failure "$t_old" "$head_sha" | pages > "$SCHEDULE_CASE/failure.json"
+run_json 500 21 schedule success "$t_old" "$head_sha" | pages >"$SCHEDULE_CASE/head.json"
+run_json 500 21 schedule failure "$t_old" "$head_sha" | pages >"$SCHEDULE_CASE/failure.json"
 expect_schedule 'two reads that disagree about one run attempt make health unknown' 2 ''
 
 for conclusion in failure timed_out startup_failure; do
   new_case producer
-  : > "$SCHEDULE_CASE/fail-$conclusion"
+  : >"$SCHEDULE_CASE/fail-$conclusion"
   expect_schedule "a failed scheduled $conclusion read makes health unknown" 2 ''
 done
 
@@ -508,7 +511,7 @@ new_case large
 long_name=$(printf 'N%.0s' $(seq 1 900))
 for i in $(seq 1 1500); do
   run_json $((1000 + i)) 21 schedule failure "$t_old" "$old_sha" "$long_name"
-done | pages > "$SCHEDULE_CASE/failure.json"
+done | pages >"$SCHEDULE_CASE/failure.json"
 run_schedule_case
 if [ "$schedule_status" -eq 0 ] && [ "$(printf '%s\n' "$schedule_out" | cut -f1,2,8)" = $'21\tfailure\t2500' ]; then
   pass=$((pass + 1))
@@ -594,7 +597,7 @@ if grep -Fq 'referenced runtime assets' "$DESIRED_STATE" &&
         executable: true
       }
     ]
-  ' "$DESIRED_STATE" > /dev/null; then
+  ' "$DESIRED_STATE" >/dev/null; then
   pass=$((pass + 1))
 else
   record_failure 'agent-only onboarding pins the surveyor classifier runtime asset bytes'
@@ -662,8 +665,8 @@ done
 stub_dir="$TEST_TMP/host-bound-bin"
 mkdir -p "$stub_dir"
 printf '%s\n' "$base_run" | jq -c \
-  '.[0].head_sha="0123456789abcdef0123456789abcdef01234567" | .[0].head_branch="main" | {total_count:1,workflow_runs:.}' > "$TEST_TMP/host-response"
-cat > "$stub_dir/gh" <<'STUB'
+  '.[0].head_sha="0123456789abcdef0123456789abcdef01234567" | .[0].head_branch="main" | {total_count:1,workflow_runs:.}' >"$TEST_TMP/host-response"
+cat >"$stub_dir/gh" <<'STUB'
 #!/usr/bin/env bash
 [ "${GH_HOST:-}" = github.com ] && [ "${GH_TELEMETRY:-}" = 0 ] || exit 77
 case "$*" in *event=schedule*) printf '%s\n' '[{"total_count":0,"workflow_runs":[]}]'; exit 0 ;; esac
@@ -683,35 +686,47 @@ fi
 # Flat arrays remain an explicit offline format, never a remote endpoint result.
 remote_flat=$(printf '%s\n' "$base_run" | jq -c '.[0].head_sha="0123456789abcdef0123456789abcdef01234567" | .[0].head_branch="main"')
 for payload in '[]' "$remote_flat"; do
-  printf '%s\n' "$payload" > "$TEST_TMP/host-response"
+  printf '%s\n' "$payload" >"$TEST_TMP/host-response"
   out='' status=0
   out=$(STUB_CI_RESPONSE="$TEST_TMP/host-response" PATH="$stub_dir:$PATH" "$CLASSIFIER" \
     --repo devantler-tech/example --branch main --head-sha 0123456789abcdef0123456789abcdef01234567 2>"$TEST_TMP/stderr") || status=$?
-  if [ "$status" -eq 2 ] && [ -z "$out" ]; then pass=$((pass+1)); else record_failure 'remote flat run arrays cannot establish completeness'; fi
+  if [ "$status" -eq 2 ] && [ -z "$out" ]; then pass=$((pass + 1)); else record_failure 'remote flat run arrays cannot establish completeness'; fi
 done
 expect_output 'offline empty flat array remains supported' '[]' ''
 
 selector_bin="$TEST_TMP/selector-bin"
 mkdir -p "$selector_bin"
-cat > "$selector_bin/gh" <<'STUB'
+cat >"$selector_bin/gh" <<'STUB'
 #!/usr/bin/env bash
 printf 'called\n' >> "$STUB_SELECTOR_CALLS"
 printf '{"total_count":0,"workflow_runs":[]}\n'
 STUB
 chmod +x "$selector_bin/gh"
-printf 'not-json\n' > "$TEST_TMP/invalid-first.json"
-printf '[]\n' > "$TEST_TMP/valid-second.json"
+printf 'not-json\n' >"$TEST_TMP/invalid-first.json"
+printf '[]\n' >"$TEST_TMP/valid-second.json"
 for selector in input repo branch head-sha; do
   for first_kind in valid empty; do
     case "$selector" in
-      input) first_value="$TEST_TMP/invalid-first.json"; second_value="$TEST_TMP/valid-second.json"
-        args=(--input "$first_value" --input "$second_value") ;;
-      repo) first_value=devantler-tech/example; second_value=$first_value
-        args=(--repo "$first_value" --repo "$second_value" --branch main --head-sha 0123456789abcdef0123456789abcdef01234567) ;;
-      branch) first_value=main; second_value=$first_value
-        args=(--branch "$first_value" --branch "$second_value" --repo devantler-tech/example --head-sha 0123456789abcdef0123456789abcdef01234567) ;;
-      head-sha) first_value=0123456789abcdef0123456789abcdef01234567; second_value=$first_value
-        args=(--head-sha "$first_value" --head-sha "$second_value" --repo devantler-tech/example --branch main) ;;
+    input)
+      first_value="$TEST_TMP/invalid-first.json"
+      second_value="$TEST_TMP/valid-second.json"
+      args=(--input "$first_value" --input "$second_value")
+      ;;
+    repo)
+      first_value=devantler-tech/example
+      second_value=$first_value
+      args=(--repo "$first_value" --repo "$second_value" --branch main --head-sha 0123456789abcdef0123456789abcdef01234567)
+      ;;
+    branch)
+      first_value=main
+      second_value=$first_value
+      args=(--branch "$first_value" --branch "$second_value" --repo devantler-tech/example --head-sha 0123456789abcdef0123456789abcdef01234567)
+      ;;
+    head-sha)
+      first_value=0123456789abcdef0123456789abcdef01234567
+      second_value=$first_value
+      args=(--head-sha "$first_value" --head-sha "$second_value" --repo devantler-tech/example --branch main)
+      ;;
     esac
     if [ "$first_kind" = empty ]; then args[1]=''; fi
     rm -f "$TEST_TMP/selector-calls"

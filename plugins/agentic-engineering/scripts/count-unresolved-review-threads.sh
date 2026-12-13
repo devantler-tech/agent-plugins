@@ -43,17 +43,17 @@ pr=""
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --repo)
-      if [ "$#" -lt 2 ] || [ -n "$repo" ]; then usage; fi
-      repo=$2
-      shift 2
-      ;;
-    --pr)
-      if [ "$#" -lt 2 ] || [ -n "$pr" ]; then usage; fi
-      pr=$2
-      shift 2
-      ;;
-    *) usage ;;
+  --repo)
+    if [ "$#" -lt 2 ] || [ -n "$repo" ]; then usage; fi
+    repo=$2
+    shift 2
+    ;;
+  --pr)
+    if [ "$#" -lt 2 ] || [ -n "$pr" ]; then usage; fi
+    pr=$2
+    shift 2
+    ;;
+  *) usage ;;
   esac
 done
 
@@ -139,7 +139,7 @@ if ! counts=$(printf '%s\n' "$pages" | jq -s -r --arg repo "$repo" --argjson pr 
   unknown malformed
 fi
 case "$counts" in
-  inconsistent|target|identity|pagination) unknown "$counts" ;;
+inconsistent | target | identity | pagination) unknown "$counts" ;;
 esac
 
 fetched=${counts%% *}

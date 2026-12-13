@@ -71,10 +71,10 @@ raster_image() {
   [ -f "${path}" ] && [ ! -L "${path}" ] || return 1
   magic="$(LC_ALL=C od -An -N12 -tx1 "${path}" | tr -d ' \n')" || return 1
   case "${path}" in
-    *.png) [ "${magic:0:16}" = 89504e470d0a1a0a ] ;;
-    *.jpg | *.jpeg) [ "${magic:0:6}" = ffd8ff ] ;;
-    *.webp) [ "${magic:0:8}" = 52494646 ] && [ "${magic:16:8}" = 57454250 ] ;;
-    *) return 1 ;;
+  *.png) [ "${magic:0:16}" = 89504e470d0a1a0a ] ;;
+  *.jpg | *.jpeg) [ "${magic:0:6}" = ffd8ff ] ;;
+  *.webp) [ "${magic:0:8}" = 52494646 ] && [ "${magic:16:8}" = 57454250 ] ;;
+  *) return 1 ;;
   esac
 }
 
@@ -84,23 +84,25 @@ raster_image() {
 # list, so two unrelated values cannot join into `--json merged`.
 decode_surface() {
   case "$1" in
-    # Parse retained source and decode comments/literals, including literal command argv.
-    # Only this installed decoder is built, never the inspected Go package.
-    *.go)
-      ensure_decoder || return 2
-      "$go_decoder" "$2" ;;
-    *.yaml|*.yml)
-      ensure_decoder || return 2
-      "$go_decoder" --yaml "$2" ;;
-    # Object KEYS are scanned as well as values. An argv list (an all-string array under an `args`,
-    # `argv`, `cmd` or `command` key, e.g. ["pr","view","--json","state,merged"]) is ALSO emitted
-    # joined, as the one command it is; any other array keeps its elements apart.
-    *.json) jq -r '( .. | if type == "object" then keys_unsorted[] elif type == "string" then . else empty end ),
+  # Parse retained source and decode comments/literals, including literal command argv.
+  # Only this installed decoder is built, never the inspected Go package.
+  *.go)
+    ensure_decoder || return 2
+    "$go_decoder" "$2"
+    ;;
+  *.yaml | *.yml)
+    ensure_decoder || return 2
+    "$go_decoder" --yaml "$2"
+    ;;
+  # Object KEYS are scanned as well as values. An argv list (an all-string array under an `args`,
+  # `argv`, `cmd` or `command` key, e.g. ["pr","view","--json","state,merged"]) is ALSO emitted
+  # joined, as the one command it is; any other array keeps its elements apart.
+  *.json) jq -r '( .. | if type == "object" then keys_unsorted[] elif type == "string" then . else empty end ),
                      ( .. | objects | to_entries[] | select(.key | test("^(args|argv|cmd|command)$"; "i"))
                           | .value | select(type == "array" and length > 0 and all(type == "string"))
                           | join(" ") )
                    | ., "%"' "$2" 2>/dev/null ;;
-    *)      cat "$2" ;;
+  *) cat "$2" ;;
   esac
 }
 
@@ -116,27 +118,27 @@ decode_surface() {
 # backtick-wrapped one stays a Markdown code span.
 extract_lists() {
   ensure_decoder || return 2
-  decode_surface "$1" "$2" \
-    | tr -d '\000' \
-    | awk '{ if (sub(/\\$/, "")) { printf "%s", $0 } else { print } }' \
-    | "$go_decoder" --shell-fields \
-    | sed -E -e 's/\\[nrt]/ /g' -e 's/\\/ /g' \
-    | awk '{
+  decode_surface "$1" "$2" |
+    tr -d '\000' |
+    awk '{ if (sub(/\\$/, "")) { printf "%s", $0 } else { print } }' |
+    "$go_decoder" --shell-fields |
+    sed -E -e 's/\\[nrt]/ /g' -e 's/\\/ /g' |
+    awk '{
         line = $0; sub(/[[:space:]]+$/, "", line)
         if (NR > 1 && buf ~ /,$/) { sub(/^[[:space:]]+/, "", line); buf = buf line }
         else { if (NR > 1) print buf; buf = line }
-      } END { if (NR > 0) print buf }' \
-    | tr '\n' ' ' \
-    | sed -E -e "s/[\"']--json[\"']/--json/g" \
-             -e "s/--json[\`\"']/--json%/g" \
-             -e 's/…/,/g' -e 's/\.\.\./,/g' \
-             -e 's/[[:space:]]+/ /g' \
-             -e 's/--json[[:space:]]*[=,]*[[:space:]]*[`"'"'"']?[[:space:]]*/--json /g' \
-    | { # grep's 1 is an ordinary no-match; every other failure stays in the pipeline.
-        local status=0
-        grep -a -o -- '--json [A-Za-z,]*' || status=$?
-        [ "$status" -le 1 ]
-      } | sort -u
+      } END { if (NR > 0) print buf }' |
+    tr '\n' ' ' |
+    sed -E -e "s/[\"']--json[\"']/--json/g" \
+      -e "s/--json[\`\"']/--json%/g" \
+      -e 's/…/,/g' -e 's/\.\.\./,/g' \
+      -e 's/[[:space:]]+/ /g' \
+      -e 's/--json[[:space:]]*[=,]*[[:space:]]*[`"'"'"']?[[:space:]]*/--json /g' |
+    { # grep's 1 is an ordinary no-match; every other failure stays in the pipeline.
+      local status=0
+      grep -a -o -- '--json [A-Za-z,]*' || status=$?
+      [ "$status" -le 1 ]
+    } | sort -u
 }
 
 # A surface may legitimately CONTAIN the bad request — a skill that WARNS against it, for instance.
@@ -157,7 +159,7 @@ if [ -e "${allowlist}" ]; then
     unknown "${allowlist#"${root}/"} exists but cannot be read, so its exemptions are unknown"
   fi
   while IFS= read -r line || [ -n "${line}" ]; do
-    case "${line}" in ''|'#'*) continue ;; esac
+    case "${line}" in '' | '#'*) continue ;; esac
     entry_path="${line%%"${tab}"*}"
     entry_rest="${line#*"${tab}"}"
     entry_digest="${entry_rest%%"${tab}"*}"
@@ -168,22 +170,22 @@ if [ -e "${allowlist}" ]; then
     [[ "${entry_digest}" =~ ^[0-9a-f]{64}$ ]] ||
       unknown "${allowlist#"${root}/"} has an entry whose second field is not a sha256: ${line}"
     allowed_entries="${allowed_entries}${entry_path}${tab}${entry_digest}"$'\n'
-  done < "${allowlist}"
+  done <"${allowlist}"
 fi
 
 # The digest of a file, or empty when no hashing tool is available (which is UNKNOWN, not a pass).
 digest_of() {
   if command -v sha256sum >/dev/null 2>&1; then
-    sha256sum < "$1" 2>/dev/null | cut -d' ' -f1
+    sha256sum <"$1" 2>/dev/null | cut -d' ' -f1
   elif command -v shasum >/dev/null 2>&1; then
-    shasum -a 256 < "$1" 2>/dev/null | cut -d' ' -f1
+    shasum -a 256 <"$1" 2>/dev/null | cut -d' ' -f1
   fi
 }
 
-is_allowed() {                      # $1 = path relative to the root, $2 = that file's digest
+is_allowed() { # $1 = path relative to the root, $2 = that file's digest
   [ -n "$2" ] || return 1
   case $'\n'"${allowed_entries}" in
-    *$'\n'"$1${tab}$2"$'\n'*) return 0 ;;
+  *$'\n'"$1${tab}$2"$'\n'*) return 0 ;;
   esac
   return 1
 }
@@ -210,20 +212,21 @@ discovered="${observation_dir}/paths"
 snapshot="${observation_dir}/surface"
 go_decoder="${observation_dir}/go-decoder"
 trap 'rm -f "${discovered}" "${snapshot}" "${go_decoder}"; rmdir "${observation_dir}"' EXIT
-find "${root}/plugins" ! -type d -print0 2>/dev/null | LC_ALL=C sort -z > "${discovered}" ||
+find "${root}/plugins" ! -type d -print0 2>/dev/null | LC_ALL=C sort -z >"${discovered}" ||
   unknown "could not list the files under ${root}/plugins, so the scan would cover an unknown subset"
 
 surfaces=()
 while IFS= read -r -d '' f; do
   case "$f" in
-    *.md|*.txt|*.json|*.jq|*.go|*.yaml|*.yml) surfaces+=("$f") ;;
-    *.sh) ;;
-    *.png | *.jpg | *.jpeg | *.webp)
-      raster_image "$f" ||
-        unknown "${f#"${root}/"} is named as an image but is not a regular file with that image format's signature, so it may be text this guard does not scan" ;;
-    *) unknown "${f#"${root}/"} is a file type this guard does not scan, so any field it prescribes would go unseen" ;;
+  *.md | *.txt | *.json | *.jq | *.go | *.yaml | *.yml) surfaces+=("$f") ;;
+  *.sh) ;;
+  *.png | *.jpg | *.jpeg | *.webp)
+    raster_image "$f" ||
+      unknown "${f#"${root}/"} is named as an image but is not a regular file with that image format's signature, so it may be text this guard does not scan"
+    ;;
+  *) unknown "${f#"${root}/"} is a file type this guard does not scan, so any field it prescribes would go unseen" ;;
   esac
-done < "${discovered}"
+done <"${discovered}"
 [ "${#surfaces[@]}" -gt 0 ] || unknown "found no supported text surfaces under ${root}/plugins"
 
 scanned=0
@@ -239,13 +242,13 @@ for surface in "${surfaces[@]}"; do
   # private bytes, so a later source change cannot authorize a different observation.
   if [[ $surface == *.go || $surface == *.yaml || $surface == *.yml ]]; then
     # Retain at most the decoder bound plus one byte, so oversize source cannot fill temp storage.
-    head -c 8388609 "${surface}" > "${snapshot}" || unknown "${surface#"${root}/"} could not be completely read"
+    head -c 8388609 "${surface}" >"${snapshot}" || unknown "${surface#"${root}/"} could not be completely read"
   else
-    cat "${surface}" > "${snapshot}" || unknown "${surface#"${root}/"} could not be completely read"
+    cat "${surface}" >"${snapshot}" || unknown "${surface#"${root}/"} could not be completely read"
   fi
   case "${surface}" in
-    *.json) json_value_unique "${snapshot}" ||
-              unknown "${surface#"${root}/"} is incomplete or has repeated decoded keys" ;;
+  *.json) json_value_unique "${snapshot}" ||
+    unknown "${surface#"${root}/"} is incomplete or has repeated decoded keys" ;;
   esac
   scanned=$((scanned + 1))
   # Retain one complete observation. A failed stage may already have emitted valid-looking
@@ -297,8 +300,8 @@ stale=""
 while IFS= read -r entry; do
   [ -n "${entry}" ] || continue
   case $'\n'"${allowed_used}" in
-    *$'\n'"${entry}"$'\n'*) ;;
-    *) stale="${stale}  ${entry}"$'\n' ;;
+  *$'\n'"${entry}"$'\n'*) ;;
+  *) stale="${stale}  ${entry}"$'\n' ;;
   esac
 done <<EOF
 ${allowed_entries}

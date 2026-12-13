@@ -19,8 +19,8 @@ FILTER=${FILTER//<number>/165}
 
 VALID='{"data":{"repository":{"issue":{"number":165,"closedByPullRequestsReferences":{"totalCount":0}}}}}'
 for count in 0 1 3; do
-  input=$(jq --argjson count "$count" '.data.repository.issue.closedByPullRequestsReferences.totalCount=$count' <<< "$VALID")
-  actual=$(jq -c "$FILTER" <<< "$input") || fail "valid count $count rejected"
+  input=$(jq --argjson count "$count" '.data.repository.issue.closedByPullRequestsReferences.totalCount=$count' <<<"$VALID")
+  actual=$(jq -c "$FILTER" <<<"$input") || fail "valid count $count rejected"
   [ "$actual" = "{\"number\":165,\"openLinkedPRs\":$count}" ] || fail "incorrect count: $actual"
 done
 
@@ -41,8 +41,8 @@ for mutation in \
   '.data.repository.issue.closedByPullRequestsReferences.totalCount=0.5' \
   '.errors=[{"message":"partial failure"}]' \
   '{errors:[{message:"query failure"}]}'; do
-  input=$(jq "$mutation" <<< "$VALID")
-  if actual=$(jq -c "$FILTER" <<< "$input" 2>&1); then
+  input=$(jq "$mutation" <<<"$VALID")
+  if actual=$(jq -c "$FILTER" <<<"$input" 2>&1); then
     fail "malformed response became actionable: $mutation: $actual"
   fi
 done

@@ -33,12 +33,12 @@ set -euo pipefail
 
 mode="write"
 case "${1-}" in
-  "") ;;
-  --check) mode="check" ;;
-  *)
-    echo "usage: refresh-desired-state-digests.sh [--check]" >&2
-    exit 2
-    ;;
+"") ;;
+--check) mode="check" ;;
+*)
+  echo "usage: refresh-desired-state-digests.sh [--check]" >&2
+  exit 2
+  ;;
 esac
 if [ "$#" -gt 1 ]; then
   echo "usage: refresh-desired-state-digests.sh [--check]" >&2
@@ -46,7 +46,7 @@ if [ "$#" -gt 1 ]; then
 fi
 
 for tool in jq perl awk sort cmp; do
-  command -v "$tool" > /dev/null 2>&1 || {
+  command -v "$tool" >/dev/null 2>&1 || {
     echo "::error::refresh-desired-state-digests: required tool not found: $tool" >&2
     exit 2
   }
@@ -55,7 +55,7 @@ done
 # A missing hasher is an environment failure, not a finding about the tree. Without this check
 # sha256_file simply fails, digest_for reports it as an absent target, and the run exits 1 blaming
 # a file that is present — the misdiagnosis costing more than the failure.
-if ! command -v sha256sum > /dev/null 2>&1 && ! command -v shasum > /dev/null 2>&1; then
+if ! command -v sha256sum >/dev/null 2>&1 && ! command -v shasum >/dev/null 2>&1; then
   echo "::error::refresh-desired-state-digests: no SHA-256 program found (need sha256sum or shasum)" >&2
   exit 2
 fi
@@ -63,13 +63,13 @@ fi
 umask 077
 work=$(mktemp -d) || exit 2
 trap 'rm -rf "$work"' EXIT
-if ! find plugins \( -type f -o -type l \) -path '*/resources/*.desired-state.json' -print0 > "$work/resources"; then
+if ! find plugins \( -type f -o -type l \) -path '*/resources/*.desired-state.json' -print0 >"$work/resources"; then
   echo '::error::desired-state resource inventory failed; refusing all writes.' >&2
   exit 2
 fi
 # Shell expansion supplies an independent, direct-layout inventory. A successful
 # prefix from find is not proof that every desired-state resource was observed.
-: > "$work/expected"
+: >"$work/expected"
 shopt -s nullglob
 if [ ! -d plugins ] || [ -L plugins ]; then
   echo '::error::linked or missing plugin root.' >&2
@@ -81,26 +81,39 @@ for plugin_root in plugins/*; do
     echo '::error::linked or invalid plugin root; refusing all writes.' >&2
     exit 2
   fi
-  [ ! -L "$plugin_root/resources" ] || { echo '::error::linked resource directory; refusing all writes.' >&2; exit 2; }
+  [ ! -L "$plugin_root/resources" ] || {
+    echo '::error::linked resource directory; refusing all writes.' >&2
+    exit 2
+  }
   for expected_resource in "$plugin_root"/resources/*.desired-state.json; do
-    [[ $expected_resource != *[[:cntrl:]]* ]] || { echo '::error::invalid resource inventory path.' >&2; exit 2; }
-    printf '%s\n' "$expected_resource" >> "$work/expected"
+    [[ $expected_resource != *[[:cntrl:]]* ]] || {
+      echo '::error::invalid resource inventory path.' >&2
+      exit 2
+    }
+    printf '%s\n' "$expected_resource" >>"$work/expected"
   done
 done
 shopt -u nullglob
-: > "$work/observed"
+: >"$work/observed"
 resource=''
 while IFS= read -r -d '' resource; do
-  [[ $resource != *[[:cntrl:]]* ]] || { echo '::error::invalid resource inventory path.' >&2; exit 2; }
-  printf '%s\n' "$resource" >> "$work/observed"
-done < "$work/resources"
-[ -z "$resource" ] || { echo '::error::unterminated desired-state resource inventory.' >&2; exit 2; }
-LC_ALL=C sort "$work/expected" > "$work/expected-sorted" || exit 2
-LC_ALL=C sort "$work/observed" > "$work/observed-sorted" || exit 2
-cmp -s "$work/expected-sorted" "$work/observed-sorted" || {
-  echo '::error::desired-state resource inventory is incomplete or inconsistent; refusing all writes.' >&2; exit 2;
+  [[ $resource != *[[:cntrl:]]* ]] || {
+    echo '::error::invalid resource inventory path.' >&2
+    exit 2
+  }
+  printf '%s\n' "$resource" >>"$work/observed"
+done <"$work/resources"
+[ -z "$resource" ] || {
+  echo '::error::unterminated desired-state resource inventory.' >&2
+  exit 2
 }
-: > "$work/changes"
+LC_ALL=C sort "$work/expected" >"$work/expected-sorted" || exit 2
+LC_ALL=C sort "$work/observed" >"$work/observed-sorted" || exit 2
+cmp -s "$work/expected-sorted" "$work/observed-sorted" || {
+  echo '::error::desired-state resource inventory is incomplete or inconsistent; refusing all writes.' >&2
+  exit 2
+}
+: >"$work/changes"
 drift=0
 missing=0
 seen=0
@@ -131,7 +144,10 @@ digest_for() {
   fi
   local digest
   digest=$(sha256_file "$target") || return 1
-  [[ "$digest" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::$resource: invalid $field digest" >&2; return 1; }
+  [[ "$digest" =~ ^[0-9a-f]{64}$ ]] || {
+    echo "::error::$resource: invalid $field digest" >&2
+    return 1
+  }
   printf '%s\n' "$digest"
 }
 
@@ -139,10 +155,16 @@ resource=''
 while IFS= read -r -d '' resource; do
   seen=$((seen + 1))
   [ -n "$resource" ] || continue
-  [ ! -L "$resource" ] || { echo '::error::Linked resource refused.' >&2; exit 1; }
+  [ ! -L "$resource" ] || {
+    echo '::error::Linked resource refused.' >&2
+    exit 1
+  }
   observed_resource="$work/original-$seen"
-  cat "$resource" > "$observed_resource" || { echo '::error::Original resource could not be read.' >&2; exit 1; }
-  if ! jq -es 'length==1 and (.[0]|type=="object")' "$observed_resource" > /dev/null 2>&1; then
+  cat "$resource" >"$observed_resource" || {
+    echo '::error::Original resource could not be read.' >&2
+    exit 1
+  }
+  if ! jq -es 'length==1 and (.[0]|type=="object")' "$observed_resource" >/dev/null 2>&1; then
     echo "::error::$resource: not valid JSON — refusing to rewrite" >&2
     missing=1
     continue
@@ -158,7 +180,7 @@ while IFS= read -r -d '' resource; do
           .complete[($path|tojson)] = true
         else .complete[($event[0][0:-1]|tojson)] = true end) | .valid
     ' "$observed_resource" >/dev/null ||
-     ! jq -e '
+    ! jq -e '
        def digest_fields: all(to_entries[]; if (.key|endswith("Sha256")) then (.value|type)=="string" else true end);
        (.spec|type)=="object" and
        (if .spec|has("source") then
@@ -227,7 +249,7 @@ while IFS= read -r -d '' resource; do
              else empty end)
         )
       | @tsv
-    ' "$observed_resource" > "$work/roles"; then
+    ' "$observed_resource" >"$work/roles"; then
     echo "::error::$resource: role inventory failed; refusing all writes." >&2
     exit 1
   fi
@@ -251,11 +273,11 @@ while IFS= read -r -d '' resource; do
     else
       missing=1
     fi
-  done < "$work/roles"
+  done <"$work/roles"
 
   # Runtime assets are hashed as exact bytes: they are executed from the checkout, so a
   # checkout-only CRLF change must invalidate the digest rather than be normalized away.
-  if ! jq -j '.spec.source.requiredRuntimeAssets[]? | (.path // "") + "\u0000"' "$observed_resource" > "$work/assets"; then
+  if ! jq -j '.spec.source.requiredRuntimeAssets[]? | (.path // "") + "\u0000"' "$observed_resource" >"$work/assets"; then
     echo "::error::$resource: runtime asset inventory failed; refusing all writes." >&2
     exit 1
   fi
@@ -276,7 +298,7 @@ while IFS= read -r -d '' resource; do
     fi
     executable=$(jq -r --arg path "$asset_path" '.spec.source.requiredRuntimeAssets[] | select(.path==$path) | .executable' "$observed_resource") || exit 1
     if { [ "$executable" = true ] && [ ! -x "$plugin_dir/$asset_path" ]; } ||
-       { [ "$executable" = false ] && [ -x "$plugin_dir/$asset_path" ]; }; then
+      { [ "$executable" = false ] && [ -x "$plugin_dir/$asset_path" ]; }; then
       echo "::error::$resource: runtime asset executable permissions differ from its declaration; refusing all writes." >&2
       exit 1
     fi
@@ -286,9 +308,9 @@ while IFS= read -r -d '' resource; do
     fi
     asset_map=$(
       jq -c --arg p "$asset_path" --arg s "$value" \
-        '.[$p] = $s' <<< "$asset_map"
+        '.[$p] = $s' <<<"$asset_map"
     )
-  done < "$work/assets"
+  done <"$work/assets"
   if [ -n "$asset_path" ]; then
     echo '::error::unterminated runtime-asset inventory; refusing all writes.' >&2
     exit 2
@@ -319,9 +341,9 @@ while IFS= read -r -d '' resource; do
     continue
   fi
 
-  printf '%s\n' "$updated" > "$work/update-$seen"
-  printf '%s\0%s\0%s\0' "$resource" "$work/update-$seen" "$observed_resource" >> "$work/changes"
-done < "$work/resources"
+  printf '%s\n' "$updated" >"$work/update-$seen"
+  printf '%s\0%s\0%s\0' "$resource" "$work/update-$seen" "$observed_resource" >>"$work/changes"
+done <"$work/resources"
 if [ -n "$resource" ]; then
   echo '::error::unterminated desired-state resource inventory; refusing all writes.' >&2
   exit 2
@@ -350,7 +372,7 @@ if [ "$mode" = "write" ]; then
     IFS= read -r -d '' _staged <&0 || exit 1
     IFS= read -r -d '' _original <&0 || exit 1
     echo "✓ refreshed $resource"
-  done < "$work/changes"
+  done <"$work/changes"
 fi
 
 if [ "$mode" = "write" ] && [ "$drift" -eq 0 ]; then

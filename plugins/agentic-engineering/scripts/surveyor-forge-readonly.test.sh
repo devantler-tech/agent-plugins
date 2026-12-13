@@ -19,7 +19,10 @@ BASH_BIN=$(command -v bash)
 pass=0
 fail=0
 pass() { pass=$((pass + 1)); }
-fail() { echo "FAIL: $*" >&2; fail=$((fail + 1)); }
+fail() {
+  echo "FAIL: $*" >&2
+  fail=$((fail + 1))
+}
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT

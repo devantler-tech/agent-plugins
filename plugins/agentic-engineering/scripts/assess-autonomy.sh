@@ -16,7 +16,10 @@ if [ "$1" != --assess ]; then
 fi
 shift
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-command -v go >/dev/null || { printf '%s\n' 'Assessment needs the locally installed Go 1.22+ toolchain.' >&2; exit 2; }
+command -v go >/dev/null || {
+  printf '%s\n' 'Assessment needs the locally installed Go 1.22+ toolchain.' >&2
+  exit 2
+}
 # Compile only the shipped assessor. No surveyed source or dependency is imported.
 export GOENV=off GOWORK=off GO111MODULE=off GOTOOLCHAIN=local GOFLAGS='' CGO_ENABLED=0
 export GOOS='' GOARCH='' GOCACHEPROG=''

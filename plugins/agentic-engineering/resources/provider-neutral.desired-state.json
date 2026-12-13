@@ -13,32 +13,32 @@
       "requiredRuntimeAssets": [
         {
           "path": "scripts/json-stream.lib.sh",
-          "sha256": "267be91964fd961153892648c5021be367bdcc8d191d16ee2d2a02d54d53b842",
+          "sha256": "f5e764563a76527281336688500b86a6e62f9e208533733e2c6939f721703827",
           "executable": true
         },
         {
           "path": "scripts/classify-default-branch-ci-runs.sh",
-          "sha256": "b46c68788432b7b9de13e264b33ee7a399fa43a4514ea1ecae1afbc5dcfff217",
+          "sha256": "b8f06d74085051f1a7a60a101ae27edae94b4dc0614024fce11312a7cbd016c6",
           "executable": true
         },
         {
           "path": "scripts/count-unresolved-review-threads.sh",
-          "sha256": "022a197f36ec02b34727c83ba40ffdc4967892fbe299604c2deb3c8bef005e8e",
+          "sha256": "36e1acda5fcee0b0196819c88a7863a6f1acf8c3490c3842199a5d50eb89e365",
           "executable": true
         },
         {
           "path": "scripts/forge-readonly-guard.sh",
-          "sha256": "bb04b61f8451669cd52745e6414569c6f26368606180d5a2790786609c5ed484",
+          "sha256": "a1792b0a05ce847479627701f5d9a04bfa81651ab743f82599a886b676a50876",
           "executable": true
         },
         {
           "path": "scripts/surveyor-forge-readonly.sh",
-          "sha256": "ce5a3b71d5ae28b0787651aa191b9c7df510be1db7ab81211a0e0fb1e66ca2a2",
+          "sha256": "b86fbf44b55225ca79e9d0c461a1398af22ddf813f014656965d979129a81f9c",
           "executable": true
         },
         {
           "path": "scripts/evaluate-inference-routing.sh",
-          "sha256": "5cda6907eec0a6c3e4ed94f7ac0e42626cf46be6e9b13c3910fc14147187e3a8",
+          "sha256": "bfedc79415e87fdf9a80638b0acc061fd2c5bba6bd97908e8c11688b429b92bd",
           "executable": true
         }
       ],

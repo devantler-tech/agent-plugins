@@ -88,10 +88,16 @@ resume_block() { # skill
 check_resume_pentad_contract() { # skill
   local block flat
   block="$(mktemp)"
-  resume_block "$1" >"$block" || { rm -f "$block"; return 1; }
+  resume_block "$1" >"$block" || {
+    rm -f "$block"
+    return 1
+  }
   # An empty region means the headings moved; fail closed rather than report a pass
   # from a search over nothing.
-  [ -s "$block" ] || { rm -f "$block"; return 1; }
+  [ -s "$block" ] || {
+    rm -f "$block"
+    return 1
+  }
   flat="$(normalize "$block")"
   rm -f "$block"
   grep -Fq "$resume_pentad_contract" <<<"$flat"

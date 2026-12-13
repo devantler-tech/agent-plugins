@@ -43,9 +43,9 @@ fi
 # what command substitution drops silently: a NUL byte or extra trailing newlines.
 read_exact() {
   local file="$1" pattern="$2" value size
-  [ -f "$file" ] && [ -r "$file" ] && value=$(< "$file") || return 1
+  [ -f "$file" ] && [ -r "$file" ] && value=$(<"$file") || return 1
   [[ $value =~ $pattern ]] || return 1
-  size=$(wc -c < "$file") || return 1
+  size=$(wc -c <"$file") || return 1
   size=$((size))
   if [ "$size" -ne "${#value}" ]; then
     [ "$size" -eq $((${#value} + 1)) ] || return 1

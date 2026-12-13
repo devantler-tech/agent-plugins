@@ -31,7 +31,7 @@ spdx='^[A-Za-z0-9][A-Za-z0-9.+-]*$'
 
 work=$(mktemp -d) || exit 2
 trap 'rm -rf "$work"' EXIT
-if ! find plugins -type f -path '*/skills/*/SKILL.md' -print0 > "$work/skills"; then
+if ! find plugins -type f -path '*/skills/*/SKILL.md' -print0 >"$work/skills"; then
   echo '::error::could not enumerate bundled skills; no license record was checked'
   exit 2
 fi
@@ -82,16 +82,18 @@ check_notice_section() { # notice upstream name
   fi
 }
 
-skill_rows "$catalogue" > "$work/catalogue"
+skill_rows "$catalogue" >"$work/catalogue"
 failed=0
 checked=0
-: > "$work/bundled"
+: >"$work/bundled"
 while IFS= read -r -d '' skill; do
   checked=$((checked + 1))
-  name=${skill%/SKILL.md}; name=${name##*/}
-  plugin=${skill#plugins/}; plugin=${plugin%%/*}
-  printf '%s\t%s\n' "$plugin" "$name" >> "$work/bundled"
-  if ! repository=$(frontmatter_repository < "$skill"); then
+  name=${skill%/SKILL.md}
+  name=${name##*/}
+  plugin=${skill#plugins/}
+  plugin=${plugin%%/*}
+  printf '%s\t%s\n' "$plugin" "$name" >>"$work/bundled"
+  if ! repository=$(frontmatter_repository <"$skill"); then
     echo "::error file=$skill::$name has invalid metadata.github-repo or partial install provenance, so its license cannot be attributed"
     failed=1
     continue
@@ -103,7 +105,7 @@ while IFS= read -r -d '' skill; do
   declared=$(declared_license "$skill")
   if [ -n "$declared" ] && ! [[ $declared =~ $spdx ]]; then
     # Not an identifier, e.g. "Complete terms in LICENSE.txt": the terms must ship beside the skill.
-    if ! compgen -G "${skill%/SKILL.md}/LICENSE*" > /dev/null; then
+    if ! compgen -G "${skill%/SKILL.md}/LICENSE*" >/dev/null; then
       echo "::error file=$skill::$name declares license \"$declared\", which is neither an SPDX identifier nor backed by a LICENSE file beside the skill"
       failed=1
     fi
@@ -170,7 +172,7 @@ while IFS= read -r -d '' skill; do
     echo "::error file=$catalogue::$catalogue lists $name as $catalogue_license, but $notice lists $notice_license"
     failed=1
   fi
-done < "$work/skills"
+done <"$work/skills"
 
 if [ "$checked" -eq 0 ]; then
   echo '::error::no bundled skill was found, so no license record was checked'
@@ -183,10 +185,11 @@ while IFS=$'\t' read -r name plugin _; do
     echo "::error file=$catalogue::$catalogue has a license row for $name in $plugin, which bundles no such skill"
     failed=1
   fi
-done < "$work/catalogue"
+done <"$work/catalogue"
 for notice in plugins/*/resources/"$notice_name"; do
   [ -f "$notice" ] || continue
-  plugin=${notice#plugins/}; plugin=${plugin%%/*}
+  plugin=${notice#plugins/}
+  plugin=${plugin%%/*}
   while IFS=$'\t' read -r name _; do
     if ! grep -qxF "$plugin"$'\t'"$name" "$work/bundled"; then
       echo "::error file=$notice::$notice has a row for $name, which $plugin does not bundle"

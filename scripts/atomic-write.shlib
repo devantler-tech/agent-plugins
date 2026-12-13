@@ -11,14 +11,16 @@ atomic_write_batch() (
   atomic_tool_dir=$(mktemp -d) || return 1
   atomic_tool="$atomic_tool_dir/anchor"
   if ! GOENV=off GOWORK=off GO111MODULE=off GOTOOLCHAIN=local go build -o "$atomic_tool" "$atomic_here/atomic-parent-go/main.go"; then
-    rm -rf "$atomic_tool_dir"; return 1
+    rm -rf "$atomic_tool_dir"
+    return 1
   fi
   # Every path-bearing command uses leaf operands in a directory pinned by the
   # observer. Checks, staging, replacement, rollback and cleanup share the bind.
   atomic_at() {
     local target=$1 parent arg
     shift
-    parent=${target%/*}; [ "$parent" != "$target" ] || parent=.
+    parent=${target%/*}
+    [ "$parent" != "$target" ] || parent=.
     local command_args=()
     for arg in "$@"; do
       if [ "$parent" != . ] && [[ "$arg" == "$parent/"* ]]; then
@@ -30,7 +32,8 @@ atomic_write_batch() (
   atomic_temp() {
     local target=$1 leaf
     leaf=$(atomic_at "$target" mktemp "$target") || return 1
-    if [[ $target == */* ]]; then printf '%s/%s\n' "${target%/*}" "$leaf"
+    if [[ $target == */* ]]; then
+      printf '%s/%s\n' "${target%/*}" "$leaf"
     else printf '%s\n' "$leaf"; fi
   }
   local lock=.agent-plugin-write.lock lock_rc=0
@@ -44,42 +47,65 @@ atomic_write_batch() (
   local plan=$1 allow_new=${2:-false} destination='' staged='' expected='' next original i failed=0
   local destinations=() replacements=() originals=() sources=() expectations=()
   while IFS= read -r -d '' destination; do
-    if ! IFS= read -r -d '' staged; then failed=1; break; fi
-    if ! IFS= read -r -d '' expected; then failed=1; break; fi
+    if ! IFS= read -r -d '' staged; then
+      failed=1
+      break
+    fi
+    if ! IFS= read -r -d '' expected; then
+      failed=1
+      break
+    fi
     # Staged operands are relative to the caller, before entering any parent.
     case "$staged" in /*) ;; *) staged="$atomic_root/$staged" ;; esac
     if [ -n "$expected" ]; then
       case "$expected" in /*) ;; *) expected="$atomic_root/$expected" ;; esac
       if [ ! -f "$expected" ] || [ -L "$expected" ] ||
-         ! atomic_at "$destination" cmp -s "$destination" "$expected"; then failed=1; break; fi
+        ! atomic_at "$destination" cmp -s "$destination" "$expected"; then
+        failed=1
+        break
+      fi
     elif [ "$allow_new" != true ] || [ -e "$destination" ] || [ -L "$destination" ]; then
-      failed=1; break
+      failed=1
+      break
     fi
     if atomic_at "$destination" test -L "$destination" || [ ! -f "$staged" ] ||
-       { [ ! -f "$destination" ] && { [ "$allow_new" != true ] || [ -e "$destination" ]; }; }; then failed=1; break; fi
+      { [ ! -f "$destination" ] && { [ "$allow_new" != true ] || [ -e "$destination" ]; }; }; then
+      failed=1
+      break
+    fi
     original=''
     if [ -f "$destination" ]; then
-      original=$(atomic_temp "$destination.original.XXXXXX") || { failed=1; break; }
+      original=$(atomic_temp "$destination.original.XXXXXX") || {
+        failed=1
+        break
+      }
     fi
     originals+=("$original")
     destinations+=("$destination")
     sources+=("$staged")
     expectations+=("$expected")
-    next=$(atomic_temp "$destination.next.XXXXXX") || { failed=1; break; }
+    next=$(atomic_temp "$destination.next.XXXXXX") || {
+      failed=1
+      break
+    }
     replacements+=("$next")
     if { [ -n "$original" ] && { ! atomic_at "$destination" cp -p "$destination" "$original" || ! atomic_at "$destination" cp -p "$destination" "$next"; }; } ||
-       { [ -n "$original" ] && ! atomic_at "$destination" cmp -s "$original" "$expected"; } ||
-       ! atomic_at "$destination" cp "$staged" "$next"; then
-      failed=1; break
+      { [ -n "$original" ] && ! atomic_at "$destination" cmp -s "$original" "$expected"; } ||
+      ! atomic_at "$destination" cp "$staged" "$next"; then
+      failed=1
+      break
     fi
-  done < "$plan"
+  done <"$plan"
   [ -z "$destination" ] || failed=1
   if [ "$failed" -eq 0 ]; then
     # Refuse a moved target before the first replacement.
     for i in "${!destinations[@]}"; do
       if [ -L "${destinations[$i]}" ] ||
-         { [ -n "${expectations[$i]}" ] && ! atomic_at "${destinations[$i]}" cmp -s "${destinations[$i]}" "${expectations[$i]}"; } ||
-         { [ -z "${originals[$i]}" ] && [ -e "${destinations[$i]}" ]; }; then failed=1; break; fi
+        { [ -n "${expectations[$i]}" ] && ! atomic_at "${destinations[$i]}" cmp -s "${destinations[$i]}" "${expectations[$i]}"; } ||
+        { [ -z "${originals[$i]}" ] && [ -e "${destinations[$i]}" ]; }; then
+        failed=1
+        break
+      fi
     done
   fi
   if [ "$failed" -eq 0 ]; then
@@ -89,8 +115,8 @@ atomic_write_batch() (
       local nofollow=-T
       [ "$(uname -s)" != Darwin ] || nofollow=-h
       if { [ -n "${expectations[$i]}" ] && ! atomic_at "${destinations[$i]}" cmp -s "${destinations[$i]}" "${expectations[$i]}"; } ||
-         { [ -z "${expectations[$i]}" ] && { [ -e "${destinations[$i]}" ] || [ -L "${destinations[$i]}" ]; }; } ||
-         ! atomic_at "${destinations[$i]}" mv -f "$nofollow" "${replacements[$i]}" "${destinations[$i]}"; then
+        { [ -z "${expectations[$i]}" ] && { [ -e "${destinations[$i]}" ] || [ -L "${destinations[$i]}" ]; }; } ||
+        ! atomic_at "${destinations[$i]}" mv -f "$nofollow" "${replacements[$i]}" "${destinations[$i]}"; then
         failed=1
         local j
         for j in "${!destinations[@]}"; do
@@ -101,7 +127,7 @@ atomic_write_batch() (
             # Remove only a new file whose bytes still match this batch's staged source.
             if [ ! -e "${destinations[$j]}" ] && [ ! -L "${destinations[$j]}" ]; then continue; fi
             if [ -L "${destinations[$j]}" ] || ! atomic_at "${destinations[$j]}" cmp -s "${destinations[$j]}" "${sources[$j]}" ||
-               ! atomic_at "${destinations[$j]}" rm -f "${destinations[$j]}"; then
+              ! atomic_at "${destinations[$j]}" rm -f "${destinations[$j]}"; then
               printf '::error::Recovery required; new destination retained at %s\n' "${destinations[$j]}" >&2
             fi
           elif [ ! -L "${destinations[$j]}" ] && atomic_at "${destinations[$j]}" cmp -s "${destinations[$j]}" "${originals[$j]}"; then
@@ -120,5 +146,8 @@ atomic_write_batch() (
   fi
   for next in ${replacements[@]+"${replacements[@]}"}; do atomic_at "$next" rm -f "$next" || failed=1; done
   for original in ${originals[@]+"${originals[@]}"}; do [ -z "$original" ] || atomic_at "$original" rm -f "$original" || failed=1; done
-  [ "$failed" -eq 0 ] || { echo '::error::Batch replacement failed.' >&2; return 1; }
+  [ "$failed" -eq 0 ] || {
+    echo '::error::Batch replacement failed.' >&2
+    return 1
+  }
 )

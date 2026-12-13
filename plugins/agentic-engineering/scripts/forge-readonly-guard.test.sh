@@ -90,9 +90,11 @@ export GH_TELEMETRY=0
 native_argv=$(BASH_ENV=/dev/null bash -c 'gh() { printf "%s\n" "$@"; }; gh api graphql -f "query=muta$9tion{noop}"')
 native_expected=$(printf '%s\n' api graphql -f 'query=mutation{noop}')
 if [ "$native_argv" = "$native_expected" ]; then
-  pass=$((pass + 1)); printf 'PASS  native quoted parameter expansion changes the observed request\n'
+  pass=$((pass + 1))
+  printf 'PASS  native quoted parameter expansion changes the observed request\n'
 else
-  fail=$((fail + 1)); printf 'FAIL  native quoted parameter expansion observer\n'
+  fail=$((fail + 1))
+  printf 'FAIL  native quoted parameter expansion observer\n'
 fi
 
 # Observe syntax in its actual option/expansion context, before command admission.
@@ -1053,8 +1055,8 @@ done
 # named is then accepted as a declared classifier.
 glob_tmp=$(mktemp -d)
 mkdir -p "$glob_tmp/a" "$glob_tmp/b"
-: > "$glob_tmp/a/x.sh"
-: > "$glob_tmp/b/x.sh"
+: >"$glob_tmp/a/x.sh"
+: >"$glob_tmp/b/x.sh"
 glob_status=0
 SURVEYOR_FORGE_READONLY_CLASSIFIERS="$glob_tmp/*/x.sh" \
   "$GUARD" --command "gh pr list --json number | $glob_tmp/a/x.sh --input -" \

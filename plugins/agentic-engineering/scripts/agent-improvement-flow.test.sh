@@ -5,7 +5,7 @@ root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../skills" && pwd)
 calculator="$root/agent-improvement/scripts/measure-flow.jq"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-cat > "$work/base.json" <<'JSON'
+cat >"$work/base.json" <<'JSON'
 {
   "version": 1,
   "run": {"id":"run-1","role":"engineer","instance":"local","scoringVersion":"fixture-rubric-v1","startedAt":100,"endedAt":200,"evidence":"run/1"},
@@ -33,9 +33,9 @@ passed=0
 # Arguments: case name, input jq transformation, expected output jq predicate.
 check() {
   local name=$1 change=$2 expected=$3
-  jq "$change" "$work/base.json" > "$work/input.json"
-  jq --stream -e -s -f "$calculator" "$work/input.json" > "$work/output.json"
-  jq -e "$expected" "$work/output.json" > /dev/null || {
+  jq "$change" "$work/base.json" >"$work/input.json"
+  jq --stream -e -s -f "$calculator" "$work/input.json" >"$work/output.json"
+  jq -e "$expected" "$work/output.json" >/dev/null || {
     printf 'FAIL: %s\n' "$name" >&2
     cat "$work/output.json" >&2
     exit 1
@@ -46,11 +46,15 @@ check() {
 # Arguments: case name and input jq transformation.
 reject() {
   local name=$1 change=$2
-  jq "$change" "$work/base.json" > "$work/input.json"
-  if jq --stream -e -s -f "$calculator" "$work/input.json" > "$work/output.json" 2> "$work/error"; then
-    printf 'FAIL: accepted %s\n' "$name" >&2; exit 1
+  jq "$change" "$work/base.json" >"$work/input.json"
+  if jq --stream -e -s -f "$calculator" "$work/input.json" >"$work/output.json" 2>"$work/error"; then
+    printf 'FAIL: accepted %s\n' "$name" >&2
+    exit 1
   fi
-  [ ! -s "$work/output.json" ] || { printf 'FAIL: partial result for %s\n' "$name" >&2; exit 1; }
+  [ ! -s "$work/output.json" ] || {
+    printf 'FAIL: partial result for %s\n' "$name" >&2
+    exit 1
+  }
   passed=$((passed + 1))
 }
 
@@ -121,9 +125,10 @@ check 'negative decimal zero timestamp remains supported' '.run.startedAt=-0.0' 
 check 'negative exponent zero timestamp remains supported' '.run.startedAt=-0e10' '.run.startedAt==0'
 
 # Ablate only the decimal-preservation capability probe, modeling a lossy backend.
-sed 's/9007199254740991\.1 > 9007199254740991/9007199254740991 > 9007199254740991/' "$calculator" > "$work/lossy.jq"
-if jq --stream -e -s -f "$work/lossy.jq" "$work/base.json" > "$work/output.json" 2> "$work/error" || [ -s "$work/output.json" ]; then
-  printf 'FAIL: a lossy numeric backend produced a scorecard\n' >&2; exit 1
+sed 's/9007199254740991\.1 > 9007199254740991/9007199254740991 > 9007199254740991/' "$calculator" >"$work/lossy.jq"
+if jq --stream -e -s -f "$work/lossy.jq" "$work/base.json" >"$work/output.json" 2>"$work/error" || [ -s "$work/output.json" ]; then
+  printf 'FAIL: a lossy numeric backend produced a scorecard\n' >&2
+  exit 1
 fi
 grep -q 'decimal-preserving jq' "$work/error"
 passed=$((passed + 1))

@@ -4,6 +4,7 @@
 
 **Fixed** — normalize Markdown tables and spacing in authored agent and skill documentation.
 Bundled shell commands and tests now carry their executable permission in Git.
+Authored shell scripts and libraries now follow the formatter's standard style.
 
 ## 7.10.7 — 2026-12-12
 

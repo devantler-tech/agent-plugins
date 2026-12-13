@@ -8,20 +8,24 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 helper=$here/coroot-mcp-headers.sh
 work=$(mktemp -d)
 trap 'chmod -R u+rwx "$work" 2>/dev/null; rm -rf "$work"' EXIT
-fail() { echo "FAIL: $*" >&2; exit 1; }
+fail() {
+  echo "FAIL: $*" >&2
+  exit 1
+}
 
 pinned=https://coroot.example.test
 export CLAUDE_CODE_MCP_SERVER_URL=$pinned/mcp
 
 run() { # expected-status data-dir [extra-arg]
-  local want=$1 status=0; shift
-  "${BASH:-bash}" "$helper" "$@" > "$work/out" 2> "$work/err" || status=$?
+  local want=$1 status=0
+  shift
+  "${BASH:-bash}" "$helper" "$@" >"$work/out" 2>"$work/err" || status=$?
   [ "$status" -eq "$want" ] || fail "exit $status, want $want for: $* ($(cat "$work/err"))"
   if grep -q 'k3y' "$work/err"; then fail "printed the key on stderr for: $*"; fi
 }
 expect_header() { # data-dir key
   run 0 "$1"
-  jq -se --arg k "$2" 'length == 1 and .[0] == {Authorization: ("Bearer " + $k)}' "$work/out" > /dev/null ||
+  jq -se --arg k "$2" 'length == 1 and .[0] == {Authorization: ("Bearer " + $k)}' "$work/out" >/dev/null ||
     fail "unexpected output: $(cat "$work/out")"
 }
 refused() { # description data-dir
@@ -29,9 +33,10 @@ refused() { # description data-dir
   [ ! -s "$work/out" ] || fail "printed output for $1"
 }
 setup() { # dir url key: a data directory holding the two files, written verbatim
-  rm -rf "$1"; mkdir -p "$1"
-  printf '%b' "$2" > "$1/coroot-url"
-  printf '%b' "$3" > "$1/coroot-api-key"
+  rm -rf "$1"
+  mkdir -p "$1"
+  printf '%b' "$2" >"$1/coroot-url"
+  printf '%b' "$3" >"$1/coroot-api-key"
   chmod 600 "$1/coroot-api-key"
 }
 
@@ -45,8 +50,9 @@ COROOT_API_KEY=env_k3y expect_header "$work/data" "$key"
 # Both files may end without a newline, and the key file may be a link to a readable key.
 setup "$work/bare" "$pinned" "$key"
 expect_header "$work/bare" "$key"
-printf '%s\n' "$key" > "$work/real-key"
-rm "$work/bare/coroot-api-key"; ln -s "$work/real-key" "$work/bare/coroot-api-key"
+printf '%s\n' "$key" >"$work/real-key"
+rm "$work/bare/coroot-api-key"
+ln -s "$work/real-key" "$work/bare/coroot-api-key"
 expect_header "$work/bare" "$key"
 
 # Plain http only to the loopback interface, and an address may carry a path.
@@ -57,7 +63,10 @@ done
 
 # The key goes nowhere but the pinned address followed by /mcp.
 CLAUDE_CODE_MCP_SERVER_URL='' refused 'an empty server URL' "$work/data"
-(unset CLAUDE_CODE_MCP_SERVER_URL; refused 'an unset server URL' "$work/data")
+(
+  unset CLAUDE_CODE_MCP_SERVER_URL
+  refused 'an unset server URL' "$work/data"
+)
 for url in https://attacker.example.test/mcp http://coroot.example.test/mcp "$pinned//mcp" \
   "$pinned/mcp/" "$pinned/mcp?x=1" "$pinned" https://coroot.example.test.attacker.test/mcp; do
   CLAUDE_CODE_MCP_SERVER_URL=$url refused "the server URL $url" "$work/data"
@@ -70,7 +79,8 @@ for url in '' 'http://coroot.example.test' 'http://localhost.attacker.test' "$pi
   setup "$work/bad-url" "$url" "$key\n"
   CLAUDE_CODE_MCP_SERVER_URL=$(printf '%b' "$url" | tr -d '\0')/mcp refused "the pinned address $url" "$work/bad-url"
 done
-setup "$work/no-url" "$pinned\n" "$key\n"; rm "$work/no-url/coroot-url"
+setup "$work/no-url" "$pinned\n" "$key\n"
+rm "$work/no-url/coroot-url"
 refused 'a missing coroot-url' "$work/no-url"
 
 refused 'no data directory argument' ''
@@ -86,7 +96,7 @@ refused 'a dangling key link' "$work/link"
 rm "$work/link/coroot-api-key"
 mkdir "$work/link/coroot-api-key"
 refused 'a key path that is a directory' "$work/link"
-printf 'not a directory\n' > "$work/file"
+printf 'not a directory\n' >"$work/file"
 refused 'a data path that is a file' "$work/file"
 if [ "$(id -u)" -ne 0 ]; then
   setup "$work/locked" "$pinned\n" "$key\n"

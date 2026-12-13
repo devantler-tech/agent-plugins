@@ -11,13 +11,13 @@ mkdir -p "$work/bin" "$work/plugin/skills/codebase-design" "$work/plugin/resourc
 "$real_git" -C "$FIXTURE_UPSTREAM" config user.name Fixture
 "$real_git" -C "$FIXTURE_UPSTREAM" config user.email fixture@example.invalid
 mkdir -p "$FIXTURE_UPSTREAM/skills/engineering/codebase-design"
-printf 'Approved skill body\n' > "$FIXTURE_UPSTREAM/skills/engineering/codebase-design/SKILL.md"
-printf 'Copyright fixture. MIT permission notice.\n' > "$FIXTURE_UPSTREAM/LICENSE"
+printf 'Approved skill body\n' >"$FIXTURE_UPSTREAM/skills/engineering/codebase-design/SKILL.md"
+printf 'Copyright fixture. MIT permission notice.\n' >"$FIXTURE_UPSTREAM/LICENSE"
 "$real_git" -C "$FIXTURE_UPSTREAM" add -- LICENSE skills/engineering/codebase-design/SKILL.md
 "$real_git" -C "$FIXTURE_UPSTREAM" -c commit.gpgsign=false commit -qm 'test: approved snapshot'
 revision=$("$real_git" -C "$FIXTURE_UPSTREAM" rev-parse HEAD)
 tree=$("$real_git" -C "$FIXTURE_UPSTREAM" rev-parse HEAD:skills/engineering/codebase-design)
-cat > "$work/bin/git" <<'STUB'
+cat >"$work/bin/git" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
 args=()
@@ -38,7 +38,7 @@ export PATH="$work/bin:$PATH"
 skill=$work/plugin/skills/codebase-design/SKILL.md
 notice=$work/plugin/resources/matt-pocock-LICENSE.txt
 header() {
-  cat > "$skill" <<HEADER
+  cat >"$skill" <<HEADER
 ---
 name: codebase-design
 description: Fixture.
@@ -54,12 +54,15 @@ HEADER
 }
 expect() {
   local want=$1 result=0
-  bash "$here/check-matt-skill-license.sh" "$skill" > "$work/out" 2> "$work/err" || result=$?
-  [[ $result == "$want" ]] || { cat "$work/out" "$work/err"; exit 1; }
+  bash "$here/check-matt-skill-license.sh" "$skill" >"$work/out" 2>"$work/err" || result=$?
+  [[ $result == "$want" ]] || {
+    cat "$work/out" "$work/err"
+    exit 1
+  }
 }
 header
 expect 0
-printf 'Copyright from a different revision.\n' > "$notice"
+printf 'Copyright from a different revision.\n' >"$notice"
 expect 1
 header
 rm "$notice"
@@ -68,26 +71,26 @@ header
 FIXTURE_FETCH_FAIL=1 expect 2
 header
 # A changed repository notice with the SAME skill tree cannot reuse old license evidence.
-printf 'Different upstream grant.\n' > "$FIXTURE_UPSTREAM/LICENSE"
+printf 'Different upstream grant.\n' >"$FIXTURE_UPSTREAM/LICENSE"
 "$real_git" -C "$FIXTURE_UPSTREAM" add -- LICENSE
 "$real_git" -C "$FIXTURE_UPSTREAM" -c commit.gpgsign=false commit -qm 'test: changed license'
 new_revision=$("$real_git" -C "$FIXTURE_UPSTREAM" rev-parse HEAD)
-sed "s/$revision/$new_revision/" "$skill" > "$work/header"
+sed "s/$revision/$new_revision/" "$skill" >"$work/header"
 mv "$work/header" "$skill"
 expect 1
 header
 # An unavailable or moved ref cannot certify the previously downloaded tree.
-sed "s/$tree/0000000000000000000000000000000000000000/" "$skill" > "$work/header"
+sed "s/$tree/0000000000000000000000000000000000000000/" "$skill" >"$work/header"
 mv "$work/header" "$skill"
 expect 2
 header
 sed '/github-ref:/a\
     github-ref: refs/heads/main
-' "$skill" > "$work/header"
+' "$skill" >"$work/header"
 mv "$work/header" "$skill"
 expect 2
 header
-sed 's|skills/engineering/codebase-design|../outside|' "$skill" > "$work/header"
+sed 's|skills/engineering/codebase-design|../outside|' "$skill" >"$work/header"
 mv "$work/header" "$skill"
 expect 2
 printf 'Matt license gate: PASS (8 cases)\n'

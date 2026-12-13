@@ -4,7 +4,7 @@ set -euo pipefail
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-cat > "$TMP/request.json" <<'JSON'
+cat >"$TMP/request.json" <<'JSON'
 {
   "policy": {
     "version": 1, "revision": "test-1", "enabled": true,
@@ -41,9 +41,9 @@ JSON
 # Arguments: case name, jq fixture transformation, expected exit status, jq assertion.
 run_case() {
   local name="$1" change="$2" expected_exit="$3" assertion="$4" status=0
-  jq "$change" "$TMP/request.json" > "$TMP/input.json"
-  bash "$HERE/evaluate-inference-routing.sh" --now 2000000000 < "$TMP/input.json" > "$TMP/output.json" || status=$?
-  if [[ "$status" != "$expected_exit" ]] || ! jq -e "$assertion" "$TMP/output.json" > /dev/null; then
+  jq "$change" "$TMP/request.json" >"$TMP/input.json"
+  bash "$HERE/evaluate-inference-routing.sh" --now 2000000000 <"$TMP/input.json" >"$TMP/output.json" || status=$?
+  if [[ "$status" != "$expected_exit" ]] || ! jq -e "$assertion" "$TMP/output.json" >/dev/null; then
     printf 'FAIL %s: exit=%s expected=%s\n' "$name" "$status" "$expected_exit" >&2
     cat "$TMP/output.json" >&2
     exit 1
@@ -96,10 +96,10 @@ run_case unicode-evidence '.snapshot.evidenceRef="artifact://données/検証"' 0
 run_case paygo '.snapshot.billing="paygo"' 1 '.reasons | index("BILLING_UNPROVEN") != null'
 run_case negative-quota '.snapshot.buckets.weekly.remainingPercent=-1' 2 '.decision == "INVALID"'
 run_case no-cross-runtime-reuse '.task.class="deepRefactor" | .snapshot.model="native-v1"' 1 '.reasons | index("RUNTIME_MISMATCH") != null'
-printf '{broken' > "$TMP/broken.json"
+printf '{broken' >"$TMP/broken.json"
 status=0
-bash "$HERE/evaluate-inference-routing.sh" --now 2000000000 < "$TMP/broken.json" > "$TMP/output.json" 2>/dev/null || status=$?
-if [[ "$status" != 2 ]] || ! jq -e '.decision == "INVALID" and .executionAdmitted == false' "$TMP/output.json" > /dev/null; then
+bash "$HERE/evaluate-inference-routing.sh" --now 2000000000 <"$TMP/broken.json" >"$TMP/output.json" 2>/dev/null || status=$?
+if [[ "$status" != 2 ]] || ! jq -e '.decision == "INVALID" and .executionAdmitted == false' "$TMP/output.json" >/dev/null; then
   printf 'FAIL malformed JSON\n' >&2
   exit 1
 fi

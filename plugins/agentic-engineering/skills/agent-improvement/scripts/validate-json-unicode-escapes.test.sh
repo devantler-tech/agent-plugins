@@ -7,10 +7,10 @@ validator="$script_dir/validate-json-unicode-escapes.sh"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-printf '%s\n' '{"value":"\ud83d\ude00"}' > "$work/paired.json"
-printf '%s\n' '{"value":"\\ud800"}' > "$work/literal.json"
-printf '%s\n' '{"value":"\ud800"}' > "$work/high.json"
-printf '%s\n' '{"value":"\udc00"}' > "$work/low.json"
+printf '%s\n' '{"value":"\ud83d\ude00"}' >"$work/paired.json"
+printf '%s\n' '{"value":"\\ud800"}' >"$work/literal.json"
+printf '%s\n' '{"value":"\ud800"}' >"$work/high.json"
+printf '%s\n' '{"value":"\udc00"}' >"$work/low.json"
 
 bash "$validator" "$work/paired.json"
 bash "$validator" "$work/literal.json"

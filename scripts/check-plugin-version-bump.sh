@@ -33,7 +33,7 @@ MANIFEST_REL=".claude-plugin/plugin.json"
 
 head_sha=$(git rev-parse --verify "$HEAD_REF^{commit}") || exit 1
 if ! base_sha=$(git merge-base --all "$BASE_REF" "$head_sha" 2>/dev/null) ||
-   ! [[ "$base_sha" =~ ^[0-9a-f]{40}$ ]]; then
+  ! [[ "$base_sha" =~ ^[0-9a-f]{40}$ ]]; then
   echo "::error::Cannot resolve a merge base for '$BASE_REF'...'$HEAD_REF'."
   echo "::error::Fetch the base branch with full history (actions/checkout with fetch-depth: 0) before running this guard."
   exit 1
@@ -46,7 +46,7 @@ checked=0
 # hides a failed ls-tree, including one that has already emitted a valid prefix.
 inventory=$(mktemp) || exit 1
 trap 'rm -f "$inventory"' EXIT
-if ! git ls-tree -d --name-only -z "$head_sha" plugins/ > "$inventory"; then
+if ! git ls-tree -d --name-only -z "$head_sha" plugins/ >"$inventory"; then
   echo "::error::Cannot enumerate plugins at '$HEAD_REF'; refusing an incomplete version check."
   exit 1
 fi
@@ -57,7 +57,8 @@ plugin_dir=''
 while IFS= read -r -d '' plugin_dir; do
   name="${plugin_dir#plugins/}"
   [[ "$plugin_dir" == "plugins/$name" && "$name" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || {
-    echo '::error::Unsupported plugin directory identity.' >&2; exit 1;
+    echo '::error::Unsupported plugin directory identity.' >&2
+    exit 1
   }
 
   changed=$(git diff --no-ext-diff --no-textconv --no-relative --name-only "$base_sha" "$head_sha" -- "$plugin_dir/") || exit 1
@@ -106,8 +107,11 @@ while IFS= read -r -d '' plugin_dir; do
     continue
   fi
   echo "✓ $name content changed and version moved $base_version → $head_version"
-done < "$inventory"
-[ -z "$plugin_dir" ] || { echo '::error::Unterminated plugin inventory.' >&2; exit 1; }
+done <"$inventory"
+[ -z "$plugin_dir" ] || {
+  echo '::error::Unterminated plugin inventory.' >&2
+  exit 1
+}
 
 if [ "$violations" -gt 0 ]; then
   echo "::error::$violations plugin(s) changed content without a version bump."

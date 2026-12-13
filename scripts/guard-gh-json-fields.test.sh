@@ -457,6 +457,14 @@ mkdir -p "${dir}/plugins/p/scripts"
 printf '%s\n' 'gh pr view 42 --json state,merged' >"${dir}/plugins/p/scripts/helper.sh"
 expect 0 "a script is not a scanned surface" "${dir}"
 
+dir="$(fixture good-sourced-library)"
+mkdir -p "${dir}/plugins/p/scripts"
+library="${dir}/plugins/p/scripts/helper.shlib"
+printf '%s\n' '# shellcheck shell=bash' 'query() { gh pr view 42 --json state,mergedAt; }' >"${library}"
+expect 0 'a sourced Bash library with a valid field passes' "${dir}"
+printf '%s\n' '# shellcheck shell=bash' 'query() { gh pr view 42 --json state,merged; }' >"${library}"
+expect 1 'a sourced Bash library with an invalid field fails' "${dir}"
+
 # A jq program is scanned as text: a filter expecting a nonexistent field yields null instead of
 # failing, so it cannot be left to fail loudly the way a shell script would.
 dir="$(fixture bad-jq-program)"

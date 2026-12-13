@@ -12,9 +12,10 @@
 # the definitions are authored (and where synced skills arrive), stops it before it ships.
 #
 # Usage: guard-gh-json-fields.sh [ROOT]      (ROOT defaults to this repository)
-# Scans every *.md, *.txt, *.json, *.jq, *.go, *.yaml and *.yml under ROOT/plugins; any other non-script file is UNKNOWN. Shell
-# scripts are not scanned: a script with a bad field fails loudly the first time it runs, whereas prose
-# silently misleads every agent that reads it. Raster images (*.png, *.jpg, *.jpeg, *.webp, such as
+# Scans *.md, *.txt, *.json, *.jq, *.go, *.yaml, *.yml and *.shlib under ROOT/plugins.
+# Sourced Bash libraries are read as plain text without execution. Standalone *.sh entry points
+# are covered by their own execution paths. Unrecognized file types remain UNKNOWN.
+# Raster images (*.png, *.jpg, *.jpeg, *.webp, such as
 # listing icons, anywhere under plugins/) are skipped only when they are regular files that begin with
 # that format's signature; the bytes after the signature are not inspected.
 # Go 1.22+ is required: only the installed observer is built. Literal adjacent shell quotes are
@@ -196,8 +197,8 @@ allowed_used=""
 
 # Every file an agent may read is a surface: Markdown, plain-text references and assets, JSON, and jq
 # programs (read as text: a jq filter that expects a nonexistent field yields null rather than failing),
-# and Go comments/literal guidance (decoded by the installed parser without executing the surface).
-# Scripts are skipped (see the header). Any OTHER file type is UNKNOWN rather than skipped, so a new
+# Go comments/literal guidance (decoded by the installed parser), and sourced Bash libraries.
+# Standalone scripts are skipped (see the header). Any OTHER file type is UNKNOWN rather than skipped, so a new
 # kind of definition cannot ship unscanned while this check stays green — extend the list instead.
 # NUL-delimited, so a file name containing a newline stays one surface instead of two that do not exist.
 # Everything that is not a directory is discovered — symlinks included, and anything unusual too, so
@@ -218,7 +219,7 @@ find "${root}/plugins" ! -type d -print0 2>/dev/null | LC_ALL=C sort -z >"${disc
 surfaces=()
 while IFS= read -r -d '' f; do
   case "$f" in
-  *.md | *.txt | *.json | *.jq | *.go | *.yaml | *.yml) surfaces+=("$f") ;;
+  *.md | *.txt | *.json | *.jq | *.go | *.yaml | *.yml | *.shlib) surfaces+=("$f") ;;
   *.sh) ;;
   *.png | *.jpg | *.jpeg | *.webp)
     raster_image "$f" ||

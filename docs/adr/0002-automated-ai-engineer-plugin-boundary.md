@@ -60,7 +60,7 @@ local.
 **Generic — the role (→ plugin: the agents + skills; two agents + three skills at authoring time, three + four today):**
 
 | Constitution element | Plugin home |
-|---|---|
+| --- | --- |
 | Run loop: survey → select → act → report; the operate-before-advance ladder; the "ship ≥1 concrete artifact, aim higher" floor | `portfolio-maintenance` skill |
 | Issue-driven engineering: capture-before-build, drain-oldest-actionable-first, decompose-and-start; strategy/roadmap & triage; coverage/perf/refactor/docs levers | `product-engineering` skill |
 | Self-improvement procedure: evidence-from-own-runs, guard-railed, one-concern-per-PR, **never weaken a guardrail** | `self-improvement` skill |
@@ -73,7 +73,7 @@ local.
 **Deployment-specific — the configuration (→ stays in the consuming repo's `AGENTS.md`):**
 
 | Configuration element | Why it stays local |
-|---|---|
+| --- | --- |
 | The **portfolio map** + per-product cards + each submodule's `AGENTS.md ## Maintenance` (validate commands, protected files, labels) | Repo-specific by definition; the fastest-churning surface |
 | Concrete **trust-gate logins**, merge-queue / per-repo merge mechanics, prod-access facts | Facts about *this* org's accounts and infra |
 | **Memory** location & schema; **cadence** numbers; **maintainer channels** (the ask tool, draft-PR steering) | Deployment wiring, not role logic |

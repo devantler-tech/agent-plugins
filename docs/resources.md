@@ -38,7 +38,7 @@ A plugin may bundle [MCP](https://modelcontextprotocol.io) servers as well as sk
 [`ksail`](../plugins/ksail/) plugin bundles the KSail server, which needs `ksail` on `PATH`:
 
 | Server | What it connects to | Needs |
-|---|---|---|
+| --- | --- | --- |
 | `aws-knowledge` | AWS's hosted knowledge server: AWS documentation and regional availability, read-only | Nothing; it works without an AWS account |
 | `cloudflare-docs` | Cloudflare's hosted documentation search, read-only | Nothing; it is public |
 | `context7` | Upstash's Context7: current documentation and code examples for libraries and frameworks, read-only | Nothing; it works without an account |

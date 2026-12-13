@@ -263,7 +263,7 @@ reaches that size, or when a guide in this table is missing. Put topic detail in
 row here rather than growing this file.
 
 | Guide | Read it before |
-|---|---|
+| --- | --- |
 | [docs/validation.md](docs/validation.md) | validating a change, opening a PR, or adding or altering a CI job |
 | [docs/scripts.md](docs/scripts.md) | adding, finding or changing a script under `scripts/` |
 

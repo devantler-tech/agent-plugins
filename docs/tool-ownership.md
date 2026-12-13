@@ -38,7 +38,7 @@ They compose existing Git, GitHub CLI, jq or a supported parser with marketplace
 Their documented interfaces are supported here; none establishes an independent CLI product lifetime.
 
 | Candidate | Observed caller and task | Ownership rationale |
-|---|---|---|
+| --- | --- | --- |
 | [`validate-manifests.sh`](../scripts/validate-manifests.sh) | CI and maintainer instructions validate manifests, provenance and resource parity | Marketplace schema and consumer promises belong here. A generic schema checker does not replace the parity and provenance policy. |
 | [`bump-plugin-version.sh`](../scripts/bump-plugin-version.sh) | Skill-update workflow and maintainer invocation move the plugin and marketplace manifests together | Keep version selection with those manifests. The assessment found failed Git observations could be accepted; [#319](https://github.com/devantler-tech/agent-plugins/issues/319) tracks the repair. |
 | [`check-plugin-version-bump.sh`](../scripts/check-plugin-version-bump.sh) | CI compares a change with its merge base and requires changed plugin content to move version | The cache/version promise is marketplace policy. The same discovery failure is covered by #319; a language migration would not itself correct it. |
@@ -65,7 +65,7 @@ These paths are relative to `plugins/agentic-engineering/`. Their destination is
 owning plugin or upstream skill**, released and installed as that resource rather than as a new CLI.
 
 | Candidate | Declared caller and contract | Rationale |
-|---|---|---|
+| --- | --- | --- |
 | [`scripts/classify-default-branch-ci-runs.sh`](../plugins/agentic-engineering/scripts/classify-default-branch-ci-runs.sh) | Portfolio-surveyor asks for repository/default-branch/exact-head CI classification through the read-only guard | Keep portable classification with the agent contract; GitHub CLI supplies data, not the agent's verdict. Actual runtime wiring is a consumer responsibility. |
 | [`scripts/count-unresolved-review-threads.sh`](../plugins/agentic-engineering/scripts/count-unresolved-review-threads.sh) | Portfolio-surveyor obtains a complete unresolved-thread count through the same guard | Keep pagination and unknown-evidence behavior with the survey contract. A zero from incomplete data cannot satisfy readiness. |
 | [`scripts/forge-readonly-guard.sh`](../plugins/agentic-engineering/scripts/forge-readonly-guard.sh) | Agent instructions require a consumer-side pre-execution guard; the portable argument interface evaluates a candidate command | Keep the execution boundary with the installed agent assets. Moving it to another product would require proving registration and compatibility in each consumer. |

@@ -4,7 +4,7 @@ Use this guide to find the right kind of helper. The [scripts directory](../scri
 complete inventory; read a script's header for its arguments and safeguards.
 
 | Task | Start here |
-|---|---|
+| --- | --- |
 | Check a change | Follow the [validation steps](validation.md), including dependency installation |
 | Review plugin use and usefulness | [Plugin effectiveness](plugin-effectiveness.md) and `bash scripts/plugin-scorecard.sh`; reads native exports and benchmark artifacts without configuring telemetry |
 | Update versions and release notes | Use [bump-plugin-version.sh](../scripts/bump-plugin-version.sh), which moves the version in the plugin manifest, its Codex manifest and its marketplace entry, and add a matching changelog entry; skill syncs use [plugin-changelog.sh write](../scripts/plugin-changelog.sh) |

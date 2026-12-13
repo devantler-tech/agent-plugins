@@ -80,7 +80,7 @@ VS Code [MCP config](https://code.visualstudio.com/docs/agents/reference/mcp-con
 > are the corrected version.
 
 | Capability | Claude Code | GitHub Copilot CLI / cloud agent | VS Code (Copilot) |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Plugin / marketplace bundle** | ✅ `.claude-plugin/marketplace.json` + a plugin dir (`plugin.json`) bundling skills, `agents/`, `.mcp.json`, hooks, commands — installed as one unit | ✅ **`plugin.json` + `marketplace.json`** bundling `skills`, `agents`, `mcpServers`, `hooks`, `commands`, `lspServers`; installed via `copilot plugin install` or `enabledPlugins` in `~/.copilot/settings.json` / `.github/copilot/settings.json` | ✅ **`plugin.json` + marketplace** (Preview) — added via `chat.plugins.marketplaces`, installed from **Extensions → `@agentPlugins`**; gated by `chat.plugins.enabled` |
 | **Agent Skills** | ✅ `skills/<skill>/SKILL.md` ([agentskills.io](https://agentskills.io) open spec) | ✅ `skills` field (default `skills/`), `SKILL.md` | ✅ **bundled** — `skills` field, *"Defaults to `skills/`"* |
 | **MCP servers** | ✅ **bundled** — `.mcp.json` at plugin root (or inline `mcpServers` in `plugin.json`), auto-discovered | ✅ **bundled** — `mcpServers` field → `.mcp.json` / `.github/mcp.json` (or inline), key `mcpServers` | ✅ **bundled** — `.mcp.json` at plugin root, *"discovers this file automatically"*; starts with the plugin, no trust prompt |
@@ -133,7 +133,7 @@ A plugin is valid if it provides **at least one** recognized resource. Every res
 bare-string form breaks Claude Code — see the correction note above):
 
 | Resource | On-disk | `plugin.json` |
-|---|---|---|
+| --- | --- | --- |
 | Skills | `skills/<skill>/SKILL.md` (+ provenance frontmatter) | omitted — auto-discovered from `skills/` (the field is only valid as a `string[]`, never `"skills/"`) |
 | MCP servers | `.mcp.json` at plugin root (`{ "mcpServers": { … } }`) | omitted — Copilot resolves `mcpServers`→`.mcp.json`/`.github/mcp.json`; Claude Code auto-discovers `.mcp.json` |
 | Custom agents | `agents/<name>.md` (md + YAML frontmatter; `.agent.md` for Copilot) | omitted — auto-discovered from `agents/` (the field is only valid as a `string[]`, never `"agents/"`) |

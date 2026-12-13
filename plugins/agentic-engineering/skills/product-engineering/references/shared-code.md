@@ -30,7 +30,7 @@ record what evidence would change that decision.
 Put one record per candidate in the issue tracker, including candidates retained locally:
 
 | Field | Evidence to retain |
-|---|---|
+| --- | --- |
 | Identity and scope | Candidate, examined repositories/revisions/paths, exclusions and observation time |
 | Independent callers | Actual entry points in each product; behavior and compatibility they require |
 | Common contract | Shared mechanism, inputs/outputs/errors, and policy that stays with each consumer |
@@ -129,7 +129,7 @@ and their recovery requirements are satisfied.
 ## Illustrative decisions — not a completed inventory
 
 | Observation | Defensible decision |
-|---|---|
+| --- | --- |
 | Three scripts in one repository share an index reader | Keep a local helper; there is one product, even with several callers |
 | Two release scripts both call the GitHub API but select releases differently | Reuse the existing API client; keep each product's release policy local |
 | Two products already use a public Go package in a CLI module | Assess its supported API and measured module coupling before proposing a split |

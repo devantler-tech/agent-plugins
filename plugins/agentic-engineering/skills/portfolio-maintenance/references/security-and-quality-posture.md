@@ -49,7 +49,7 @@ confirmed exposure using private evidence and its approved revocation channel.
 Distinguish the observation outcomes:
 
 | Outcome | Required evidence and next action |
-|---|---|
+| --- | --- |
 | Findings | Complete authenticated observations plus applicable finding identities; triage them. |
 | Clean | Complete zero results **and** positive scanner/source liveness for the expected current scope. |
 | Disabled | Positive configuration evidence; compare against declared intent and entitlement. |
@@ -100,7 +100,7 @@ At the consumer's adoption cadence, and after relevant license, repository, lang
 governance changes, compare the reviewed desired state with these independent observations:
 
 | Dimension | Observe |
-|---|---|
+| --- | --- |
 | Eligibility and entitlement | Current plan/product/language support, licenses, usage and cost restrictions. |
 | Adoption | Complete repository/configuration associations, defaults and failed/removed/detached states. |
 | Configuration | Enabled scanners, languages/query scope, relevant AI options and expected schedule/runners. |

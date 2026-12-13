@@ -4,7 +4,7 @@ Every rule in this skill was read in the source named here. "Read" is the date t
 last compared with the skill.
 
 | Source | Covers | Applies to | In force or dated | Read |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | [Cookie order, BEK 1148 of 9 December 2011](https://www.retsinformation.dk/eli/lta/2011/1148) | Consent for storing or reading information on a device (sections 3 and 4) | Anyone who stores or reads, in Denmark | In force | 2026-11-11 |
 | [Marketing Practices Act, consolidated act 1420 of 2 December 2024](https://www.retsinformation.dk/eli/lta/2024/1420) | Marketing messages (section 10), misleading omissions and purchase information (section 6), documentation (section 13), prices (sections 14 and 15) | Traders marketing in Denmark | In force; the database lists a later amending act of 30 December 2024 that was not compared | 2026-11-11 |
 | [Consumer Contracts Act, consolidated act 1184 of 28 September 2025](https://www.retsinformation.dk/eli/lta/2025/1184) | Consumer contracts (section 2), phone and doorstep selling (section 4), information (section 8), the order (section 12), the confirmation (section 13), withdrawal (sections 18, 19 and 25), running contracts (sections 28 and 28 a) | Traders contracting with consumers | In force. It predates the two amending acts below, which are both in force now | 2026-11-11 |

@@ -6,7 +6,7 @@ license file this plugin ships. Everything else in this plugin is licensed under
 [Apache-2.0 license](https://github.com/devantler-tech/agent-plugins/blob/main/LICENSE).
 
 | Skill | Upstream | License |
-|-------|----------|---------|
+| ------- | ---------- | --------- |
 | `accessibility-review` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `architecture` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `audit-support` | anthropics/knowledge-work-plugins | Apache-2.0 |

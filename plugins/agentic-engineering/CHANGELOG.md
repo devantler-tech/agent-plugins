@@ -1,5 +1,9 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.8 — 2026-12-13
+
+**Fixed** — normalize Markdown tables and spacing in authored agent and skill documentation.
+
 ## 7.10.7 — 2026-12-12
 
 **Fixed** — the inline portfolio survey, which runs wherever the surveyor cannot, now applies

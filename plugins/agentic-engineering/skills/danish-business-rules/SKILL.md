@@ -45,7 +45,7 @@ Use it when a change to a Danish site or service:
 Other questions have their own owner:
 
 | Question | Use instead |
-|---|---|
+| --- | --- |
 | Personal data: purpose, retention, people's rights, providers | `privacy-engineering`, when installed |
 | Who may see which record, sign-in, uploads, webhooks | `application-security`, when installed |
 | How to test a page against accessibility criteria | an accessibility review skill; this skill only says whether the Danish act applies |

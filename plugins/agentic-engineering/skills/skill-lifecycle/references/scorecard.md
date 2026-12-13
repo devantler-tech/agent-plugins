@@ -10,7 +10,7 @@ be able to check it.
 ## Gates (pass or fail)
 
 | Gate | Passes when | How to check |
-|---|---|---|
+| --- | --- | --- |
 | Licence | The licence allows redistribution, and its notice can be kept with the copy | Read the licence file in the candidate's repository, not a badge or a registry field. It may sit at the repository root, outside the skill's folder |
 | Provenance | The owner is who it claims to be, the repository is not archived, and the skill can be pinned to an exact tree | Open the repository; confirm the owner; note the commit and the tree hash you reviewed |
 | Supply chain | Nothing in the skill downloads and runs unpinned code, asks for credentials, or widens tool permissions without saying why | Read every script and every command in the text; run the security review if one is available |
@@ -24,7 +24,7 @@ counts against the gate unless it is inert in your setup.
 ## Scored (0 to 2 each)
 
 | Dimension | 0 | 1 | 2 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Functionality | Misses the gap in the brief | Covers part of it | Covers the acceptance scenarios |
 | Maintenance | Abandoned: reported defects go unanswered | Answered slowly, or one maintainer | Defects are answered and fixes are released |
 | Compatibility | Tied to one host or one hosted product you do not use | Works with caveats | Follows the open skill format and names no product you lack |

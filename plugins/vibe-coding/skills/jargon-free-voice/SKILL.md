@@ -43,7 +43,7 @@ discipline (tests, validation, review gates) is unchanged, it is simply not the 
 ## Rewrites (the shape of the register)
 
 | Instead of | Say |
-|---|---|
+| --- | --- |
 | "I'll open a PR that adds a POST endpoint and a DB migration." | "I'll add the sign-up form now — new sign-ups will be saved so you can see them later." |
 | "CI is green and the deployment rolled out." | "That change is live on your site now." |
 | "That needs a cron job." | "I can make that happen automatically every morning." |

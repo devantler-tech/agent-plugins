@@ -76,13 +76,13 @@
       "portfolio-surveyor": {
         "enabled": true,
         "mode": "delegated-read-only",
-        "definitionSha256": "efecfe7e450e96ff28c42525d5db88dbf20d65d5618361e6b8de0f7d2b8e822c"
+        "definitionSha256": "42c195546faf40dfe8e050a6e9c2c579d1cd1c30a07f1a8c50a6636278ddf5b8"
       },
       "agent-improver": {
         "enabledWhen": "Both optional consumer contract sections are present",
         "mode": "separate-schedule-or-on-demand",
-        "definitionSha256": "d10a6864cca21f6e43b90f2d0dad45403fd101e0e3a2a77b769f0d42c4c3bd66",
-        "skillSha256": "b70b728b89f6fdca83983a07644927518ee82e384c44023626ebe06cfe9a0319"
+        "definitionSha256": "0eb7c8489929c37d97e5ef4e0662dbd0fdd40bd5eaaea2621a9604efad32ac09",
+        "skillSha256": "82b8669eb2a3cb0bdf330c83318c56f47fd2acf1643604631434053a8e1fe06f"
       }
     },
     "runtime": {

@@ -18,7 +18,7 @@ The consumer's `AGENTS.md` wins over this skill wherever the two differ.
 ## Where each piece goes
 
 | The skill says | Put it in | Why |
-|---|---|---|
+| --- | --- | --- |
 | `CLAUDE.md` for shared terms, acronyms and project names | The repository's `AGENTS.md` | `AGENTS.md` is the cross-tool instruction file; `CLAUDE.md` is a thin shim that imports it (see the `agent-instructions` skill). Never overwrite the shim. |
 | `CLAUDE.md` for people, nicknames and personal preferences | The agent's native memory (Claude Code's memory, Codex memories) | Personal context belongs to the user, not to a repository other people read. |
 | `memory/` (glossary, people, projects, context) | The agent's native memory | Never create a `memory/` folder in a repository, and never commit someone's personal details. |

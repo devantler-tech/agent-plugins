@@ -7,7 +7,7 @@ no authority to create a repository, widen permissions, deploy, spend money or b
 ## The three rungs
 
 | Rung | Appropriate use | Promotion evidence |
-|---|---|---|
+| --- | --- | --- |
 | Bash job | A small job that composes existing commands with a simple input/output contract | Branching, data handling, failure recovery or reuse makes the shell implementation difficult to reason about |
 | Repository-local Go program | A testable tool with substantial logic, owned and released with its repository | People deliberately use it outside that repository; its interface, installation and support need an independent lifetime |
 | CLI product | An installed command with intentional user experience, ownership and distribution | Continued product work belongs in its own roadmap; another promotion is not implied |
@@ -95,7 +95,7 @@ searches; unknown caller coverage remains UNKNOWN.
 Use this record for each candidate, with private evidence kept in the consumer's private store:
 
 | Field | Required evidence |
-|---|---|
+| --- | --- |
 | Candidate and revision | Owning repository, tool identity, source revision and current owner |
 | Job and callers | Observable inputs, outputs, side effects, caller locations and user task |
 | Current rung | Why its present implementation and ownership fit that rung |
@@ -181,7 +181,7 @@ examples count as completed adoption.
 These are illustrative decisions, not a survey or evidence of a deployed migration.
 
 | Observation | Decision | Why |
-|---|---|---|
+| --- | --- | --- |
 | A 900-line Go validator runs only in one repository's CI and uses its private build layout | Stay repository-local | Complexity already warrants Go, but no independent audience or lifetime is established |
 | A small installation wrapper validates a maintained catalogue and calls an existing skill CLI | Keep the wrapper while it remains simple | The existing CLI owns download/install behavior; replacing that product or turning catalogue policy into another CLI adds no demonstrated user benefit |
 | Maintainers repeatedly generate a Kubernetes scanner's exceptions from several repositories | Evaluate the CLI that owns scanning before a new tool | Cluster/workload scanning can be a coherent existing scope; command compatibility, authorization and installed-caller evidence still need verification |

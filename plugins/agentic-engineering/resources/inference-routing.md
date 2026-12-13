@@ -15,7 +15,7 @@ pins its digest. `--now <Unix-seconds>` supplies deterministic evaluation time f
 uses the host clock.
 
 | Exit | Decision | Meaning |
-|---|---|---|
+| --- | --- | --- |
 | 0 | `RECOMMEND` | Policy and supplied observations permit the recommended route |
 | 1 | `HOLD` | The request is valid but one or more policy/evidence conditions are unmet |
 | 2 | `INVALID` | Malformed, unsupported, or prohibited configuration/input |
@@ -33,7 +33,7 @@ hostile-input authentication boundary.
 ## Policy version 1
 
 | Field | Contract |
-|---|---|
+| --- | --- |
 | `version`, `revision`, `enabled` | `1`, immutable review identifier, and explicit boolean opt-in |
 | `billingMode`, `paidFallback` | Exactly `subscription-only` and `false` |
 | `deniedModelTerms` | Nonempty distinct case-insensitive literal substrings; every route is checked, including unused routes |

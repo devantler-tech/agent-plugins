@@ -277,7 +277,7 @@ included**, automation-owned dependency PRs excluded — report:
   Read that verdict from the native tool result with this closed set:
 
   | Native process status and output | Report |
-  |---|---|
+  | --- | --- |
   | observed status 0 and exactly one line `unresolved=0 total=<t>` | `unresolved=0` |
   | observed status 1 and exactly one line `unresolved=<n> total=<t>` with `<n>` of at least 1 | `unresolved=<n>` |
   | any other status or output, including status 2 with `UNKNOWN <reason>`, a guard denial, or an unresolvable path | `unresolved=unknown` — **never `0`** |
@@ -333,7 +333,7 @@ of no ordinary failing check; **one successful current-head review from any sing
 perfectly good green reads as "no review".**
 
 | Lane | Green artifact | Findings artifact | Match key |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Review-bot (e.g. CodeRabbit) | current-head review completion with no actionable finding; an explicit approval is sufficient but **not required** | review object/body with an actionable finding | **both** required: (i) review `commit_id` == head **with a substantive (non-empty) body**, **and** (ii) submitted after the authenticated request marker — or its auto-generated summary comment updated after that marker and naming the head |
 | Connector review (e.g. Codex) | **authenticated issue COMMENT** from the exact reviewer App/login carrying a clean-pass marker and `Reviewed commit: <sha>` — **no `commit_id` field at all** | authenticated review **object**, inline threads | exact API author identity **and** comment's **abbreviated** sha vs the head |
 | Check-run reviewer (e.g. Cursor Bugbot) | **CHECK-RUN**, `conclusion: success` — *no review object, no comment* | same check-run with `conclusion: neutral` **and** a review-shaped `output.title` | check-run at the head's check-runs endpoint |
@@ -398,7 +398,7 @@ Its **`neutral`** conclusion is TWO states and the conclusion alone cannot separ
 `output.title` too**:
 
 | conclusion | output.title | Meaning | Report |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `success` | review title | green at that commit | `bugbot@<sha>` — satisfies the gate |
 | `neutral` | review title | a real review that **found issues** | `bugbot-findings@<sha>` + details URL ⇒ **NEEDS-FIX** |
 | `neutral` | error title | **the review never ran** | `bugbot-error@<sha>` + a LANE-SIGNAL row; `green_review` is `none` |
@@ -573,7 +573,7 @@ already surfaces stdout, stderr, and the process status. Classify that complete 
 set:
 
 | Native process status and output | Meaning |
-|---|---|
+| --- | --- |
 | observed native process status 0 and completely empty output | no red runs → that branch is **green** |
 | observed native process status 0 and **well-formed TSV rows** — exactly nine tab-separated fields in helper order: numeric `workflow_id`, red `conclusion` (`failure`, `timed_out`, or `startup_failure`), `html_url`, `name`, supported `event`, `path`, valid `created_at`, numeric `run_id`, positive numeric `run_attempt` | those are the **red runs** |
 | any nonzero or unavailable native process status; or any other output, including mixed valid and malformed rows | the helper FAILED → **`QUERY-UNKNOWN`**; never `nothing_on_fire: true` |

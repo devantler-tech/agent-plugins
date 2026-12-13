@@ -5,7 +5,7 @@ Adapted from **unslop** by Damir Sokolovsky (@heydamir). This reference retains 
 When an interface needs a broad visual pass, work through this order. For a small refinement, use the rows relevant to the issue.
 
 | Pass | Look for | Make the smallest effective change |
-|---|---|---|
+| --- | --- | --- |
 | Spacing | Elements of the same kind use unrelated gaps or controls do not align. | Use the existing spacing scale, tighten relationships within a group, and make group boundaries legible. |
 | Color | Several decorative highlights compete with the primary action or main data. | Assign a clear purpose to each accent. Keep established brand, focus, error, and status colors and verify contrast in their real states. |
 | Icons | Shapes or styles change without meaning, or decoration crowds the text. | Use one existing icon family and verify accessible names for controls with no visible text. |

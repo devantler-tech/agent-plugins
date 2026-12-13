@@ -24,7 +24,7 @@ Ask these of every line from step 1. They are the classic six, in plain words, p
 that matter most for a product with tenants.
 
 | Ask | Looks like |
-|---|---|
+| --- | --- |
 | Can someone pretend to be another caller? | A forged session, a guessed token, a webhook anyone can post to |
 | Can someone change data they should not? | Editing another user's record, setting `role` or `price` in a request body |
 | Can someone deny having done it? | A sensitive action with no record of who did it |
@@ -67,7 +67,7 @@ reads the invoice row and a stored PDF. Trust changes at the browser-to-server b
 must never return another company's invoice.
 
 | # | What can go wrong | Decision | Proved by |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | A user of company B requests company A's invoice by its identifier | Control: the data layer reads by company and identifier together; the company comes from the session | Test: B's session on A's identifier gets "not found", and the body holds nothing of A's |
 | 2 | The response says "forbidden" for A's invoice and "not found" for a missing one, so identifiers can be probed | Control: one answer for both | Same test, comparing both responses |
 | 3 | The PDF is stored under a guessable path and served directly | Removed: the file is read by the server after the access check, never from a public path | Test: the storage path is not reachable without a session |

@@ -92,7 +92,7 @@ loads the applicable rules. A passing size check alone does not prove discovery 
 ## Map each tool to its file
 
 | Tool | File it reads | How to wire it |
-|---|---|---|
+| --- | --- | --- |
 | Codex / Cursor / Gemini / generic | `AGENTS.md` | Read natively — no shim needed. |
 | Claude Code | `CLAUDE.md` | One-line **shim**: a single `@AGENTS.md` line (Claude expands `@`-includes), so there is one source, not two. |
 | Gemini CLI | `GEMINI.md` | Same shim approach — include `AGENTS.md` rather than duplicating it. |

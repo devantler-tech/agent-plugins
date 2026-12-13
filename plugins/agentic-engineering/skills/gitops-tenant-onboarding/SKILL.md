@@ -50,7 +50,7 @@ and Flux reconciles it — the tenant repo alone does nothing until it is regist
 A tenant's `deploy/` is a Kustomize overlay. The full set, and what each is *for*:
 
 | Manifest | Purpose | Drop it when… |
-|---|---|---|
+| --- | --- | --- |
 | `deployment.yaml` | the workload | — |
 | `service.yaml` | ClusterIP for the app port | — |
 | `httproute.yaml` | Gateway API `HTTPRoute` attaching to the shared gateway | the app is not HTTP-exposed |
@@ -131,7 +131,7 @@ Two different mechanisms, often confused:
 Copy an existing tenant directory and rename. The resource set:
 
 | File | Purpose |
-|---|---|
+| --- | --- |
 | `namespace.yaml` | namespace with `pod-security.kubernetes.io/enforce: restricted` |
 | `serviceaccount.yaml` | SA, `automountServiceAccountToken: false`, `imagePullSecrets: [ghcr-auth]` |
 | `rolebinding.yaml` | binds the SA to the `edit` ClusterRole in the namespace |

@@ -188,7 +188,7 @@ hypothesis bindings, permission-test results, schedule/timezone, approval destin
 capabilities. Publish only a sanitized summary when the consumer authorizes it.
 
 | Observed gap | Required outcome |
-|---|---|
+| --- | --- |
 | Unfilled binding or missing authority section | Hold dependent writes; no inferred authority. |
 | Missing telemetry, liveness, or delegated-session inventory | UNKNOWN for the affected measurement; continue unrelated complete evidence. |
 | Installed role/skill differs from the reviewed source | Hold activation on those bytes; resolve through the operator's reviewed installation path, never patch the cache. |

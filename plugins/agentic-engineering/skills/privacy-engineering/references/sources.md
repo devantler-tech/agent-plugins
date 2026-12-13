@@ -4,7 +4,7 @@ Every legal statement in this skill comes from one of these. The date is when th
 last read against the skill.
 
 | Source | Used for | Checked |
-|---|---|---|
+| --- | --- | --- |
 | [Regulation (EU) 2016/679, the GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj) | Every article cited in [obligations](obligations.md) | 2026-11-10 |
 | [Danish Data Protection Act, consolidated act no. 289 of 8 March 2024](https://www.retsinformation.dk/eli/lta/2024/289) | Sections 6, 8, 11, 12, 13 and 41 in [Denmark](denmark.md) | 2026-11-10 |
 | [Datatilsynet: legislation overview](https://www.datatilsynet.dk/regler-og-vejledning/lovgivning) | Which act and orders are in force | 2026-11-10 |

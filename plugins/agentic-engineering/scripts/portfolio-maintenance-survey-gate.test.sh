@@ -32,10 +32,10 @@ expected_preemption_labels=$'breakage\npentad\ncontrol channel\nlive ownership'
 # another — which would leave the fixture suite passing over a check nothing
 # asserts. (Repo principle: never hand-maintain a parallel list.)
 preemption_checks=(
-	"breakage|$breakage_contract"
-	"pentad|$pentad_contract"
-	"control channel|$control_contract"
-	"live ownership|$ownership_contract"
+  "breakage|$breakage_contract"
+  "pentad|$pentad_contract"
+  "control channel|$control_contract"
+  "live ownership|$ownership_contract"
 )
 expected_table='fresh:higher-rung result=full survey
 yes:yes=skip
@@ -114,7 +114,10 @@ operative_markers_in_order() { # skill
 contract_in_block() { # skill, begin pattern, end pattern, normalized contract
   local block flat
   block="$(mktemp)"
-  bounded_block "$1" "$2" "$3" >"$block" || { rm -f "$block"; return 1; }
+  bounded_block "$1" "$2" "$3" >"$block" || {
+    rm -f "$block"
+    return 1
+  }
   flat="$(normalize "$block")"
   rm -f "$block"
   grep -Fq "$4" <<<"$flat"
@@ -148,8 +151,14 @@ decision_table() { # skill
 check_preemption_contract() { # skill
   local block flat
   block="$(mktemp)"
-  preemption_block "$1" >"$block" || { rm -f "$block"; return 1; }
-  [ -s "$block" ] || { rm -f "$block"; return 1; }
+  preemption_block "$1" >"$block" || {
+    rm -f "$block"
+    return 1
+  }
+  [ -s "$block" ] || {
+    rm -f "$block"
+    return 1
+  }
   flat="$(normalize "$block")"
   rm -f "$block"
   local spec
@@ -164,8 +173,14 @@ check_preemption_contract() { # skill
 check_gate_contract() { # skill
   local block flat actual_table
   block="$(mktemp)"
-  decision_block "$1" >"$block" || { rm -f "$block"; return 1; }
-  [ -s "$block" ] || { rm -f "$block"; return 1; }
+  decision_block "$1" >"$block" || {
+    rm -f "$block"
+    return 1
+  }
+  [ -s "$block" ] || {
+    rm -f "$block"
+    return 1
+  }
   flat="$(normalize "$block")"
   actual_table="$(decision_table "$1")"
   rm -f "$block"
@@ -225,7 +240,7 @@ complete_fixture="$tmp/complete.md"
 # check added there appears in the fixture without a second edit.
 preemption_body=""
 for check_spec in "${preemption_checks[@]}"; do
-	preemption_body+="${check_spec#*|}"$'\n'
+  preemption_body+="${check_spec#*|}"$'\n'
 done
 printf '### Survey dispatch decision\n%s\n%s\n%s\n%s\n%s\n\n| Fresh | Higher-rung result | Full survey |\n| --- | --- | --- |\n| Yes | Yes | Skip |\n| Yes | No | Dispatch |\n| No | Either | Dispatch |\n### Survey dispatch procedure\n%s\n<!-- resume-mutation-renewal:begin -->\n%s\n<!-- resume-mutation-renewal:end -->\n<!-- resume-preemption:begin -->\n%s<!-- resume-preemption:end -->\n<!-- full-survey:begin -->\n%s\n## 2. Select — operate first, then advance\n<!-- survey-write-back:begin -->\n%s\n<!-- survey-write-back:end -->\n' \
   "$freshness_contract" "$selection_contract" "$carry_forward_contract" \

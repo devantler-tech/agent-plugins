@@ -23,7 +23,7 @@ Who the caller is, then what they may do. Get the first wrong and the second doe
 Check all three, on the server, for every operation.
 
 | Level | The question | The common failure |
-|---|---|---|
+| --- | --- | --- |
 | Function | May this caller use this operation at all? | An administrator's route that only the menu hides |
 | Object | May this caller touch this record? | Reading or changing a record by identifier without checking whose it is |
 | Property | May this caller read or set these fields? | A request body bound straight onto a record, so the caller sets `role`, `tenant_id` or `price`; a response that returns every column |

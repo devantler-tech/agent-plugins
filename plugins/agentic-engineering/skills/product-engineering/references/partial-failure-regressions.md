@@ -28,7 +28,7 @@ failure of every read may trip a no-data guard and miss the bug that a successfu
 Test the relevant boundaries, including both no output and plausible output followed by failure:
 
 | Boundary | Case that exposes a false clean result |
-|---|---|
+| --- | --- |
 | Discovery | A listing emits some valid paths and then fails; omitted paths cannot be treated as absent |
 | Reading | A file passes an accessibility check but its actual read fails or ends after partial content |
 | Decoding | Syntax inspection succeeds but the subsequent decoder fails; earlier validity does not prove extraction |

@@ -23,14 +23,14 @@ make_plugin() {
   mkdir -p "$root/plugins/$name/.claude-plugin" "$root/plugins/$name/skills/example-skill"
   local pj
   pj=$(printf '{"name":"%s","description":"%s plugin","version":"%s"}' "$name" "$name" "$version")
-  printf '%s\n' "$pj" > "$root/plugins/$name/.claude-plugin/plugin.json"
+  printf '%s\n' "$pj" >"$root/plugins/$name/.claude-plugin/plugin.json"
   printf -- '---\nname: example-skill\ndescription: Example\n---\n\n%s\n' "$body" \
-    > "$root/plugins/$name/skills/example-skill/SKILL.md"
+    >"$root/plugins/$name/skills/example-skill/SKILL.md"
 }
 
 set_version() {
   local root="$1" name="$2" version="$3" f="$1/plugins/$2/.claude-plugin/plugin.json"
-  jq --arg v "$version" '.version = $v' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+  jq --arg v "$version" '.version = $v' "$f" >"$f.tmp" && mv "$f.tmp" "$f"
 }
 
 # A repo whose main branch holds two plugins at 1.0.0, with a feature branch checked out.
@@ -45,7 +45,7 @@ make_repo() {
   git -C "$root" config commit.gpgsign false
   make_plugin "$root" alpha "1.0.0"
   make_plugin "$root" beta "1.0.0"
-  printf 'root\n' > "$root/README.md"
+  printf 'root\n' >"$root/README.md"
   git -C "$root" add -A
   git -C "$root" commit --quiet -m "base"
   git -C "$root" checkout --quiet -b feature
@@ -55,23 +55,29 @@ run_guard() { (cd "$1" && "$GUARD" "${2:-main}" "${3:-HEAD}" 2>&1); }
 
 check_pass() {
   local desc="$1" dir="$2" out rc
-  out=$(run_guard "$dir"); rc=$?
+  out=$(run_guard "$dir")
+  rc=$?
   if [ "$rc" -eq 0 ]; then
-    echo "  ✓ $desc"; pass=$((pass + 1))
+    echo "  ✓ $desc"
+    pass=$((pass + 1))
   else
     echo "  ✗ $desc — expected exit 0, got $rc"
-    printf '%s\n' "$out" | sed 's/^/      /'; fail=$((fail + 1))
+    printf '%s\n' "$out" | sed 's/^/      /'
+    fail=$((fail + 1))
   fi
 }
 
 check_fail() {
   local desc="$1" pat="$2" dir="$3" base="${4:-main}" out rc
-  out=$(run_guard "$dir" "$base"); rc=$?
+  out=$(run_guard "$dir" "$base")
+  rc=$?
   if [ "$rc" -ne 0 ] && [[ $out == *"$pat"* ]]; then
-    echo "  ✓ $desc"; pass=$((pass + 1))
+    echo "  ✓ $desc"
+    pass=$((pass + 1))
   else
     echo "  ✗ $desc — expected non-zero exit + message containing '$pat'; got exit $rc"
-    printf '%s\n' "$out" | sed 's/^/      /'; fail=$((fail + 1))
+    printf '%s\n' "$out" | sed 's/^/      /'
+    fail=$((fail + 1))
   fi
 }
 
@@ -80,7 +86,12 @@ commit_all() { git -C "$1" add -A && git -C "$1" commit --quiet -m "${2:-change}
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
-fresh() { local d; d=$(mktemp -d "$WORK/case-XXXXXX"); make_repo "$d"; printf '%s' "$d"; }
+fresh() {
+  local d
+  d=$(mktemp -d "$WORK/case-XXXXXX")
+  make_repo "$d"
+  printf '%s' "$d"
+}
 
 echo "check-plugin-version-bump.sh self-test"
 
@@ -88,7 +99,7 @@ echo "check-plugin-version-bump.sh self-test"
 check_pass "no plugin change passes" "$(fresh)"
 
 d=$(fresh)
-printf 'changed root doc\n' > "$d/README.md"
+printf 'changed root doc\n' >"$d/README.md"
 commit_all "$d" "docs only"
 check_pass "repo-root change outside plugins/ passes" "$d"
 
@@ -172,11 +183,14 @@ rm -f "$d/.git/objects/${blob:0:2}/${blob:2}"
 # Control: the fixture must make the base manifest unreadable while its tree entry survives,
 # or the case below would pass for a reason other than the one it pins.
 if git -C "$d" show "main:plugins/alpha/.claude-plugin/plugin.json" >/dev/null 2>&1; then
-  echo "  ✗ fixture control: base manifest is still readable after removing its blob"; fail=$((fail + 1))
+  echo "  ✗ fixture control: base manifest is still readable after removing its blob"
+  fail=$((fail + 1))
 elif [ -z "$(git -C "$d" ls-tree main -- "plugins/alpha/.claude-plugin/plugin.json")" ]; then
-  echo "  ✗ fixture control: base tree no longer lists the manifest"; fail=$((fail + 1))
+  echo "  ✗ fixture control: base tree no longer lists the manifest"
+  fail=$((fail + 1))
 else
-  echo "  ✓ fixture control: base manifest listed but unreadable"; pass=$((pass + 1))
+  echo "  ✓ fixture control: base manifest listed but unreadable"
+  pass=$((pass + 1))
 fi
 check_fail "an unreadable base manifest fails closed instead of reading as a new plugin" \
   "could not be read" "$d"
@@ -193,7 +207,7 @@ check_pass "a manifest genuinely absent at the base still reads as a new plugin"
 REAL_GIT=$(command -v git)
 export REAL_GIT
 mkdir -p "$WORK/git-fault"
-cat > "$WORK/git-fault/git" <<'STUB'
+cat >"$WORK/git-fault/git" <<'STUB'
 #!/usr/bin/env bash
 if [[ $1 == ls-tree && $2 == -d && $3 == --name-only ]]; then
   [[ $VERSION_GIT_FAULT != partial ]] || printf 'plugins/alpha\n'
@@ -211,7 +225,7 @@ for fault in empty partial; do
   commit_all "$d" "one bumped, one missing from failed listing"
   PATH="$WORK/git-fault:$PATH" VERSION_GIT_FAULT="$fault" \
     check_fail "failed $fault plugin listing cannot report success" \
-      "Cannot enumerate plugins" "$d"
+    "Cannot enumerate plugins" "$d"
 done
 
 for next in 0.9.9 0.99.99 0.0.1 01.0.1 1.0.1-beta; do

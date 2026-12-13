@@ -6,7 +6,7 @@ tracker the session can reach. This plugin bundles none of those plugins' connec
 says what each placeholder maps to here.
 
 | Placeholder | In this plugin | Otherwise |
-|---|---|---|
+| --- | --- | --- |
 | `~~source control` | The bundled `github` server, and `gh` and git | — |
 | `~~CI/CD` | GitHub Actions, read through the `github` server's `actions` toolset or `gh` | Another CI system's own connector |
 | `~~project tracker` | GitHub Issues and Projects, through the `github` server or `gh` | Another tracker's own connector, if the user has one |

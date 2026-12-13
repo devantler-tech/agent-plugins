@@ -15,7 +15,7 @@ Keep a compact record on the consumer's existing outcome issue, linked to its hy
 duplicating the native hypothesis store:
 
 | Record | Required evidence |
-|---|---|
+| --- | --- |
 | Challenge | User/operator outcome and why it matters; not “write more instructions” |
 | Current condition | Dated baseline, source/cohort, numerator/denominator or finite census, coverage and UNKNOWNs |
 | Next target condition | A dated, measurable near-term condition; objective threshold, companion floors and observation-volume floor registered before the trial |

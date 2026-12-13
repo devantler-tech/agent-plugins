@@ -12,28 +12,43 @@ trap 'rm -rf "$work"' EXIT
 failures=0
 
 pass() { printf 'ok   %s\n' "$1"; }
-fail() { printf 'FAIL: %s\n' "$1" >&2; failures=$((failures + 1)); }
+fail() {
+  printf 'FAIL: %s\n' "$1" >&2
+  failures=$((failures + 1))
+}
 
 skill() { # name, then SKILL.md lines
-  local dir=$work/src/$1; shift
-  rm -rf "$dir"; mkdir -p "$dir/references"
-  printf '%s\n' "$@" > "$dir/SKILL.md"
-  printf 'reference\n' > "$dir/references/extra.md"
+  local dir=$work/src/$1
+  shift
+  rm -rf "$dir"
+  mkdir -p "$dir/references"
+  printf '%s\n' "$@" >"$dir/SKILL.md"
+  printf 'reference\n' >"$dir/references/extra.md"
   printf '%s\n' "$dir"
 }
 
 expect_view() { # description, source dir, expected SKILL.md lines...
-  local description=$1 src=$2 out status=0; shift 2
+  local description=$1 src=$2 out status=0
+  shift 2
   rm -rf "$work/out"
   out=$(bash "$view" "$src" "$work/out" 2>"$work/err") || status=$?
-  if [ "$status" -ne 0 ]; then fail "$description (exit $status: $(cat "$work/err"))"; return; fi
-  if [ "$out" != "$work/out/$(basename "$src")" ]; then fail "$description (printed $out)"; return; fi
-  printf '%s\n' "$@" > "$work/expected"
+  if [ "$status" -ne 0 ]; then
+    fail "$description (exit $status: $(cat "$work/err"))"
+    return
+  fi
+  if [ "$out" != "$work/out/$(basename "$src")" ]; then
+    fail "$description (printed $out)"
+    return
+  fi
+  printf '%s\n' "$@" >"$work/expected"
   if ! cmp -s "$work/expected" "$out/SKILL.md"; then
-    fail "$description (SKILL.md differs)"; diff "$work/expected" "$out/SKILL.md" >&2 || true; return
+    fail "$description (SKILL.md differs)"
+    diff "$work/expected" "$out/SKILL.md" >&2 || true
+    return
   fi
   if ! cmp -s "$src/references/extra.md" "$out/references/extra.md"; then
-    fail "$description (supporting file not copied)"; return
+    fail "$description (supporting file not copied)"
+    return
   fi
   pass "$description"
 }
@@ -41,9 +56,15 @@ expect_view() { # description, source dir, expected SKILL.md lines...
 expect_refused() { # description, expected status, source dir
   local status=0
   rm -rf "$work/out"
-  bash "$view" "$3" "$work/out" > "$work/stdout" 2>"$work/err" || status=$?
-  if [ "$status" -ne "$2" ]; then fail "$1 (exit $status, want $2)"; return; fi
-  if [ -s "$work/stdout" ]; then fail "$1 (printed a path on refusal)"; return; fi
+  bash "$view" "$3" "$work/out" >"$work/stdout" 2>"$work/err" || status=$?
+  if [ "$status" -ne "$2" ]; then
+    fail "$1 (exit $status, want $2)"
+    return
+  fi
+  if [ -s "$work/stdout" ]; then
+    fail "$1 (printed a path on refusal)"
+    return
+  fi
   pass "$1"
 }
 
@@ -116,7 +137,8 @@ expect_refused 'a missing argument is refused' 2 ""
 
 src=$(skill exists '---' 'name: exists' 'description: Fixture.' '---' '# exists')
 mkdir -p "$work/out/exists"
-status=0; bash "$view" "$src" "$work/out" > /dev/null 2>&1 || status=$?
+status=0
+bash "$view" "$src" "$work/out" >/dev/null 2>&1 || status=$?
 if [ "$status" -eq 2 ]; then pass 'an existing destination is never overwritten'; else fail "an existing destination was reused (exit $status)"; fi
 
 if [ "$failures" -ne 0 ]; then

@@ -5,20 +5,23 @@
 # The writer reads working-tree versions after bump-plugin-version.sh. The gate reads commits.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-# shellcheck source=scripts/marketplace-git-context.lib.sh
-source "$here/marketplace-git-context.lib.sh"
+# shellcheck source=scripts/marketplace-git-context.shlib
+source "$here/marketplace-git-context.shlib"
 marketplace_git_context
-# shellcheck source=scripts/plugin-version.lib.sh
-source "$here/plugin-version.lib.sh"
-# shellcheck source=scripts/json-object.lib.sh
-source "$here/json-object.lib.sh"
-# shellcheck source=scripts/atomic-write.lib.sh
-source "$here/atomic-write.lib.sh"
-# shellcheck source=scripts/frontmatter.lib.sh
-source "$here/frontmatter.lib.sh"
+# shellcheck source=scripts/plugin-version.shlib
+source "$here/plugin-version.shlib"
+# shellcheck source=scripts/json-object.shlib
+source "$here/json-object.shlib"
+# shellcheck source=scripts/atomic-write.shlib
+source "$here/atomic-write.shlib"
+# shellcheck source=scripts/frontmatter.shlib
+source "$here/frontmatter.shlib"
 mode=${1:-}
 base_ref=${2:-}
-fail() { printf 'plugin-changelog: %s\n' "$*" >&2; exit 1; }
+fail() {
+  printf 'plugin-changelog: %s\n' "$*" >&2
+  exit 1
+}
 [ "$mode" = write ] || [ "$mode" = check ] || fail 'expected write or check'
 if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then fail 'expected base and optional date/head'; fi
 base=$(git rev-parse --verify --end-of-options "$base_ref^{commit}") || fail 'unreadable base'
@@ -28,13 +31,18 @@ else
   head=$(git rev-parse --verify HEAD)
   release_date=${3:-$(date -u +%F)}
   [[ "$release_date" =~ ^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[0-1])$ ]] || fail 'invalid date'
-  year=$((10#${release_date:0:4})); month=$((10#${release_date:5:2})); day=$((10#${release_date:8:2}))
+  year=$((10#${release_date:0:4}))
+  month=$((10#${release_date:5:2}))
+  day=$((10#${release_date:8:2}))
   days=31
   case "$month" in
-    4|6|9|11) days=30 ;;
-    2) days=28; if (( year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) )); then days=29; fi ;;
+  4 | 6 | 9 | 11) days=30 ;;
+  2)
+    days=28
+    if ((year % 4 == 0 && (year % 100 != 0 || year % 400 == 0))); then days=29; fi
+    ;;
   esac
-  (( year > 0 && day <= days )) || fail 'invalid calendar date'
+  ((year > 0 && day <= days)) || fail 'invalid calendar date'
 fi
 # Compare only this branch's changes, including when main advances during preparation.
 plugin_version_history || fail 'incomplete comparison history'
@@ -73,7 +81,7 @@ provenance() {
 
 # Require one complete manifest object before accepting its scalar version.
 manifest_version() {
-  cat "$@" > "$work/manifest.json" || return 1
+  cat "$@" >"$work/manifest.json" || return 1
   json_object_unique "$work/manifest.json" || return 1
   jq -er '.version | strings' "$work/manifest.json"
 }
@@ -94,7 +102,7 @@ while IFS= read -r dir; do
   base_entry=$(git ls-tree "$base" -- "$manifest") || fail "unreadable base manifest tree: $name"
   if [ -n "$base_entry" ]; then
     base_manifest=$(git show "$base:$manifest") || fail "unreadable base manifest: $name"
-    old=$(manifest_version <<< "$base_manifest") || fail "invalid base manifest: $name"
+    old=$(manifest_version <<<"$base_manifest") || fail "invalid base manifest: $name"
     [[ "$old" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "invalid base version for $name"
   fi
   if [ "$mode" = check ]; then
@@ -108,7 +116,7 @@ while IFS= read -r dir; do
   log="$dir/CHANGELOG.md"
   snapshot="$work/$name.old"
   if [ "$mode" = check ]; then
-    git show "$head:$log" > "$snapshot" 2>/dev/null || fail "$name $version has no changelog"
+    git show "$head:$log" >"$snapshot" 2>/dev/null || fail "$name $version has no changelog"
     count=$(headings "$snapshot" "$version") || fail "unreadable changelog headings: $name"
     [ "$count" -eq 1 ] || fail "$name $version needs exactly one changelog heading"
     continue
@@ -119,24 +127,24 @@ while IFS= read -r dir; do
   else
     touch "$work/$name.absent"
     # shellcheck disable=SC2016 # Literal Markdown code spans, not shell expansion.
-    printf '# Changelog — `%s`\n\n' "$name" > "$snapshot"
+    printf '# Changelog — `%s`\n\n' "$name" >"$snapshot"
   fi
   count=$(headings "$snapshot" "$version")
   [ "$count" -le 1 ] || fail "$name $version has duplicate headings"
   [ "$count" -eq 0 ] || continue # Preserve the entire hand-written entry byte for byte.
-  git diff --name-only -z --no-renames "$base" "$head" -- "$dir/skills/" > "$work/paths" || fail "unreadable changed paths: $name"
-  : > "$work/skills"
+  git diff --name-only -z --no-renames "$base" "$head" -- "$dir/skills/" >"$work/paths" || fail "unreadable changed paths: $name"
+  : >"$work/skills"
   path=''
   while IFS= read -r -d '' path; do
     relative=${path#"$dir/skills/"}
     [[ "$relative" == */* ]] || fail "unsupported skill resource path: $path"
-    printf '%s\n' "$dir/skills/${relative%%/*}" >> "$work/skills"
-  done < "$work/paths"
+    printf '%s\n' "$dir/skills/${relative%%/*}" >>"$work/skills"
+  done <"$work/paths"
   [ -z "$path" ] || fail "unterminated changed path inventory: $name"
   skills=$(LC_ALL=C sort -u "$work/skills") || fail "unreadable changed skills: $name"
   [ -n "$skills" ] || fail "$name has no synced skills; write its changelog manually"
   entry="$work/$name.entry"
-  printf '## %s — %s\n\n' "$version" "$release_date" > "$entry"
+  printf '## %s — %s\n\n' "$version" "$release_date" >"$entry"
   while IFS= read -r skill; do
     [[ "$skill" =~ ^plugins/[a-z0-9-]+/skills/[a-z0-9-]+$ ]] || fail "unsupported skill path: $skill"
     metadata="$skill/SKILL.md"
@@ -149,21 +157,21 @@ while IFS= read -r dir; do
       metadata="$work/removed-skill.md"
       previous=$(git ls-tree "$base" -- "$skill/SKILL.md") || fail "unreadable previous skill tree: $skill"
       [[ "$previous" == '100644 blob '* || "$previous" == '100755 blob '* ]] || fail "previous skill provenance is not a regular committed file: $skill"
-      git show "$base:$skill/SKILL.md" > "$metadata" 2>/dev/null || fail "missing previous skill: $skill"
+      git show "$base:$skill/SKILL.md" >"$metadata" 2>/dev/null || fail "missing previous skill: $skill"
     else
       [[ "$tree" == '100644 blob '* || "$tree" == '100755 blob '* ]] || fail "skill provenance is not a regular committed file: $skill"
       metadata="$work/committed-skill.md"
-      git cat-file blob "$head:$skill/SKILL.md" > "$metadata" || fail "unreadable skill object: $skill"
+      git cat-file blob "$head:$skill/SKILL.md" >"$metadata" || fail "unreadable skill object: $skill"
     fi
-    source=$(frontmatter_repository < "$metadata") || fail "invalid install provenance for $skill"
+    source=$(frontmatter_repository <"$metadata") || fail "invalid install provenance for $skill"
     if [ -z "$source" ]; then
       # Authored source notes bind to committed Git objects, including removals.
       if [ "$removed" = true ]; then
         # shellcheck disable=SC2016 # Literal Markdown code spans.
-        printf '**Removed** — `%s`, previously authored in this marketplace at `%s`.\n\n' "${skill##*/}" "$base" >> "$entry"
+        printf '**Removed** — `%s`, previously authored in this marketplace at `%s`.\n\n' "${skill##*/}" "$base" >>"$entry"
       else
         # shellcheck disable=SC2016 # Literal Markdown code spans.
-        printf '**Changed** — `%s`, authored in this marketplace at `%s`.\n\n' "${skill##*/}" "$head" >> "$entry"
+        printf '**Changed** — `%s`, authored in this marketplace at `%s`.\n\n' "${skill##*/}" "$head" >>"$entry"
       fi
       continue
     fi
@@ -172,31 +180,32 @@ while IFS= read -r dir; do
     [[ "$ref" =~ ^[A-Za-z0-9][A-Za-z0-9._/@:+-]*$ ]] || fail "unsupported upstream ref for $skill"
     if [ "$removed" = true ]; then
       # shellcheck disable=SC2016 # Literal Markdown code spans, not shell expansion.
-      printf '**Removed** — `%s`, previously from `%s` at `%s`.\n\n' "${skill##*/}" "$source" "$ref" >> "$entry"
+      printf '**Removed** — `%s`, previously from `%s` at `%s`.\n\n' "${skill##*/}" "$source" "$ref" >>"$entry"
     else
       # shellcheck disable=SC2016 # Literal Markdown code spans, not shell expansion.
-      printf '**Changed** — sync `%s` from `%s` at `%s`.\n\n' "${skill##*/}" "$source" "$ref" >> "$entry"
+      printf '**Changed** — sync `%s` from `%s` at `%s`.\n\n' "${skill##*/}" "$source" "$ref" >>"$entry"
     fi
-  done <<< "$skills"
+  done <<<"$skills"
   # Preserve the introduction and old entries, inserting immediately before the first release.
   first=$(node "$here/changelog-headings.cjs" "$snapshot" | jq -r '.[0].line // 0')
   LC_ALL=C awk -v entry="$entry" -v first="$first" '
     NR==first { while ((getline line < entry)>0) print line; close(entry); inserted=1 }
     { print }
     END { if (!inserted) { while ((getline line < entry)>0) print line; close(entry) } }
-  ' "$snapshot" > "$work/$name.new"
+  ' "$snapshot" >"$work/$name.new"
   count=$(headings "$work/$name.new" "$version") || fail "unreadable generated headings: $name"
   [ "$count" -eq 1 ] || fail "$name generated no visible release heading"
-done <<< "$plugins"
+done <<<"$plugins"
 # Validate every planned entry before changing any file.
 if [ "$mode" = write ]; then
-  : > "$work/plan"
+  : >"$work/plan"
   for planned in "$work/"*.new; do
     [ -f "$planned" ] || continue
-    name=${planned##*/}; name=${name%.new}
+    name=${planned##*/}
+    name=${name%.new}
     expected="$work/$name.old"
     [ ! -f "$work/$name.absent" ] || expected=''
-    printf '%s\0%s\0%s\0' "plugins/$name/CHANGELOG.md" "$planned" "$expected" >> "$work/plan"
+    printf '%s\0%s\0%s\0' "plugins/$name/CHANGELOG.md" "$planned" "$expected" >>"$work/plan"
   done
   atomic_write_batch "$work/plan" true || fail 'changelog batch replacement failed'
 fi

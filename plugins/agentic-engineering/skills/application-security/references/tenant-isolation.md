@@ -80,7 +80,7 @@ the same tests.
 ## Every other place data rests
 
 | Place | Rule |
-|---|---|
+| --- | --- |
 | Cache | The tenant is part of every key. A response cached for one tenant is never served to another: check shared caches and CDN rules for pages that hold tenant data |
 | Files and object storage | A per-tenant prefix, chosen by the server. The access check runs before the file is read. No public bucket, no path built from a client's file name |
 | Queues and jobs | The tenant travels in the message and is set before any query. A job that loops over tenants sets the tenant inside the loop |

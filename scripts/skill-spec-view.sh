@@ -79,7 +79,7 @@ awk '
     print
   }
   END { if (!bad && !closed) refuse("SKILL.md frontmatter is not closed") }
-' "$src/SKILL.md" > "$dest/SKILL.md.view" || status=$?
+' "$src/SKILL.md" >"$dest/SKILL.md.view" || status=$?
 
 if [ "$status" -ne 0 ]; then
   rm -rf "$dest"

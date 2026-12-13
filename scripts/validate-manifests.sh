@@ -31,12 +31,12 @@ README="docs/plugins.md"
 
 # Digest helpers are shared with the desired-state digest generator, so the value this
 # gate demands and the value that generator writes cannot drift apart. See
-# scripts/sha256.lib.sh.
-# shellcheck source=scripts/sha256.lib.sh
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/sha256.lib.sh"
+# scripts/sha256.shlib.
+# shellcheck source=scripts/sha256.shlib
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/sha256.shlib"
 validator_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-# shellcheck source=scripts/json-object.lib.sh
-source "$validator_dir/json-object.lib.sh"
+# shellcheck source=scripts/json-object.shlib
+source "$validator_dir/json-object.shlib"
 
 # Consumers read only a retained complete inventory. Process substitutions hide
 # producer failures from their loops, including failures after valid partial output.
@@ -45,7 +45,7 @@ trap 'rm -rf "$inventory_dir"' EXIT
 capture_inventory() {
   local destination="$1" description="$2"
   shift 2
-  if ! "$@" > "$inventory_dir/$destination"; then
+  if ! "$@" >"$inventory_dir/$destination"; then
     echo "::error::Could not enumerate $description"
     return 1
   fi
@@ -56,9 +56,15 @@ capture_nul_inventory() {
   local destination=$1 description=$2 record=''
   capture_inventory "$@" || return 1
   while IFS= read -r -d '' record; do
-    [ -n "$record" ] || { echo "::error::Empty record in $description"; return 1; }
-  done < "$inventory_dir/$destination"
-  [ -z "$record" ] || { echo "::error::Incomplete record in $description"; return 1; }
+    [ -n "$record" ] || {
+      echo "::error::Empty record in $description"
+      return 1
+    }
+  done <"$inventory_dir/$destination"
+  [ -z "$record" ] || {
+    echo "::error::Incomplete record in $description"
+    return 1
+  }
 }
 
 # A package cannot rely on a linked manifest or a linked parent outside its bytes.
@@ -75,20 +81,23 @@ regular_packaged_file() {
 validate_package_boundaries() {
   local package name
   if [ ! -d plugins ] || [ -L plugins ]; then
-    echo '::error::plugins/ must be a regular packaged directory'; return 1
+    echo '::error::plugins/ must be a regular packaged directory'
+    return 1
   fi
   capture_nul_inventory packages 'direct plugin packages' find plugins -mindepth 1 -maxdepth 1 \
     \( -type d -o -type l \) -print0 || return 1
   while IFS= read -r -d '' package; do
     name=${package##*/}
     if ! [[ "$name" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
-      echo "::error::$package: package names must be kebab-case"; return 1
+      echo "::error::$package: package names must be kebab-case"
+      return 1
     fi
     if [ -L "$package" ] ||
-       ! regular_packaged_file "$package/.claude-plugin/plugin.json"; then
-      echo "::error::$package: every package requires its own regular canonical manifest .claude-plugin/plugin.json"; return 1
+      ! regular_packaged_file "$package/.claude-plugin/plugin.json"; then
+      echo "::error::$package: every package requires its own regular canonical manifest .claude-plugin/plugin.json"
+      return 1
     fi
-  done < "$inventory_dir/packages"
+  done <"$inventory_dir/packages"
 }
 
 # 1. One manifest set. VS Code reads marketplace.json, .plugin/marketplace.json and
@@ -100,43 +109,57 @@ validate_single_manifest_set() {
   local path package
   for path in marketplace.json .plugin/marketplace.json .github/plugin/marketplace.json; do
     if [ -e "$path" ] || [ -L "$path" ]; then
-      echo "::error::$path: the marketplace has one manifest, $CLAUDE_MANIFEST; remove this copy"; return 1
+      echo "::error::$path: the marketplace has one manifest, $CLAUDE_MANIFEST; remove this copy"
+      return 1
     fi
   done
   while IFS= read -r -d '' package; do
     for path in "$package/plugin.json" "$package/.plugin/plugin.json"; do
       if [ -e "$path" ] || [ -L "$path" ]; then
-        echo "::error::$path: a plugin has one manifest, $package/.claude-plugin/plugin.json; remove this copy"; return 1
+        echo "::error::$path: a plugin has one manifest, $package/.claude-plugin/plugin.json; remove this copy"
+        return 1
       fi
     done
-  done < "$inventory_dir/packages"
+  done <"$inventory_dir/packages"
   echo "✓ One marketplace and plugin manifest set"
 }
 # Default skill discovery includes every direct directory, not just complete matches.
 validate_skill_dir() {
   local dir=$1 child count=0
   if [ ! -d "$dir" ] || [ -L "$dir" ]; then
-    echo "::error::$dir: skills require regular packaged directories"; return 1
+    echo "::error::$dir: skills require regular packaged directories"
+    return 1
   fi
   if [ -e "$dir/SKILL.md" ] || [ -L "$dir/SKILL.md" ]; then
-    echo "::error::$dir: skills/ must contain canonical skill directories, not a root SKILL.md"; return 1
+    echo "::error::$dir: skills/ must contain canonical skill directories, not a root SKILL.md"
+    return 1
   fi
   capture_nul_inventory skills 'default skill directories' find "$dir" -mindepth 1 -maxdepth 1 -print0 || return 1
   while IFS= read -r -d '' child; do
-    if [ -L "$child" ]; then echo "::error::$child: skills require regular packaged directories"; return 1; fi
+    if [ -L "$child" ]; then
+      echo "::error::$child: skills require regular packaged directories"
+      return 1
+    fi
     [ -d "$child" ] || continue
     if ! regular_packaged_file "$child/SKILL.md"; then
-      echo "::error::$child: skill directory requires its own regular SKILL.md"; return 1
+      echo "::error::$child: skill directory requires its own regular SKILL.md"
+      return 1
     fi
-    count=$((count+1))
-  done < "$inventory_dir/skills"
-  [ "$count" -gt 0 ] || { echo "::error::$dir: 'skills/' present but contains no <skill>/SKILL.md"; return 1; }
+    count=$((count + 1))
+  done <"$inventory_dir/skills"
+  [ "$count" -gt 0 ] || {
+    echo "::error::$dir: 'skills/' present but contains no <skill>/SKILL.md"
+    return 1
+  }
 }
 
 # 2. The marketplace manifest must parse and carry both required top-level keys.
 validate_marketplace_json() {
   local manifest="$1"
-  if ! regular_packaged_file "$manifest"; then echo "::error::$manifest: manifest must be a regular packaged file"; return 1; fi
+  if ! regular_packaged_file "$manifest"; then
+    echo "::error::$manifest: manifest must be a regular packaged file"
+    return 1
+  fi
   if ! json_object_unique "$manifest" || ! jq -e -L "$validator_dir" '
     include "marketplace-release";
     def visible: type == "string" and test("\\S") and (test("[[:cntrl:]]") | not);
@@ -146,7 +169,7 @@ validate_marketplace_json() {
       and all(.[]; type == "object"
         and (.name | type == "string" and test("\\A[a-z0-9]+(-[a-z0-9]+)*\\z"))
         and (.description | visible) and (.version | stable_version)))
-  ' "$manifest" > /dev/null 2>&1; then
+  ' "$manifest" >/dev/null 2>&1; then
     echo "::error::Invalid $manifest: names must be kebab-case, entries unique, descriptions visible text, and versions stable"
     return 1
   fi
@@ -161,12 +184,12 @@ validate_marketplace_json() {
 # hide the accidental deletion of an older persisted rename.
 validate_marketplace_renames() {
   local manifest="$CLAUDE_MANIFEST"
-  if ! jq -e '.renames | type == "object" and length > 0' "$manifest" > /dev/null; then
+  if ! jq -e '.renames | type == "object" and length > 0' "$manifest" >/dev/null; then
     echo "::error::$manifest: must declare non-empty top-level 'renames' migration history"
     return 1
   fi
 
-  if ! json_object_unique "$RENAME_HISTORY" || ! jq -e 'type == "object" and length > 0' "$RENAME_HISTORY" > /dev/null 2>&1; then
+  if ! json_object_unique "$RENAME_HISTORY" || ! jq -e 'type == "object" and length > 0' "$RENAME_HISTORY" >/dev/null 2>&1; then
     echo "::error::$RENAME_HISTORY: persisted plugin rename history must be a non-empty object"
     return 1
   fi
@@ -177,7 +200,7 @@ validate_marketplace_renames() {
         . as $required
         | ($manifest.renames | has($required.key))
           and ($manifest.renames[$required.key] == $required.value))
-  ' "$manifest" > /dev/null; then
+  ' "$manifest" >/dev/null; then
     echo "::error::$manifest: must preserve every persisted plugin rename from $RENAME_HISTORY"
     return 1
   fi
@@ -192,7 +215,7 @@ validate_marketplace_renames() {
           and (($active | index($old)) == null)
           and ($new == null or
             (($new | type) == "string" and ($new | test("^[a-z0-9-]+$")))))
-  ' "$manifest" > /dev/null; then
+  ' "$manifest" >/dev/null; then
     echo "::error::$manifest: rename sources must be retired kebab-case plugin names and targets must be kebab-case names or null"
     return 1
   fi
@@ -211,7 +234,7 @@ validate_marketplace_renames() {
         else (($active | index($name)) != null)
         end;
       all($root.renames | keys[]; . as $old | resolves($old; []))
-  ' "$manifest" > /dev/null; then
+  ' "$manifest" >/dev/null; then
     echo "::error::$manifest: rename chains must terminate at a current plugin or null without cycles"
     return 1
   fi
@@ -224,7 +247,7 @@ validate_marketplace_renames() {
 # or a 'url' (remote transport).
 validate_mcp_json() {
   local mcp="$1" document remote_urls
-  if ! document=$(cat -- "$mcp" | json_source_retain) || ! jq -es 'length == 1 and (.[0] | type == "object")' <<< "$document" > /dev/null 2>&1; then
+  if ! document=$(cat -- "$mcp" | json_source_retain) || ! jq -es 'length == 1 and (.[0] | type == "object")' <<<"$document" >/dev/null 2>&1; then
     echo "::error::$mcp: not valid JSON"
     return 1
   fi
@@ -237,18 +260,19 @@ validate_mcp_json() {
           $complete[($path[0:.]|tojson)]==true)|not)) |
         .complete[($path|tojson)] = true
       else .complete[($event[0][0:-1]|tojson)] = true end) | .valid
-  ' <<< "$document" > /dev/null; then
+  ' <<<"$document" >/dev/null; then
     echo "::error::$mcp: repeated JSON declarations are ambiguous"
     return 1
   fi
-  if ! jq -e '.mcpServers | type == "object" and length > 0' <<< "$document" > /dev/null; then
+  if ! jq -e '.mcpServers | type == "object" and length > 0' <<<"$document" >/dev/null; then
     echo "::error::$mcp: '.mcpServers' must be a non-empty object"
     return 1
   fi
   # Catalogue identifiers are literal inline-code tokens, not restricted slugs.
   # Delimiters and whitespace cannot be represented faithfully in this table.
-  if ! jq -e 'all(.mcpServers | keys[]; test("[[:space:][:cntrl:]`|]") | not)' <<< "$document" >/dev/null; then
-    echo "::error::$mcp: MCP server names must be unambiguous catalogue tokens"; return 1
+  if ! jq -e 'all(.mcpServers | keys[]; test("[[:space:][:cntrl:]`|]") | not)' <<<"$document" >/dev/null; then
+    echo "::error::$mcp: MCP server names must be unambiguous catalogue tokens"
+    return 1
   fi
   if ! jq -e '
     def nonblank: type == "string" and test("[^[:space:]]");
@@ -270,12 +294,13 @@ validate_mcp_json() {
         (if has("args") then (.args | type == "array" and all(.[]; process_text)) else true end) and
         (if has("env") then (.env | environment) else true end) and
         (if has("headers") then (.headers | headers) else true end)))
-  ' <<< "$document" > /dev/null; then
+  ' <<<"$document" >/dev/null; then
     echo "::error::$mcp: invalid or missing a 'command' (stdio) or 'url' (remote), transport, arguments, environment or headers"
     return 1
   fi
-  if ! remote_urls=$(jq -c '[.mcpServers[] | select(has("url")) | .url]' <<< "$document"); then
-    echo "::error::$mcp: cannot completely observe remote MCP URLs"; return 1
+  if ! remote_urls=$(jq -c '[.mcpServers[] | select(has("url")) | .url]' <<<"$document"); then
+    echo "::error::$mcp: cannot completely observe remote MCP URLs"
+    return 1
   fi
   # Claude Code keeps only the first of two plugin servers with the same URL, whatever their
   # headers or transport. It compares scheme and host without case and ignores a fragment and
@@ -285,7 +310,7 @@ validate_mcp_json() {
         sub("#.*$"; "") | sub("/+$"; "") |
         (capture("^(?<origin>[A-Za-z][A-Za-z0-9+.-]*://[^/?#]*)(?<rest>.*)$") // {origin: "", rest: .}) |
         (.origin | ascii_downcase) + .rest;
-      map(same_server) | length == (unique | length)' <<< "$remote_urls" > /dev/null; then
+      map(same_server) | length == (unique | length)' <<<"$remote_urls" >/dev/null; then
     echo "::error::$mcp: two remote MCP servers share a URL; Claude Code would load only the first"
     return 1
   fi
@@ -294,11 +319,13 @@ validate_mcp_json() {
       if ! GOENV=off GOWORK=off GO111MODULE=off GOTOOLCHAIN=local GOFLAGS='' CGO_ENABLED=0 \
         GOOS='' GOARCH='' GOCACHEPROG='' GOTMPDIR="$inventory_dir" \
         go build -o "$inventory_dir/mcp-url-validator" "$validator_dir/mcp-url-go/main.go"; then
-        echo "::error::$mcp: could not build the offline remote MCP URL validator"; return 1
+        echo "::error::$mcp: could not build the offline remote MCP URL validator"
+        return 1
       fi
     fi
-    if ! "$inventory_dir/mcp-url-validator" <<< "$remote_urls"; then
-      echo "::error::$mcp: malformed remote MCP URL"; return 1
+    if ! "$inventory_dir/mcp-url-validator" <<<"$remote_urls"; then
+      echo "::error::$mcp: malformed remote MCP URL"
+      return 1
     fi
   fi
   return 0
@@ -311,8 +338,8 @@ validate_mcp_json() {
 # it. An empty, quoted-empty (`""`/`''`), comment-only (`# …`), or bare-block-indicator value
 # with no body is rejected, and a file with no frontmatter yields no match. Staying awk-only
 # (no yq dependency), mirroring validate_skill_provenance.
-# shellcheck source=scripts/frontmatter.lib.sh
-source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/frontmatter.lib.sh"
+# shellcheck source=scripts/frontmatter.shlib
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/frontmatter.shlib"
 
 # A bundled custom-agents resource (ADR 0001 §D1/§D3): an agents/ directory must hold at least
 # one agents/*.agent.md, and every agent file must carry YAML frontmatter with a non-empty 'name'
@@ -324,15 +351,19 @@ validate_agent_dir() {
   local dir="$1" md count=0 failed=0
   for md in "$dir"/*.md; do
     [ -e "$md" ] || [ -L "$md" ] || continue
-    if ! regular_packaged_file "$md"; then echo "::error::$md: agent must be a regular packaged file"; failed=1; continue; fi
+    if ! regular_packaged_file "$md"; then
+      echo "::error::$md: agent must be a regular packaged file"
+      failed=1
+      continue
+    fi
     count=$((count + 1))
     case "$md" in
-      *.agent.md) ;;
-      *)
-        echo "::error::$md: agent files must use the <name>.agent.md suffix (VS Code/Copilot discovery; bare .md is invisible there)"
-        failed=1
-        continue
-        ;;
+    *.agent.md) ;;
+    *)
+      echo "::error::$md: agent files must use the <name>.agent.md suffix (VS Code/Copilot discovery; bare .md is invisible there)"
+      failed=1
+      continue
+      ;;
     esac
     if ! frontmatter_has_value "$md" name; then
       echo "::error::$md: agent must declare a non-empty 'name' in its YAML frontmatter"
@@ -357,63 +388,79 @@ validate_component_paths() {
   local manifest=$1 root=$2 field path relative part current found
   local components=()
   if [ ! -d plugins ] || [ -L plugins ] || [ ! -d "$root" ] || [ -L "$root" ]; then
-    echo "::error::$manifest: component parents must be regular packaged directories"; return 1
+    echo "::error::$manifest: component parents must be regular packaged directories"
+    return 1
   fi
   for field in skills agents; do
     jq -e --arg field "$field" 'has($field)' "$manifest" >/dev/null || continue
     if ! jq -e --arg field "$field" '.[$field] | type == "array" and all(.[];
       type == "string" and test("\\A(\\./)?[A-Za-z0-9_./-]+\\z"))' "$manifest" >/dev/null; then
-      echo "::error::$manifest: '$field' requires literal relative component paths"; return 1
+      echo "::error::$manifest: '$field' requires literal relative component paths"
+      return 1
     fi
     # shellcheck disable=SC2016 # $field is a jq variable supplied through --arg.
     capture_inventory "components-$field" 'declared component paths' jq -r --arg field "$field" '.[$field][]' "$manifest" || return 1
     while IFS= read -r path; do
-      relative=${path#./}; relative=${relative%/}
-      IFS=/ read -r -a components <<< "$relative"
+      relative=${path#./}
+      relative=${relative%/}
+      IFS=/ read -r -a components <<<"$relative"
       current=$root
       for part in "${components[@]}"; do
         if [ -z "$part" ] || [ "$part" = . ] || [ "$part" = .. ]; then
-          echo "::error::$manifest: component path escapes or ambiguously names the plugin"; return 1
+          echo "::error::$manifest: component path escapes or ambiguously names the plugin"
+          return 1
         fi
         current="$current/$part"
         if [ -L "$current" ]; then
-          echo "::error::$manifest: component path must use regular packaged resources"; return 1
+          echo "::error::$manifest: component path must use regular packaged resources"
+          return 1
         fi
       done
       case "$field:$relative" in
-        skills:skills|skills:skills/[A-Za-z0-9_-]*)
-          if [[ "$relative" != skills && "$relative" != skills/* ]] ||
-             [[ "${relative#skills/}" == */* ]] || [ ! -d "$current" ]; then
-            echo "::error::$manifest: skill component must name an existing canonical directory"; return 1
+      skills:skills | skills:skills/[A-Za-z0-9_-]*)
+        if [[ "$relative" != skills && "$relative" != skills/* ]] ||
+          [[ "${relative#skills/}" == */* ]] || [ ! -d "$current" ]; then
+          echo "::error::$manifest: skill component must name an existing canonical directory"
+          return 1
+        fi
+        found=0
+        if [ "$relative" = skills ]; then
+          if [ -e "$current/SKILL.md" ] || [ -L "$current/SKILL.md" ]; then
+            echo "::error::$manifest: skills/ must contain canonical skill directories, not a root SKILL.md"
+            return 1
           fi
-          found=0
-          if [ "$relative" = skills ]; then
-            if [ -e "$current/SKILL.md" ] || [ -L "$current/SKILL.md" ]; then
-              echo "::error::$manifest: skills/ must contain canonical skill directories, not a root SKILL.md"; return 1
+          for part in "$current"/*; do
+            [ -e "$part" ] || [ -L "$part" ] || continue
+            if [ -L "$part" ] || { [ -d "$part" ] && { [ -L "$part/SKILL.md" ] || [ ! -f "$part/SKILL.md" ]; }; }; then
+              echo "::error::$manifest: skill components require complete regular skill directories"
+              return 1
             fi
-            for part in "$current"/*; do
-              [ -e "$part" ] || [ -L "$part" ] || continue
-              if [ -L "$part" ] || { [ -d "$part" ] && { [ -L "$part/SKILL.md" ] || [ ! -f "$part/SKILL.md" ]; }; }; then
-                echo "::error::$manifest: skill components require complete regular skill directories"; return 1
-              fi
-              if [ -d "$part" ]; then found=1; fi
-            done
-          elif [ -f "$current/SKILL.md" ] && [ ! -L "$current/SKILL.md" ]; then
-            found=1
-          else
-            echo "::error::$manifest: skill component must contain its own regular SKILL.md"; return 1
-          fi
-          [ "$found" -eq 1 ] || { echo "::error::$manifest: skill component contains no regular SKILL.md"; return 1; }
-          ;;
-        agents:agents/*.agent.md)
-          if [[ "${relative#agents/}" == */* ]] || [ ! -f "$current" ] ||
-             ! frontmatter_has_value "$current" name || ! frontmatter_has_value "$current" description; then
-            echo "::error::$manifest: agent component must name a valid existing canonical agent file"; return 1
-          fi
-          ;;
-        *) echo "::error::$manifest: unsupported component layout; use canonical skills/ or agents/ paths"; return 1 ;;
+            if [ -d "$part" ]; then found=1; fi
+          done
+        elif [ -f "$current/SKILL.md" ] && [ ! -L "$current/SKILL.md" ]; then
+          found=1
+        else
+          echo "::error::$manifest: skill component must contain its own regular SKILL.md"
+          return 1
+        fi
+        [ "$found" -eq 1 ] || {
+          echo "::error::$manifest: skill component contains no regular SKILL.md"
+          return 1
+        }
+        ;;
+      agents:agents/*.agent.md)
+        if [[ "${relative#agents/}" == */* ]] || [ ! -f "$current" ] ||
+          ! frontmatter_has_value "$current" name || ! frontmatter_has_value "$current" description; then
+          echo "::error::$manifest: agent component must name a valid existing canonical agent file"
+          return 1
+        fi
+        ;;
+      *)
+        echo "::error::$manifest: unsupported component layout; use canonical skills/ or agents/ paths"
+        return 1
+        ;;
       esac
-    done < "$inventory_dir/components-$field"
+    done <"$inventory_dir/components-$field"
   done
 }
 
@@ -424,9 +471,13 @@ validate_component_paths() {
 validate_codex_mcp_mirror() {
   local claude_mcp="$1" codex_mcp="$2" mirrors
   if ! regular_packaged_file "$codex_mcp"; then
-    echo "::error::$codex_mcp: the Codex MCP file must be a regular packaged file"; return 1
+    echo "::error::$codex_mcp: the Codex MCP file must be a regular packaged file"
+    return 1
   fi
-  if ! json_object_unique "$codex_mcp"; then echo "::error::Invalid $codex_mcp"; return 1; fi
+  if ! json_object_unique "$codex_mcp"; then
+    echo "::error::Invalid $codex_mcp"
+    return 1
+  fi
   validate_mcp_json "$codex_mcp" || return 1
   if ! mirrors=$(jq -r --slurpfile claude "$claude_mcp" '
       def names_root: type == "string" and contains("${CLAUDE_PLUGIN_ROOT}");
@@ -438,8 +489,9 @@ validate_codex_mcp_mirror() {
       (($claude[0] | del(.mcpServers)) == del(.mcpServers)) and
       (($claude[0].mcpServers | map_values(codex_form)) == .mcpServers) and
       all(.mcpServers[]; starts_from_root | not)' "$codex_mcp" 2>/dev/null) ||
-     { [ "$mirrors" != true ] && [ "$mirrors" != false ]; }; then
-    echo "::error::$codex_mcp: cannot compare the Codex MCP file with $claude_mcp"; return 1
+    { [ "$mirrors" != true ] && [ "$mirrors" != false ]; }; then
+    echo "::error::$codex_mcp: cannot compare the Codex MCP file with $claude_mcp"
+    return 1
   fi
   if [ "$mirrors" != true ]; then
     echo "::error::$codex_mcp must mirror $claude_mcp, with each \${CLAUDE_PLUGIN_ROOT} launch path made plugin-relative under cwd \".\""
@@ -457,27 +509,37 @@ validate_codex_manifest() {
   local canonical_json codex_json ok=1
   if [ ! -e "$codex_pj" ] && [ ! -L "$codex_pj" ]; then
     if [ -e "$apps" ] || [ -L "$apps" ]; then
-      echo "::error::$apps: Codex apps must be declared by $codex_pj"; return 1
+      echo "::error::$apps: Codex apps must be declared by $codex_pj"
+      return 1
     fi
     return 0
   fi
   if ! regular_packaged_file "$codex_pj"; then
-    echo "::error::$codex_pj: the Codex manifest must be a regular packaged file"; return 1
+    echo "::error::$codex_pj: the Codex manifest must be a regular packaged file"
+    return 1
   fi
-  if ! json_object_unique "$codex_pj"; then echo "::error::Invalid $codex_pj"; return 1; fi
+  if ! json_object_unique "$codex_pj"; then
+    echo "::error::Invalid $codex_pj"
+    return 1
+  fi
   if ! canonical_json=$(jq -S . "$pj") ||
-     ! codex_json=$(jq -S 'del(.skills, .mcpServers, .apps, .interface)' "$codex_pj"); then
-    echo "::error::Could not normalize $codex_pj"; return 1
+    ! codex_json=$(jq -S 'del(.skills, .mcpServers, .apps, .interface)' "$codex_pj"); then
+    echo "::error::Could not normalize $codex_pj"
+    return 1
   fi
   if [ "$canonical_json" != "$codex_json" ]; then
     echo "::error::$codex_pj differs from $pj beyond Codex's skills, mcpServers, apps and interface"
     ok=0
   fi
   if [ -e "$plugin_dir/skills" ] || [ -L "$plugin_dir/skills" ]; then
-    jq -e '.skills == "./skills/"' "$codex_pj" > /dev/null ||
-      { echo "::error::$codex_pj: 'skills' must be \"./skills/\" so Codex loads the bundled skills"; ok=0; }
-  elif ! jq -e 'has("skills") | not' "$codex_pj" > /dev/null; then
-    echo "::error::$codex_pj: 'skills' must be omitted when the plugin has no skills/"; ok=0
+    jq -e '.skills == "./skills/"' "$codex_pj" >/dev/null ||
+      {
+        echo "::error::$codex_pj: 'skills' must be \"./skills/\" so Codex loads the bundled skills"
+        ok=0
+      }
+  elif ! jq -e 'has("skills") | not' "$codex_pj" >/dev/null; then
+    echo "::error::$codex_pj: 'skills' must be omitted when the plugin has no skills/"
+    ok=0
   fi
   # Codex substitutes no ${CLAUDE_PLUGIN_ROOT} in a server's command or arguments; it only joins a
   # relative cwd onto the plugin root. A plugin whose .mcp.json starts a server from that variable
@@ -486,34 +548,46 @@ validate_codex_manifest() {
   local codex_mcp="$plugin_dir/.codex-plugin/mcp.json" uses_root
   if [ -e "$plugin_dir/.mcp.json" ] || [ -L "$plugin_dir/.mcp.json" ]; then
     if [ -e "$codex_mcp" ] || [ -L "$codex_mcp" ]; then
-      jq -e '.mcpServers == "./.codex-plugin/mcp.json"' "$codex_pj" > /dev/null ||
-        { echo "::error::$codex_pj: 'mcpServers' must be \"./.codex-plugin/mcp.json\" so Codex loads its own launch paths"; ok=0; }
+      jq -e '.mcpServers == "./.codex-plugin/mcp.json"' "$codex_pj" >/dev/null ||
+        {
+          echo "::error::$codex_pj: 'mcpServers' must be \"./.codex-plugin/mcp.json\" so Codex loads its own launch paths"
+          ok=0
+        }
       validate_codex_mcp_mirror "$plugin_dir/.mcp.json" "$codex_mcp" || ok=0
     else
-      jq -e '.mcpServers == "./.mcp.json"' "$codex_pj" > /dev/null ||
-        { echo "::error::$codex_pj: 'mcpServers' must be \"./.mcp.json\" so Codex loads the bundled servers"; ok=0; }
+      jq -e '.mcpServers == "./.mcp.json"' "$codex_pj" >/dev/null ||
+        {
+          echo "::error::$codex_pj: 'mcpServers' must be \"./.mcp.json\" so Codex loads the bundled servers"
+          ok=0
+        }
       if ! uses_root=$(jq -r '[.mcpServers[]? | ((.command // ""), (.args // [])[]) | strings
             | select(contains("${CLAUDE_PLUGIN_ROOT}"))] | length > 0' "$plugin_dir/.mcp.json" 2>/dev/null) ||
-         { [ "$uses_root" != true ] && [ "$uses_root" != false ]; }; then
-        echo "::error::$plugin_dir/.mcp.json: cannot tell whether a server starts from \${CLAUDE_PLUGIN_ROOT}"; ok=0
+        { [ "$uses_root" != true ] && [ "$uses_root" != false ]; }; then
+        echo "::error::$plugin_dir/.mcp.json: cannot tell whether a server starts from \${CLAUDE_PLUGIN_ROOT}"
+        ok=0
       elif [ "$uses_root" = true ]; then
         echo "::error::$plugin_dir/.mcp.json starts a server from \${CLAUDE_PLUGIN_ROOT}, which Codex does not substitute; add .codex-plugin/mcp.json with plugin-relative launch paths"
         ok=0
       fi
     fi
-  elif ! jq -e 'has("mcpServers") | not' "$codex_pj" > /dev/null; then
-    echo "::error::$codex_pj: 'mcpServers' must be omitted when the plugin has no .mcp.json"; ok=0
+  elif ! jq -e 'has("mcpServers") | not' "$codex_pj" >/dev/null; then
+    echo "::error::$codex_pj: 'mcpServers' must be omitted when the plugin has no .mcp.json"
+    ok=0
   elif [ -e "$codex_mcp" ] || [ -L "$codex_mcp" ]; then
-    echo "::error::$codex_mcp: a Codex MCP file needs the .mcp.json it mirrors"; ok=0
+    echo "::error::$codex_mcp: a Codex MCP file needs the .mcp.json it mirrors"
+    ok=0
   fi
-  if ! jq -e '(has("interface") | not) or (.interface | type == "object")' "$codex_pj" > /dev/null; then
-    echo "::error::$codex_pj: 'interface' must be an object"; ok=0
+  if ! jq -e '(has("interface") | not) or (.interface | type == "object")' "$codex_pj" >/dev/null; then
+    echo "::error::$codex_pj: 'interface' must be an object"
+    ok=0
   fi
-  if jq -e 'has("apps")' "$codex_pj" > /dev/null; then
-    if ! jq -e '.apps == "./.app.json"' "$codex_pj" > /dev/null; then
-      echo "::error::$codex_pj: 'apps' must be \"./.app.json\""; ok=0
+  if jq -e 'has("apps")' "$codex_pj" >/dev/null; then
+    if ! jq -e '.apps == "./.app.json"' "$codex_pj" >/dev/null; then
+      echo "::error::$codex_pj: 'apps' must be \"./.app.json\""
+      ok=0
     elif ! regular_packaged_file "$apps"; then
-      echo "::error::$apps: the Codex app list must be a regular packaged file"; ok=0
+      echo "::error::$apps: the Codex app list must be a regular packaged file"
+      ok=0
     elif ! json_object_unique "$apps" || ! jq -e '
         (keys == ["apps"]) and (.apps | type == "object" and length > 0) and
         ([.apps[] | .id] | length == (unique | length)) and
@@ -522,12 +596,13 @@ validate_codex_manifest() {
           (.value | type == "object") and
           ((.value | keys) - ["id", "required", "category", "capabilities"] | length == 0) and
           (.value.id | type == "string" and test("\\A(connector|asdk_app)_[A-Za-z0-9_]+\\z")) and
-          (.value.required == false))' "$apps" > /dev/null; then
+          (.value.required == false))' "$apps" >/dev/null; then
       echo "::error::$apps: every app needs a kebab-case name, its own connector_ or asdk_app_ id and \"required\": false"
       ok=0
     fi
   elif [ -e "$apps" ] || [ -L "$apps" ]; then
-    echo "::error::$apps: Codex apps must be declared by $codex_pj"; ok=0
+    echo "::error::$apps: Codex apps must be declared by $codex_pj"
+    ok=0
   fi
   [ "$ok" -eq 1 ]
 }
@@ -566,8 +641,8 @@ validate_plugin_json() {
     # skills/agents are declared. Omission retains default directory discovery.
     # This is a packaging policy; individual consumers may support other forms.
     for field in skills agents; do
-      if [ "$(jq -e --arg f "$field" 'has($f)' "$pj")" = "true" ] \
-        && [ "$(jq -r --arg f "$field" '.[$f] | type' "$pj")" != "array" ]; then
+      if [ "$(jq -e --arg f "$field" 'has($f)' "$pj")" = "true" ] &&
+        [ "$(jq -r --arg f "$field" '.[$f] | type' "$pj")" != "array" ]; then
         echo "::error::$pj: '$field' must be an array of paths, or omitted to auto-discover $field/ (portable marketplace contract)"
         ok=0
       fi
@@ -575,23 +650,26 @@ validate_plugin_json() {
     if ! validate_component_paths "$pj" "$plugin_dir"; then ok=0; fi
     # Skills always participate in default discovery; explicit paths add to it.
     if [ -e "$plugin_dir/skills" ] || [ -L "$plugin_dir/skills" ]; then
-      if validate_skill_dir "$plugin_dir/skills"; then resource_count=$((resource_count+1)); else ok=0; fi
+      if validate_skill_dir "$plugin_dir/skills"; then resource_count=$((resource_count + 1)); else ok=0; fi
     fi
     if [ -e "$plugin_dir/.mcp.json" ] || [ -L "$plugin_dir/.mcp.json" ]; then
       if ! regular_packaged_file "$plugin_dir/.mcp.json"; then
-        echo "::error::$plugin_dir/.mcp.json: MCP configuration must be a regular packaged file"; ok=0
-      elif validate_mcp_json "$plugin_dir/.mcp.json"; then resource_count=$((resource_count+1)); else ok=0; fi
+        echo "::error::$plugin_dir/.mcp.json: MCP configuration must be a regular packaged file"
+        ok=0
+      elif validate_mcp_json "$plugin_dir/.mcp.json"; then resource_count=$((resource_count + 1)); else ok=0; fi
     fi
     # Explicit agent declarations are the consumer's selection. Their files have
     # already been validated by validate_component_paths; unselected files stay ancillary.
     if jq -e 'has("agents")' "$pj" >/dev/null; then
-      if jq -e '.agents | type == "array" and length > 0' "$pj" >/dev/null; then resource_count=$((resource_count+1)); fi
+      if jq -e '.agents | type == "array" and length > 0' "$pj" >/dev/null; then resource_count=$((resource_count + 1)); fi
     elif [ -e "$plugin_dir/agents" ] || [ -L "$plugin_dir/agents" ]; then
       if [ ! -d "$plugin_dir/agents" ] || [ -L "$plugin_dir/agents" ]; then
-        echo "::error::$plugin_dir/agents: agents require a regular packaged directory"; ok=0
-      elif ! capture_nul_inventory agents 'default agent entries' find "$plugin_dir/agents" -mindepth 1 -maxdepth 1 -print0; then ok=0
+        echo "::error::$plugin_dir/agents: agents require a regular packaged directory"
+        ok=0
+      elif ! capture_nul_inventory agents 'default agent entries' find "$plugin_dir/agents" -mindepth 1 -maxdepth 1 -print0; then
+        ok=0
       elif [ -s "$inventory_dir/agents" ]; then
-        if validate_agent_dir "$plugin_dir/agents"; then resource_count=$((resource_count+1)); else ok=0; fi
+        if validate_agent_dir "$plugin_dir/agents"; then resource_count=$((resource_count + 1)); else ok=0; fi
       fi
     fi
     if [ "$resource_count" -eq 0 ]; then
@@ -612,7 +690,8 @@ validate_marketplace_plugins_parity() {
   local failed=0 manifest="$CLAUDE_MANIFEST" entry name source ok pj field
   capture_inventory marketplace 'marketplace plugins' jq -c '.plugins[]' "$manifest" || return 1
   while IFS= read -r entry; do
-    name=$(jq -r '.name' <<< "$entry"); source=$(jq -r '.source' <<< "$entry")
+    name=$(jq -r '.name' <<<"$entry")
+    source=$(jq -r '.source' <<<"$entry")
     ok=1
     if [ "$source" != "./plugins/$name" ]; then
       echo "::error::$manifest: plugin '$name' source '$source' must be './plugins/$name'"
@@ -620,22 +699,26 @@ validate_marketplace_plugins_parity() {
     fi
     pj="plugins/$name/.claude-plugin/plugin.json"
     if ! regular_packaged_file "$pj"; then
-      echo "::error::$manifest: plugin '$name' has no $pj on disk"; failed=1; continue
+      echo "::error::$manifest: plugin '$name' has no $pj on disk"
+      failed=1
+      continue
     fi
     for field in name description version; do
       # shellcheck disable=SC2016 # jq variables are supplied through structured arguments.
       if ! jq -e --arg field "$field" --argjson entry "$entry" '.[$field] == $entry[$field]' "$pj" >/dev/null; then
-        echo "::error::$pj: $field differs from manifest entry '$name'"; ok=0
+        echo "::error::$pj: $field differs from manifest entry '$name'"
+        ok=0
       fi
     done
     if [ "$ok" -eq 1 ]; then echo "✓ $name ↔ $pj"; else failed=1; fi
-  done < "$inventory_dir/marketplace"
+  done <"$inventory_dir/marketplace"
   while IFS= read -r -d '' pj; do
     name=${pj##*/}
     if ! jq -e --arg n "$name" '.plugins[] | select(.name == $n)' "$manifest" >/dev/null; then
-      echo "::error::plugins/$name is not listed in $manifest"; failed=1
+      echo "::error::plugins/$name is not listed in $manifest"
+      failed=1
     fi
-  done < "$inventory_dir/packages"
+  done <"$inventory_dir/packages"
   return "$failed"
 }
 
@@ -662,11 +745,11 @@ plugin_disk_resources() {
     if jq -e 'has("agents")' "plugins/$name/.claude-plugin/plugin.json" >/dev/null; then
       jq -r '.agents[] | split("/")[-1] | sub("\\.agent\\.md$"; "")' "plugins/$name/.claude-plugin/plugin.json"
     else
-    for d in "plugins/$name/agents"/*.agent.md; do
-      [ -e "$d" ] || continue
-      b="$(basename "$d" .md)"
-      printf '%s\n' "${b%.agent}"
-    done
+      for d in "plugins/$name/agents"/*.agent.md; do
+        [ -e "$d" ] || continue
+        b="$(basename "$d" .md)"
+        printf '%s\n' "${b%.agent}"
+      done
     fi
   } | sort | tr '\n' ' '
 }
@@ -689,7 +772,7 @@ validate_readme_parity() {
   local readme_names=()
   # grep's exit 1 is a complete empty selection; an I/O failure is not.
   local catalogue_status=0
-  grep -E '^\| \[`[a-z0-9-]+`\]' "$README" > "$inventory_dir/catalogue" || catalogue_status=$?
+  grep -E '^\| \[`[a-z0-9-]+`\]' "$README" >"$inventory_dir/catalogue" || catalogue_status=$?
   if [ "$catalogue_status" -gt 1 ]; then
     echo '::error::Could not enumerate catalogue rows'
     return 1
@@ -699,8 +782,8 @@ validate_readme_parity() {
     name=$(printf '%s' "$line" | sed -nE 's/^\| \[`([a-z0-9-]+)`\].*/\1/p')
     [ -z "$name" ] && continue
     readme_names+=("$name")
-    readme_resources=$(printf '%s' "$line" | awk -F'|' '{print $3}' \
-      | grep -oE '`[^`][^`]*`' | tr -d '`' | sort | tr '\n' ' ')
+    readme_resources=$(printf '%s' "$line" | awk -F'|' '{print $3}' |
+      grep -oE '`[^`][^`]*`' | tr -d '`' | sort | tr '\n' ' ')
     # Require the manifest, not just the directory: a stray plugins/<name>/ without a
     # .claude-plugin/plugin.json would otherwise pass here yet stay invisible to the orphan scan
     # below (which only iterates plugins/*/.claude-plugin/plugin.json).
@@ -716,7 +799,7 @@ validate_readme_parity() {
     else
       echo "✓ $README ↔ plugins/$name (resources: ${disk_resources% })"
     fi
-  done < "$inventory_dir/catalogue"
+  done <"$inventory_dir/catalogue"
   # Every plugins/<name>/ on disk appears as a catalogue row (no plugin missing from the table).
   local pj listed rn
   for pj in plugins/*/.claude-plugin/plugin.json; do
@@ -756,7 +839,7 @@ validate_desired_state_resources() {
       echo "::error::$resource: must be a regular packaged resources directory"
       return 1
     fi
-  done < "$inventory_dir/resource-parents"
+  done <"$inventory_dir/resource-parents"
   capture_nul_inventory desired-state 'desired-state resources' \
     find plugins -path '*/resources/*.desired-state.json' -print0 || return 1
   local canonical_resource="plugins/agentic-engineering/resources/provider-neutral.desired-state.json"
@@ -791,8 +874,8 @@ validate_desired_state_resources() {
     elif ! regular_packaged_file "$canonical_resource"; then
       echo "::error::$canonical_resource: must be a regular packaged desired-state file"
       failed=1
-    elif jq -e . "$canonical_resource" > /dev/null 2>&1 \
-      && ! jq -e '.kind == "AgenticEngineeringDesiredState"' "$canonical_resource" > /dev/null; then
+    elif jq -e . "$canonical_resource" >/dev/null 2>&1 &&
+      ! jq -e '.kind == "AgenticEngineeringDesiredState"' "$canonical_resource" >/dev/null; then
       echo "::error::$canonical_resource: canonical agentic desired-state resource must use kind AgenticEngineeringDesiredState"
       failed=1
     fi
@@ -824,7 +907,7 @@ validate_desired_state_resources() {
       continue
     fi
 
-    if ! jq -e '.kind | type == "string" and length > 0' "$resource" > /dev/null; then
+    if ! jq -e '.kind | type == "string" and length > 0' "$resource" >/dev/null; then
       echo "::error::$resource: desired-state kind must be a non-empty string"
       failed=1
       resource_failed=1
@@ -844,7 +927,7 @@ validate_desired_state_resources() {
         .. | objects | keys[] | ascii_downcase
         | select((contains("provider") or contains("vendor")) and . != "providerpolicy")
       ] | length == 0)
-    ' "$resource" > /dev/null; then
+    ' "$resource" >/dev/null; then
       echo "::error::$resource: must declare neutral provider policy without provider or vendor fields"
       failed=1
       resource_failed=1
@@ -855,7 +938,7 @@ validate_desired_state_resources() {
         .. | strings | ascii_downcase
         | select(test("(^|[^a-z0-9])(anthropic|claude|openai|chatgpt|codex|copilot|gemini)([^a-z0-9]|$)"))
       ] | length == 0
-    ' "$resource" > /dev/null; then
+    ' "$resource" >/dev/null; then
       echo "::error::$resource: desired-state values must not name a specific provider"
       failed=1
       resource_failed=1
@@ -875,8 +958,8 @@ validate_desired_state_resources() {
 
     entrypoint=$(jq -r '.spec.source.entrypoint // ""' "$resource")
 
-    if [ "$entrypoint" != "agentic-engineer" ] \
-      || [ ! -f "$plugin_dir/agents/$entrypoint.agent.md" ]; then
+    if [ "$entrypoint" != "agentic-engineer" ] ||
+      [ ! -f "$plugin_dir/agents/$entrypoint.agent.md" ]; then
       echo "::error::$resource: entrypoint must resolve to the bundled agentic-engineer agent"
       failed=1
       resource_failed=1
@@ -890,12 +973,12 @@ validate_desired_state_resources() {
     while IFS=$'\t' read -r runtime_asset runtime_asset_sha runtime_asset_executable; do
       [ -n "$runtime_asset" ] || continue
       case "$runtime_asset" in
-        /* | .. | ../* | */../* | */..)
-          echo "::error::$resource: required runtime asset must be a plugin-relative path: $runtime_asset"
-          failed=1
-          resource_failed=1
-          continue
-          ;;
+      /* | .. | ../* | */../* | */..)
+        echo "::error::$resource: required runtime asset must be a plugin-relative path: $runtime_asset"
+        failed=1
+        resource_failed=1
+        continue
+        ;;
       esac
       if [ "$runtime_asset_executable" != "true" ]; then
         echo "::error::$resource: required runtime asset executable must be true: $runtime_asset"
@@ -903,9 +986,9 @@ validate_desired_state_resources() {
         resource_failed=1
         continue
       fi
-      if [ ! -f "$plugin_dir/$runtime_asset" ] \
-        || [ -L "$plugin_dir/$runtime_asset" ] \
-        || [ ! -x "$plugin_dir/$runtime_asset" ]; then
+      if [ ! -f "$plugin_dir/$runtime_asset" ] ||
+        [ -L "$plugin_dir/$runtime_asset" ] ||
+        [ ! -x "$plugin_dir/$runtime_asset" ]; then
         echo "::error::$resource: required runtime asset is missing, linked, or not executable: $runtime_asset"
         failed=1
         resource_failed=1
@@ -920,17 +1003,17 @@ validate_desired_state_resources() {
       fi
       resolved_asset="$runtime_asset_dir/$(basename "$runtime_asset")"
       case "$resolved_asset" in
-        "$plugin_root"/*) ;;
-        *)
-          echo "::error::$resource: required runtime asset resolves outside its plugin: $runtime_asset"
-          failed=1
-          resource_failed=1
-          continue
-          ;;
+      "$plugin_root"/*) ;;
+      *)
+        echo "::error::$resource: required runtime asset resolves outside its plugin: $runtime_asset"
+        failed=1
+        resource_failed=1
+        continue
+        ;;
       esac
       asset_parent=${runtime_asset%/*}
       if [ "$asset_parent" != "$runtime_asset" ]; then
-        IFS='/' read -r -a asset_components <<< "$asset_parent"
+        IFS='/' read -r -a asset_components <<<"$asset_parent"
         asset_component_path="$plugin_dir"
         parent_linked=0
         for asset_component in "${asset_components[@]}"; do
@@ -960,7 +1043,7 @@ validate_desired_state_resources() {
         failed=1
         resource_failed=1
       fi
-    done < "$inventory_dir/assets"
+    done <"$inventory_dir/assets"
 
     # This is a content-integrity and review gate, not a natural-language semantic parser:
     # the canonical block pins the required rule, while the digest makes every other
@@ -1041,7 +1124,7 @@ validate_desired_state_resources() {
     if ! jq -e '
       .spec.source.marketplace == "devantler-tech/agent-plugins"
       and .spec.source.updatePolicy == "latest-reviewed-default-branch"
-    ' "$resource" > /dev/null; then
+    ' "$resource" >/dev/null; then
       echo "::error::$resource: marketplace and update policy must use the reviewed canonical source"
       failed=1
       resource_failed=1
@@ -1057,7 +1140,7 @@ validate_desired_state_resources() {
       and (.spec.onboarding.copyPasteInstruction | nonempty_string)
       and (.spec.onboarding.steps | type == "array" and length > 0
         and all(.[]; nonempty_string))
-    ' "$resource" > /dev/null; then
+    ' "$resource" >/dev/null; then
       echo "::error::$resource: text fields must be non-empty strings"
       failed=1
       resource_failed=1
@@ -1111,7 +1194,7 @@ validate_desired_state_resources() {
       and all(.spec.onboarding.steps[]; nonempty_string)
       and all(.spec.onboarding.completionReport[]; nonempty_string)
       and all(.spec.guardrails[]; nonempty_string)
-    ' "$resource" > /dev/null; then
+    ' "$resource" >/dev/null; then
       echo "::error::$resource: desired-state fields must use their declared semantic value types"
       failed=1
       resource_failed=1
@@ -1135,7 +1218,7 @@ validate_desired_state_resources() {
       and (.spec.onboarding.copyPasteInstruction | nonempty_string)
       and (.spec.onboarding.steps | type == "array" and length > 0
         and all(.[]; nonempty_string))
-    ' "$resource" > /dev/null; then
+    ' "$resource" >/dev/null; then
       echo "::error::$resource: incomplete AgenticEngineeringDesiredState schema"
       failed=1
       resource_failed=1
@@ -1230,7 +1313,7 @@ validate_desired_state_resources() {
       and (.spec.guardrails
         | type == "array" and length > 0 and all(.[]; type == "string" and length > 0))
       and ((.spec.notes // "") | type == "string")
-    ' "$resource" > /dev/null; then
+    ' "$resource" >/dev/null; then
       echo "::error::$resource: desired-state schema is missing required fields or contains unsupported fields"
       failed=1
       resource_failed=1
@@ -1245,7 +1328,7 @@ validate_desired_state_resources() {
       and
       (.spec.consumer.requiredWhenSpendStewardshipEnabled | sort) ==
         (["Spend contract"] | sort)
-    ' "$resource" > /dev/null; then
+    ' "$resource" >/dev/null; then
       echo "::error::$resource: required consumer contract sections must match the automated AI engineer contract"
       failed=1
       resource_failed=1
@@ -1253,7 +1336,7 @@ validate_desired_state_resources() {
 
     if ! jq -e --arg delivery_guardrail "$delivery_guardrail" '
       .spec.guardrails | index($delivery_guardrail) != null
-    ' "$resource" > /dev/null; then
+    ' "$resource" >/dev/null; then
       echo "::error::$resource: write-capable roles must own selected engineering work through merge"
       failed=1
       resource_failed=1
@@ -1261,21 +1344,21 @@ validate_desired_state_resources() {
 
     if ! jq -e --arg money_guardrail "$money_guardrail" '
       .spec.guardrails | index($money_guardrail) != null
-    ' "$resource" > /dev/null; then
+    ' "$resource" >/dev/null; then
       echo "::error::$resource: spend stewardship must declare the never-move-money boundary"
       failed=1
       resource_failed=1
     fi
 
     if ! jq -e '.spec.roles["agentic-engineer"].spendStewardshipEnabled | type == "boolean"' \
-      "$resource" > /dev/null; then
+      "$resource" >/dev/null; then
       echo "::error::$resource: spendStewardshipEnabled must be a boolean"
       failed=1
       resource_failed=1
     fi
 
-    if [ ! -f "$plugin_dir/agents/$entrypoint.agent.md" ] \
-      || ! tr '\n' ' ' < "$plugin_dir/agents/$entrypoint.agent.md" | grep -qF "$spend_enablement_contract"; then
+    if [ ! -f "$plugin_dir/agents/$entrypoint.agent.md" ] ||
+      ! tr '\n' ' ' <"$plugin_dir/agents/$entrypoint.agent.md" | grep -qF "$spend_enablement_contract"; then
       echo "::error::$resource: agentic-engineer must enforce the explicit spend enablement contract"
       failed=1
       resource_failed=1
@@ -1289,8 +1372,8 @@ validate_desired_state_resources() {
       '**Spend contract**' \
       '**You never move money.**' \
       'Private financial data never reaches a public artifact'; do
-      if [ ! -f "$plugin_dir/agents/$entrypoint.agent.md" ] \
-        || ! grep -qF "$spend_marker" "$plugin_dir/agents/$entrypoint.agent.md"; then
+      if [ ! -f "$plugin_dir/agents/$entrypoint.agent.md" ] ||
+        ! grep -qF "$spend_marker" "$plugin_dir/agents/$entrypoint.agent.md"; then
         echo "::error::$resource: $entrypoint must absorb spend stewardship, missing: $spend_marker"
         failed=1
         resource_failed=1
@@ -1302,8 +1385,8 @@ validate_desired_state_resources() {
       '**bounded tool timeout**' \
       '**measured repository or CI duration**' \
       'runtime exposes no per-call setting'; do
-      if [ ! -f "$plugin_dir/agents/$entrypoint.agent.md" ] \
-        || ! grep -qF "$deadline_marker" \
+      if [ ! -f "$plugin_dir/agents/$entrypoint.agent.md" ] ||
+        ! grep -qF "$deadline_marker" \
           "$plugin_dir/agents/$entrypoint.agent.md"; then
         echo "::error::$resource: agentic-engineer must bound expected-to-run-long local commands, missing: $deadline_marker"
         failed=1
@@ -1319,8 +1402,8 @@ validate_desired_state_resources() {
       'never enable auto-merge on them' \
       'comes from the **Trust gate** and merge policy' \
       'when the consumer contract does not grant it, never merge them.'; do
-      if [ ! -f "$plugin_dir/agents/$entrypoint.agent.md" ] \
-        || ! grep -qF "$external_marker" "$plugin_dir/agents/$entrypoint.agent.md"; then
+      if [ ! -f "$plugin_dir/agents/$entrypoint.agent.md" ] ||
+        ! grep -qF "$external_marker" "$plugin_dir/agents/$entrypoint.agent.md"; then
         echo "::error::$resource: agentic-engineer must resolve external-PR merging from the deployment, missing: $external_marker"
         failed=1
         resource_failed=1
@@ -1330,17 +1413,17 @@ validate_desired_state_resources() {
     remote_wait_contract="**Bounded one-shot remote reads or mutations are allowed. Never foreground-poll remote state, and never wait on it through a foreground retry or sleep loop.** For CI, review, merge, or deploy state that needs later collection, prefer a supported completion callback. Otherwise, arm at most one detached watcher when the runtime supports it. Before ending the run, persist the watcher's handle, target, owner, start time, deadline, and teardown or collection state in durable memory; a later invocation must reuse or clean up that record before it may arm another watcher or query the same target. If neither a callback nor a safe watcher is available, persist the pending target, end the run, and let the next invocation—scheduled or on demand—collect it with a bounded one-shot query."
     if [ -f "$plugin_dir/agents/$entrypoint.agent.md" ]; then
       normalized_agent="$(
-        tr '\n' ' ' < "$plugin_dir/agents/$entrypoint.agent.md" \
-          | sed 's/[[:space:]][[:space:]]*/ /g'
+        tr '\n' ' ' <"$plugin_dir/agents/$entrypoint.agent.md" |
+          sed 's/[[:space:]][[:space:]]*/ /g'
       )"
       case "$normalized_agent" in
-        *"$remote_wait_contract"*)
-          ;;
-        *)
-          echo "::error::$resource: agentic-engineer must forbid foreground remote waits with the canonical contiguous contract"
-          failed=1
-          resource_failed=1
-          ;;
+      *"$remote_wait_contract"*)
+        ;;
+      *)
+        echo "::error::$resource: agentic-engineer must forbid foreground remote waits with the canonical contiguous contract"
+        failed=1
+        resource_failed=1
+        ;;
       esac
     fi
 
@@ -1353,13 +1436,13 @@ validate_desired_state_resources() {
     busy_wait_contract="**A hand-rolled poll loop is a busy-wait wherever it runs.** Moving a sleep-and-re-query loop into a backgrounded or detached command moves the wait out of a guard's view, never out of the run: it counts as your one watcher and obeys the lifecycle below. Never sleep for a result the runtime will report to you — an announced completion needs no poll — so a bare sleep is only ever a local timer for a process whose completion nothing will report. **A watcher whose completion re-invokes the current session holds that session open**, so the run has not ended while one is armed: stop every such watcher before ending the run, or do not arm one when no follow-up work depends on it; only a watcher that holds no session open may outlive the run, under the persisted record above. **Never arm a watcher and then end your turn with nothing else to do** — that gets neither the work nor the run-end. If other work is actionable, arm it and do that work; if nothing is, end the run and leave the target to the next invocation's bounded one-shot query."
     if [ -f "$plugin_dir/agents/$entrypoint.agent.md" ]; then
       case "$normalized_agent" in
-        *"$busy_wait_contract"*)
-          ;;
-        *)
-          echo "::error::$resource: agentic-engineer must treat a backgrounded poll loop as a busy-wait with the canonical contiguous watcher-lifecycle contract"
-          failed=1
-          resource_failed=1
-          ;;
+      *"$busy_wait_contract"*)
+        ;;
+      *)
+        echo "::error::$resource: agentic-engineer must treat a backgrounded poll loop as a busy-wait with the canonical contiguous watcher-lifecycle contract"
+        failed=1
+        resource_failed=1
+        ;;
       esac
     fi
 
@@ -1372,46 +1455,46 @@ validate_desired_state_resources() {
     maintainer_pr_driving_contract='**Whether you may drive such a PR — update its branch, rebase or push to it, promote, merge, or close it — is the Trust gate'"'"'s maintainer-PR driving fact, `hands-off` or `attribution-only`.** Under `hands-off`, drive one only when your creation record says you made it **and** its body carries no interactive-session marker: a PR you have no record of creating is the human'"'"'s, and the marker on one you did create means the human took it over, so both are hands-off even if they look machine-authored. Under `attribution-only`, the deployment gives you every maintainer-login PR to drive under its own active-work rules; the creation record and the marker then decide only whose control channel a maintainer comment on it is, and an actionable maintainer comment on a PR you did not create stays a named blocker on that PR until it is satisfied or withdrawn. An absent, unreadable, or unrecognised value is `hands-off`: report the gap, and never infer a grant from other prose.'
     if [ -f "$plugin_dir/agents/$entrypoint.agent.md" ]; then
       case "$normalized_agent" in
-        *"$maintainer_pr_driving_contract"*)
-          ;;
-        *)
-          echo "::error::$resource: agentic-engineer must resolve maintainer-PR driving from the Trust gate with the canonical contiguous contract"
-          failed=1
-          resource_failed=1
-          ;;
+      *"$maintainer_pr_driving_contract"*)
+        ;;
+      *)
+        echo "::error::$resource: agentic-engineer must resolve maintainer-PR driving from the Trust gate with the canonical contiguous contract"
+        failed=1
+        resource_failed=1
+        ;;
       esac
     fi
 
     secret_inspection_contract="**Never let a credential become tool output.** Every other confidentiality rule you follow acts when something is *published* — a comment, a commit, a report. A secret that reaches your tool output has already passed that boundary: the transcript is durable, later runs mine it, and nothing downstream can un-write it. So inspect a secret-bearing resource — a cluster secret, a CI or provider credential, a secret store, a machine or provider config — through the **narrowest read that answers the question**: metadata, key names, counts, or explicitly selected non-secret fields, never a whole-object dump. Where a value must be handled, **redact it in the same command that produces it**, so the raw secret is never emitted. If a credential surfaces unexpectedly, **stop rather than continue**: never echo it, never pass it into a later command, and treat it as a leak under your deployment's rotation and private-notes rules."
     if [ -f "$plugin_dir/agents/$entrypoint.agent.md" ]; then
       normalized_agent_secret="$(
-        tr '\n' ' ' < "$plugin_dir/agents/$entrypoint.agent.md" \
-          | sed 's/[[:space:]][[:space:]]*/ /g'
+        tr '\n' ' ' <"$plugin_dir/agents/$entrypoint.agent.md" |
+          sed 's/[[:space:]][[:space:]]*/ /g'
       )"
       case "$normalized_agent_secret" in
-        *"$secret_inspection_contract"*)
-          ;;
-        *)
-          echo "::error::$resource: agentic-engineer must forbid a credential reaching tool output with the canonical contiguous contract"
-          failed=1
-          resource_failed=1
-          ;;
+      *"$secret_inspection_contract"*)
+        ;;
+      *)
+        echo "::error::$resource: agentic-engineer must forbid a credential reaching tool output with the canonical contiguous contract"
+        failed=1
+        resource_failed=1
+        ;;
       esac
     fi
 
     if [ -f "$plugin_dir/agents/portfolio-surveyor.agent.md" ]; then
       normalized_surveyor="$(
-        tr '\n' ' ' < "$plugin_dir/agents/portfolio-surveyor.agent.md" \
-          | sed 's/[[:space:]][[:space:]]*/ /g'
+        tr '\n' ' ' <"$plugin_dir/agents/portfolio-surveyor.agent.md" |
+          sed 's/[[:space:]][[:space:]]*/ /g'
       )"
       case "$normalized_surveyor" in
-        *"$portfolio_survey_json_vocabulary_contract"*)
-          ;;
-        *)
-          echo "::error::$resource: portfolio-surveyor must validate ad hoc gh JSON fields against the same subcommand"
-          failed=1
-          resource_failed=1
-          ;;
+      *"$portfolio_survey_json_vocabulary_contract"*)
+        ;;
+      *)
+        echo "::error::$resource: portfolio-surveyor must validate ad hoc gh JSON fields against the same subcommand"
+        failed=1
+        resource_failed=1
+        ;;
       esac
       # The ownership hint is three-valued and matched anywhere in the body. A two-valued
       # leads-with test reported "no disclosure" for a maintainer-interactive PR and for the
@@ -1419,94 +1502,94 @@ validate_desired_state_resources() {
       # maintainer's heads (#117, #118). Pin the rule and the digest grammar separately so a
       # prose edit that keeps the row, or a row edit that keeps the prose, still fails.
       case "$normalized_surveyor" in
-        *"$portfolio_survey_disclosure_contract"*)
-          ;;
-        *)
-          echo "::error::$resource: portfolio-surveyor must report a three-valued disclosure matched as a structural line anywhere in the body"
-          failed=1
-          resource_failed=1
-          ;;
+      *"$portfolio_survey_disclosure_contract"*)
+        ;;
+      *)
+        echo "::error::$resource: portfolio-surveyor must report a three-valued disclosure matched as a structural line anywhere in the body"
+        failed=1
+        resource_failed=1
+        ;;
       esac
       case "$normalized_surveyor" in
-        *"$portfolio_survey_disclosure_row"*)
-          ;;
-        *)
-          echo "::error::$resource: portfolio-surveyor must emit $portfolio_survey_disclosure_row in its digest row"
-          failed=1
-          resource_failed=1
-          ;;
+      *"$portfolio_survey_disclosure_row"*)
+        ;;
+      *)
+        echo "::error::$resource: portfolio-surveyor must emit $portfolio_survey_disclosure_row in its digest row"
+        failed=1
+        resource_failed=1
+        ;;
       esac
       case "$normalized_surveyor" in
-        *"$portfolio_survey_comment_disclosure_row"*)
-          ;;
-        *)
-          echo "::error::$resource: portfolio-surveyor must carry the disclosure hint on the maintainer-comment row, which covers merged PRs the ownership row never reaches"
-          failed=1
-          resource_failed=1
-          ;;
+      *"$portfolio_survey_comment_disclosure_row"*)
+        ;;
+      *)
+        echo "::error::$resource: portfolio-surveyor must carry the disclosure hint on the maintainer-comment row, which covers merged PRs the ownership row never reaches"
+        failed=1
+        resource_failed=1
+        ;;
       esac
       case "$normalized_surveyor" in
-        *"$portfolio_survey_recovery_contract"*)
-          ;;
-        *)
-          echo "::error::$resource: portfolio-surveyor must preserve bounded resumable mandatory-query recovery"
-          failed=1
-          resource_failed=1
-          ;;
+      *"$portfolio_survey_recovery_contract"*)
+        ;;
+      *)
+        echo "::error::$resource: portfolio-surveyor must preserve bounded resumable mandatory-query recovery"
+        failed=1
+        resource_failed=1
+        ;;
       esac
       case "$normalized_surveyor" in
-        *"$portfolio_survey_global_failure_contract"*)
-          ;;
-        *)
-          echo "::error::$resource: portfolio-surveyor must preserve immediate fail-closed handling for global failures"
-          failed=1
-          resource_failed=1
-          ;;
+      *"$portfolio_survey_global_failure_contract"*)
+        ;;
+      *)
+        echo "::error::$resource: portfolio-surveyor must preserve immediate fail-closed handling for global failures"
+        failed=1
+        resource_failed=1
+        ;;
       esac
       case "$normalized_surveyor" in
-        *"$portfolio_survey_head_revalidation_contract"*)
-          ;;
-        *)
-          echo "::error::$resource: portfolio-surveyor must revalidate checkpoint heads before readiness"
-          failed=1
-          resource_failed=1
-          ;;
+      *"$portfolio_survey_head_revalidation_contract"*)
+        ;;
+      *)
+        echo "::error::$resource: portfolio-surveyor must revalidate checkpoint heads before readiness"
+        failed=1
+        resource_failed=1
+        ;;
       esac
       case "$normalized_surveyor" in
-        *"$portfolio_survey_maintainer_control_contract"*)
-          ;;
-        *)
-          echo "::error::$resource: portfolio-surveyor must preserve mandatory authenticated maintainer-control evidence"
-          failed=1
-          resource_failed=1
-          ;;
+      *"$portfolio_survey_maintainer_control_contract"*)
+        ;;
+      *)
+        echo "::error::$resource: portfolio-surveyor must preserve mandatory authenticated maintainer-control evidence"
+        failed=1
+        resource_failed=1
+        ;;
       esac
       case "$normalized_surveyor" in
-        *"$portfolio_survey_fail_closed_contract"*)
-          ;;
-        *)
-          echo "::error::$resource: portfolio-surveyor must preserve candidate-scoped fail-closed dispositions"
-          failed=1
-          resource_failed=1
-          ;;
+      *"$portfolio_survey_fail_closed_contract"*)
+        ;;
+      *)
+        echo "::error::$resource: portfolio-surveyor must preserve candidate-scoped fail-closed dispositions"
+        failed=1
+        resource_failed=1
+        ;;
       esac
       case "$normalized_surveyor" in
-        *"$portfolio_survey_call_shape_contract"*)
-          ;;
-        *)
-          echo "::error::$resource: portfolio-surveyor must state the guard's admitted call shape"
-          failed=1
-          resource_failed=1
-          ;;
+      *"$portfolio_survey_call_shape_contract"*)
+        ;;
+      *)
+        echo "::error::$resource: portfolio-surveyor must state the guard's admitted call shape"
+        failed=1
+        resource_failed=1
+        ;;
       esac
       case "$normalized_surveyor" in
-        *"$portfolio_survey_classifier_argv_contract"*)
-          ;;
-        *)
-          echo "::error::$resource: portfolio-surveyor must state the classifier's flag-form argument shape"
-          failed=1
-          resource_failed=1
-          ;;
+      *"$portfolio_survey_classifier_argv_contract"*)
+        ;;
+      *)
+        echo "::error::$resource: portfolio-surveyor must state the classifier's flag-form argument shape"
+        failed=1
+        resource_failed=1
+        ;;
       esac
     else
       echo "::error::$resource: portfolio-surveyor must preserve bounded resumable mandatory-query recovery"
@@ -1520,43 +1603,43 @@ validate_desired_state_resources() {
       resource_failed=1
     fi
 
-    if [ ! -f "$plugin_dir/agents/agent-improver.agent.md" ] \
-      || ! grep -qF "## Delivery ownership — finding to fix" \
+    if [ ! -f "$plugin_dir/agents/agent-improver.agent.md" ] ||
+      ! grep -qF "## Delivery ownership — finding to fix" \
         "$plugin_dir/agents/agent-improver.agent.md"; then
       echo "::error::$resource: agent-improver must define Delivery ownership — finding to fix"
       failed=1
       resource_failed=1
     fi
 
-    if [ ! -f "$plugin_dir/agents/agent-improver.agent.md" ] \
-      || ! grep -qF "$version_controlled_delivery" \
+    if [ ! -f "$plugin_dir/agents/agent-improver.agent.md" ] ||
+      ! grep -qF "$version_controlled_delivery" \
         "$plugin_dir/agents/agent-improver.agent.md"; then
       echo "::error::$resource: agent-improver must own version-controlled definitions through exact-head review and merge"
       failed=1
       resource_failed=1
     fi
 
-    if [ ! -f "$plugin_dir/agents/agent-improver.agent.md" ] \
-      || ! grep -qF "$runtime_local_delivery" \
+    if [ ! -f "$plugin_dir/agents/agent-improver.agent.md" ] ||
+      ! grep -qF "$runtime_local_delivery" \
         "$plugin_dir/agents/agent-improver.agent.md"; then
       echo "::error::$resource: agent-improver must preserve backed-up runtime-local in-place delivery"
       failed=1
       resource_failed=1
     fi
 
-    if [ ! -f "$plugin_dir/agents/agent-improver.agent.md" ] \
-      || ! tr '\n' ' ' < "$plugin_dir/agents/agent-improver.agent.md" \
-        | tr -s '[:space:]' ' ' \
-        | grep -qF "$improver_self_observation_contract"; then
+    if [ ! -f "$plugin_dir/agents/agent-improver.agent.md" ] ||
+      ! tr '\n' ' ' <"$plugin_dir/agents/agent-improver.agent.md" |
+      tr -s '[:space:]' ' ' |
+        grep -qF "$improver_self_observation_contract"; then
       echo "::error::$resource: agent-improver must measure its own observation plane without self-scoring"
       failed=1
       resource_failed=1
     fi
 
-    if [ ! -f "$plugin_dir/agents/agent-improver.agent.md" ] \
-      || ! tr '\n' ' ' < "$plugin_dir/agents/agent-improver.agent.md" \
-        | tr -s '[:space:]' ' ' \
-        | grep -qF "$improver_research_fallback_contract"; then
+    if [ ! -f "$plugin_dir/agents/agent-improver.agent.md" ] ||
+      ! tr '\n' ' ' <"$plugin_dir/agents/agent-improver.agent.md" |
+      tr -s '[:space:]' ' ' |
+        grep -qF "$improver_research_fallback_contract"; then
       echo "::error::$resource: agent-improver must research and route candidates instead of idling"
       failed=1
       resource_failed=1
@@ -1572,7 +1655,7 @@ validate_desired_state_resources() {
         ("plugin:" + $name + "/agentic-engineer")
       and .spec.runtime.scheduler.schedules["agent-improver"].definitionFrom ==
         ("plugin:" + $name + "/agent-improver")
-    ' "$resource" > /dev/null; then
+    ' "$resource" >/dev/null; then
       echo "::error::$resource: must define all provider-neutral schedule prompts for plugin $plugin_name"
       failed=1
       resource_failed=1
@@ -1595,7 +1678,7 @@ validate_desired_state_resources() {
         failed=1
         resource_failed=1
       fi
-    done < "$inventory_dir/schedules"
+    done <"$inventory_dir/schedules"
 
     if ! jq -e '
       all(.spec.runtime.scheduler.schedules[];
@@ -1605,7 +1688,7 @@ validate_desired_state_resources() {
           and length <= 600
           and (ascii_downcase
             | contains("load") and contains("agents.md") and contains("invoke")))
-    ' "$resource" > /dev/null; then
+    ' "$resource" >/dev/null; then
       echo "::error::$resource: schedule prompts must be thin source-loading pointers"
       failed=1
       resource_failed=1
@@ -1618,7 +1701,7 @@ validate_desired_state_resources() {
           and contains("only")
           and contains("enabled")
           and contains("runtime.scheduler.schedules"))
-    ' "$resource" > /dev/null; then
+    ' "$resource" >/dev/null; then
       echo "::error::$resource: onboarding must create schedules only for enabled scheduler entries"
       failed=1
       resource_failed=1
@@ -1629,7 +1712,7 @@ validate_desired_state_resources() {
         contains("spec.roles[\"agentic-engineer\"].spendStewardshipEnabled");
       (.spec.runtime.scheduler.schedules["agentic-engineer"].bootstrapPrompt | consumes_spend_flag)
       and any(.spec.onboarding.steps[]; consumes_spend_flag)
-    ' "$resource" > /dev/null; then
+    ' "$resource" >/dev/null; then
       echo "::error::$resource: onboarding and engineer schedule must consume spendStewardshipEnabled"
       failed=1
       resource_failed=1
@@ -1650,7 +1733,7 @@ validate_desired_state_resources() {
     if [ "$resource_failed" -eq 0 ]; then
       echo "✓ desired state $resource"
     fi
-  done < "$inventory_dir/desired-state"
+  done <"$inventory_dir/desired-state"
   if [ -d plugins/agentic-engineering ] && [ "$canonical_seen" -ne 1 ]; then
     echo "::error::$canonical_resource: canonical desired-state resource was not enumerated"
     failed=1
@@ -1667,7 +1750,7 @@ validate_skill_provenance() {
   capture_nul_inventory provenance 'skill provenance' \
     find plugins -type f -path '*/skills/*/SKILL.md' -print0 || return 1
   while IFS= read -r -d '' skill; do
-    if owner=$(frontmatter_repository < "$skill") && ! frontmatter_has_value "$skill" github-repo; then
+    if owner=$(frontmatter_repository <"$skill") && ! frontmatter_has_value "$skill" github-repo; then
       if [ -n "$owner" ]; then
         echo "✓ provenance $skill"
         bash "$validator_dir/check-matt-skill-license.sh" "$skill" || return 1
@@ -1675,7 +1758,7 @@ validate_skill_provenance() {
         # Authored sources have no install provenance. Retain the source repository's
         # 500-line / 20,000-byte budget after its approved merger (#618).
         if [ "$(awk 'END { print NR }' "$skill")" -gt 500 ] ||
-           [ "$(wc -c < "$skill" | tr -d '[:space:]')" -gt 20000 ]; then
+          [ "$(wc -c <"$skill" | tr -d '[:space:]')" -gt 20000 ]; then
           echo "::error::$skill: authored skill exceeds its 500-line / 20000-byte budget"
           failed=1
         else
@@ -1686,7 +1769,7 @@ validate_skill_provenance() {
       echo "::error::$skill: missing upstream provenance (metadata.github-repo) — authored skills omit install metadata; external copies require complete provenance"
       failed=1
     fi
-  done < "$inventory_dir/provenance"
+  done <"$inventory_dir/provenance"
   return "$failed"
 }
 

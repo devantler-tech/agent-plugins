@@ -10,7 +10,7 @@ why. Read the article itself before relying on a summary; the links are in
 ## The principles and the legal basis
 
 | Topic | Law | Practice |
-|---|---|---|
+| --- | --- | --- |
 | Purpose | Data is collected for stated, explicit purposes and not reused in a way that does not fit them (Art. 5(1)(b)) | Write the purpose as one sentence a customer would understand, in the pull request |
 | Legal basis | Every use needs one of six: consent, a contract with the person, a legal obligation, vital interests, a public task, or legitimate interests that the person's own interests do not override (Art. 6(1)) | Propose the basis and the reason. A reply to an enquiry rarely needs consent; a newsletter usually does |
 | Consent, when it is the basis | Freely given, specific, informed and unambiguous; provable; as easy to withdraw as to give (Art. 4(11), Art. 7) | Store when and how consent was given, and to which text |
@@ -22,7 +22,7 @@ why. Read the article itself before relying on a summary; the links are in
 ## Roles and recipients
 
 | Topic | Law | Practice |
-|---|---|---|
+| --- | --- | --- |
 | Controller and processor | The controller decides purposes and means (Art. 4(7)). A processor acts for the controller (Art. 4(8)) and only on documented instructions (Art. 28(3)(a)) | Write down which you are, per data set. An agency that builds and hosts a client's site is normally the client's processor |
 | Processor contract | A contract with the contents of Art. 28(3) before any processor receives data. A processor needs the controller's authorisation for each sub-processor (Art. 28(2)) | Keep a list of providers that receive personal data, with what they receive and where |
 | Record of processing | Controllers and processors keep a record (Art. 30). The exemption for organisations under 250 people does not cover processing that is regular, risky or about protected groups (Art. 30(5)), so it rarely applies | Update the record in the same change that adds the processing |
@@ -31,7 +31,7 @@ why. Read the article itself before relying on a summary; the links are in
 ## People's rights
 
 | Topic | Law | Practice |
-|---|---|---|
+| --- | --- | --- |
 | Information | Tell people at collection who you are, why, on what basis, for how long, who receives the data and what their rights are (Art. 13; Art. 14 when the data comes from someone else) | List the notice changes in the pull request. Link the notice where the data is collected |
 | Access, correction, deletion, restriction, export, objection | Art. 15 to 21. Export applies to data the person provided, when the basis is consent or contract (Art. 20). Objection to direct marketing is absolute (Art. 21(2) and (3)) | One function that finds a person in every store, including logs, backups and providers. Test it |
 | Deadline | An answer within one month, extendable by two further months for complex requests, with notice inside the first month (Art. 12(3)) | Record when the request arrived. Escalate it the day it arrives |
@@ -40,7 +40,7 @@ why. Read the article itself before relying on a summary; the links are in
 ## Design, security and assessment
 
 | Topic | Law | Practice |
-|---|---|---|
+| --- | --- | --- |
 | By design and by default | Build the principles into the design, and by default process only what each purpose needs (Art. 25) | Optional collection is off until the person switches it on |
 | Security | Measures appropriate to the risk. The regulation names pseudonymisation and encryption as examples and fixes no algorithm (Art. 32) | Encrypt in transit and at rest, limit who can read, log access to sensitive records. Use `application-security` for access rules |
 | Impact assessment | Required before processing that is likely to result in a high risk (Art. 35(1)), in particular large-scale use of protected groups, systematic evaluation of people with significant effects, and large-scale monitoring of public places (Art. 35(3)) | Screen every new processing with the questions below. Two or more hits: an assessment is normally needed. National authorities also publish lists of processing that always needs one: read the list for your country at its source |

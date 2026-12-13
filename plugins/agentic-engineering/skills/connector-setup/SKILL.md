@@ -23,7 +23,7 @@ into the conversation.
 Checked 2026-11-04. Re-check the directory before telling the user a connector is missing.
 
 | Need | In Claude | In Codex or ChatGPT |
-|---|---|---|
+| --- | --- | --- |
 | iCloud Mail | No official connector | `icloud-mail@openai-curated-remote` (OpenAI; signs in with an Apple app-specific password) |
 | iCloud Calendar | No official connector | `icloud-calendar@openai-curated-remote` (OpenAI; signs in with an Apple app-specific password) |
 | Gmail | The **Gmail** connector | `gmail@openai-curated-remote` |

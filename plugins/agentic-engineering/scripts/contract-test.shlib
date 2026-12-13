@@ -1,0 +1,32 @@
+# shellcheck shell=bash
+
+normalize() {
+  LC_ALL=C awk '{
+		line=tolower($0)
+		gsub(/\*/, "", line)
+		gsub(/[[:space:]]+/, " ", line)
+		gsub(/^[[:space:]]+|[[:space:]]+$/, "", line)
+		if (line != "") printf "%s ", line
+	}
+	# One terminated line, so an awk pass that removes nothing reproduces it byte for byte and the
+	# "found nothing to remove" guard below can actually fire.
+	END { printf "\n" }' "$1"
+}
+
+linked_skill() { # skill-dir output reference...
+  local dir="$1" out="$2"
+  shift 2
+  LC_ALL=C awk -v dir="$dir" -v refs="$*" '
+		BEGIN { n = split(refs, ref, " ") }
+		{
+			print
+			for (i = 1; i <= n; i++) {
+				if (!done[i] && index($0, "](" ref[i] ")")) {
+					while ((getline line < (dir "/" ref[i])) > 0) print line
+					close(dir "/" ref[i])
+					done[i] = 1
+				}
+			}
+		}
+	' "$dir/SKILL.md" >"$out"
+}

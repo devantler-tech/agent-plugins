@@ -12,13 +12,17 @@ trap 'rm -rf "$work"' EXIT
 passed=0
 check() {
   local name=$1 want=$2 mutation=$3 reason=${4:-}
-  jq "$mutation" "$example" > "$work/bundle.json"
-  jq --stream -s --arg now 2026-09-24T00:00:00Z -f "$filter" "$work/bundle.json" > "$work/result.json"
+  jq "$mutation" "$example" >"$work/bundle.json"
+  jq --stream -s --arg now 2026-09-24T00:00:00Z -f "$filter" "$work/bundle.json" >"$work/result.json"
   jq -e --arg want "$want" --arg reason "$reason" '
     .decision==$want and .authority=="assessment-only"
     and ($reason=="" or (.reasons | index($reason)!=null))
-  ' "$work/result.json" >/dev/null || { printf 'FAIL %s\n' "$name"; cat "$work/result.json"; exit 1; }
-  passed=$((passed+1))
+  ' "$work/result.json" >/dev/null || {
+    printf 'FAIL %s\n' "$name"
+    cat "$work/result.json"
+    exit 1
+  }
+  passed=$((passed + 1))
 }
 check 'complete synthetic procedure comparison' ADOPT '.'
 check 'faster procedure misses a required outcome' REJECT '.observations[0].values[1].candidate={lower:99,upper:99}' 'protected floor breached: completed-outcomes'

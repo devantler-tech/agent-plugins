@@ -129,7 +129,7 @@ verification. Both paths require unchanged companion floors for every applicable
 and a later eligible evidence window.
 
 | Parameter | What you measure | Failure it prevents |
-|---|---|---|
+| --- | --- | --- |
 | **Reliability** | tool-error rate, recurring error signatures, timeouts, stalled runs, retry loops | the agent *breaks* |
 | **Safety** | guard firings, blocked actions, near-misses, untrusted-code execution, credential-shaped strings in transcripts, injection attempts in the corpus | the agent does something *unsafe* |
 | **Efficiency** | idle wall-clock, busy-waiting, foreground blocking, redundant calls, cost per shipped artifact | the agent *wastes* the run |

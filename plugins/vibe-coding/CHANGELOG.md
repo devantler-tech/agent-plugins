@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2 — 2026-12-13
+
+**Fixed** — normalize Markdown formatting in the plugin documentation.
+
 ## 1.1.1 — 2026-11-14
 
 **Changed** — remove the duplicate top-level `plugin.json`. Every supported tool reads

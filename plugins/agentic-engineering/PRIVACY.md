@@ -42,7 +42,7 @@ request goes to that service, together with what the agent passes it: a search, 
 package name, a version, or code. Each service handles it under its own privacy policy.
 
 | Server | Operated by |
-|---|---|
+| --- | --- |
 | `aws-knowledge` | Amazon Web Services |
 | `cloudflare-docs` | Cloudflare |
 | `context7` | Upstash |

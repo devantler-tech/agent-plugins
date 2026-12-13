@@ -66,7 +66,7 @@ delivery workflow. Each complete skill directory retains its native `gh skill` s
 supporting resources; normal upstream updates remain enabled.
 
 | Skill | Use it for |
-|---|---|
+| --- | --- |
 | [`grilling`](skills/grilling/SKILL.md) | Stress-test a plan through a decision-tree interview when the user asks to explore it. |
 | [`prototype`](skills/prototype/SKILL.md) | Answer a design question with a throwaway logic demo or alternative UI layouts. |
 
@@ -110,7 +110,7 @@ is preloaded for every run. Most are curated from their upstreams and keep updat
 are maintained here.
 
 | Area | Skills |
-|---|---|
+| --- | --- |
 | GitHub | `gh-cli`, `github-issues`, `gh-stack` (stacked pull requests), `github-actions-docs`, `github-actions-efficiency` |
 | Code review (CodeRabbit) | `code-review` (a local review with the CodeRabbit CLI), `autofix` (work through CodeRabbit's review threads on a pull request) |
 | Repository security | `dependency-scanning`, `dependabot`, `secret-scanning`, `codeql`, `github-actions-hardening`, `check-skills` (review a skill before installing it) |
@@ -197,7 +197,7 @@ recorded in [`resources/THIRD-PARTY-NOTICES.md`](resources/THIRD-PARTY-NOTICES.m
 ## Bundled MCP servers
 
 | Server | What it connects to | Needs |
-|---|---|---|
+| --- | --- | --- |
 | `aws-knowledge` | AWS's hosted knowledge server: AWS documentation, regional availability and AWS's own guidance, read-only | Nothing; it works without an AWS account |
 | `cloudflare-docs` | Cloudflare's hosted documentation search: DNS, certificates, R2 and the rest of Cloudflare, read-only | Nothing; it is public |
 | `context7` | Upstash's Context7: current documentation and code examples for libraries and frameworks, read-only | Nothing; it works without an account |
@@ -531,7 +531,7 @@ consumer has to rediscover for itself. Contributions are welcome on that basis.
 Route a change by asking what it is a fact about:
 
 | The change describes… | It belongs… |
-|---|---|
+| --- | --- |
 | **How to decide or act** — the run loop, a guardrail, a review or merge rule, a surveyor field, a bundled script, a decision threshold | **upstream, in this plugin** |
 | **A deployment-owned fact** — which repositories are in scope, which logins are trusted, cadence numbers, memory locations, channels, product cards | **in the consumer's own `AGENTS.md`** |
 

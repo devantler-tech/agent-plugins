@@ -16,7 +16,7 @@ skill() { # root plugin name repository [license]
     printf -- '---\nname: %s\ndescription: Fixture skill.\n' "$3"
     [ -n "${5:-}" ] && printf 'license: %s\n' "$5"
     printf 'metadata:\n    github-repo: https://github.com/%s\n---\n# %s\n' "$4" "$3"
-  } > "$dir/SKILL.md"
+  } >"$dir/SKILL.md"
 }
 
 # A consistent repository: one first-party skill and two third-party skills from one upstream.
@@ -24,11 +24,11 @@ fixture() {
   local root=$work/$1
   rm -rf "$root"
   mkdir -p "$root/scripts" "$root/docs" "$root/plugins/alpha/resources"
-  cp "$here/check-skill-licenses.sh" "$here/frontmatter.lib.sh" "$here/frontmatter.awk" "$root/scripts/"
+  cp "$here/check-skill-licenses.sh" "$here/frontmatter.shlib" "$here/frontmatter.awk" "$root/scripts/"
   skill "$root" alpha ours devantler-tech/fixture-skills Apache-2.0
   skill "$root" alpha theirs example/skills MIT
   skill "$root" alpha other example/skills
-  cat > "$root/docs/plugins.md" <<'EOF'
+  cat >"$root/docs/plugins.md" <<'EOF'
 | Plugin | Resources | Description |
 |---|---|---|
 | [`alpha`](../plugins/alpha/) | `ours`, `theirs`, `other` | Alpha |
@@ -39,7 +39,7 @@ fixture() {
 | `theirs` | `alpha` | example/skills | MIT |
 | `other` | `alpha` | example/skills | MIT |
 EOF
-  cat > "$root/plugins/alpha/resources/THIRD-PARTY-NOTICES.md" <<'EOF'
+  cat >"$root/plugins/alpha/resources/THIRD-PARTY-NOTICES.md" <<'EOF'
 # Third-party notices
 
 | Skill | Upstream | License |
@@ -111,11 +111,11 @@ expect 'a first-party skill missing from the catalogue fails' 1 "$root" \
   'needs exactly one skill-license row for ours'
 
 root=$(fixture stale-catalogue-row)
-printf '| `gone` | `alpha` | example/skills | MIT |\n' >> "$root/docs/plugins.md"
+printf '| `gone` | `alpha` | example/skills | MIT |\n' >>"$root/docs/plugins.md"
 expect 'a catalogue row for a skill that is not bundled fails' 1 "$root" 'bundles no such skill'
 
 root=$(fixture stale-notice-row)
-printf '| `gone` | example/skills | MIT |\n' >> "$root/plugins/alpha/resources/THIRD-PARTY-NOTICES.md"
+printf '| `gone` | example/skills | MIT |\n' >>"$root/plugins/alpha/resources/THIRD-PARTY-NOTICES.md"
 expect 'a notice row for a skill that is not bundled fails' 1 "$root" 'has a row for gone, which alpha does not bundle'
 
 # The frontmatter scalar is compared unquoted, so quoting cannot hide a contradiction.
@@ -131,7 +131,7 @@ expect 'a quoted frontmatter license that agrees passes' 0 "$root"
 root=$(fixture prose-declaration)
 sed -i.bak 's/^license: MIT$/license: Complete terms in LICENSE.txt/' "$root/plugins/alpha/skills/theirs/SKILL.md"
 expect 'a prose license declaration without a license file fails' 1 "$root" 'neither an SPDX identifier nor backed by a LICENSE file'
-printf 'Terms.\n' > "$root/plugins/alpha/skills/theirs/LICENSE.txt"
+printf 'Terms.\n' >"$root/plugins/alpha/skills/theirs/LICENSE.txt"
 expect 'a prose license declaration with a license file passes' 0 "$root"
 
 # Blank license cells cannot agree with each other.
@@ -142,16 +142,16 @@ expect 'blank license cells fail' 1 "$root" 'lists no SPDX license for other'
 
 # A section must keep its records, not only its heading.
 root=$(fixture heading-only)
-awk '/^## example\/skills$/ { print; exit } { print }' "$root/plugins/alpha/resources/THIRD-PARTY-NOTICES.md" > "$root/n" && mv "$root/n" "$root/plugins/alpha/resources/THIRD-PARTY-NOTICES.md"
+awk '/^## example\/skills$/ { print; exit } { print }' "$root/plugins/alpha/resources/THIRD-PARTY-NOTICES.md" >"$root/n" && mv "$root/n" "$root/plugins/alpha/resources/THIRD-PARTY-NOTICES.md"
 expect 'a heading-only notice section fails' 1 "$root" 'needs its copyright notice'
 
 root=$(fixture no-license-text)
-printf '## example/skills\n\nCopyright (c) 2026 Example.\n' > "$root/section"
-awk '/^## example\/skills$/ { exit } { print }' "$root/plugins/alpha/resources/THIRD-PARTY-NOTICES.md" > "$root/n" && cat "$root/n" "$root/section" > "$root/plugins/alpha/resources/THIRD-PARTY-NOTICES.md"
+printf '## example/skills\n\nCopyright (c) 2026 Example.\n' >"$root/section"
+awk '/^## example\/skills$/ { exit } { print }' "$root/plugins/alpha/resources/THIRD-PARTY-NOTICES.md" >"$root/n" && cat "$root/n" "$root/section" >"$root/plugins/alpha/resources/THIRD-PARTY-NOTICES.md"
 expect 'a section with a copyright notice but no license text fails' 1 "$root" 'needs the license text'
-printf 'See [the license](missing-LICENSE.txt).\n' >> "$root/plugins/alpha/resources/THIRD-PARTY-NOTICES.md"
+printf 'See [the license](missing-LICENSE.txt).\n' >>"$root/plugins/alpha/resources/THIRD-PARTY-NOTICES.md"
 expect 'a link to a missing license file fails' 1 "$root" 'needs the license text'
-printf 'MIT terms.\n' > "$root/plugins/alpha/resources/missing-LICENSE.txt"
+printf 'MIT terms.\n' >"$root/plugins/alpha/resources/missing-LICENSE.txt"
 expect 'a link to a shipped license file passes' 0 "$root"
 
 root=$(fixture symlinked-notice)
@@ -164,21 +164,22 @@ rm -rf "$root/plugins/alpha/skills"
 expect 'a repository with no skills checks nothing and fails' 2 "$root" 'no bundled skill was found'
 
 root=$(fixture local-owned)
-sed '/^metadata:/d; /github-repo:/d' "$root/plugins/alpha/skills/ours/SKILL.md" > "$work/local-skill"
+sed '/^metadata:/d; /github-repo:/d' "$root/plugins/alpha/skills/ours/SKILL.md" >"$work/local-skill"
 mv "$work/local-skill" "$root/plugins/alpha/skills/ours/SKILL.md"
-sed 's|devantler-tech/fixture-skills|devantler-tech/agent-plugins|g' "$root/docs/plugins.md" > "$work/local-catalogue"
+sed 's|devantler-tech/fixture-skills|devantler-tech/agent-plugins|g' "$root/docs/plugins.md" >"$work/local-catalogue"
 mv "$work/local-catalogue" "$root/docs/plugins.md"
 expect 'authored skill uses this marketplace license attribution' 0 "$root" 'license records for 3 bundled skills'
 
 root=$(fixture partial-install)
-printf "%s\n" "---" "name: ours" "description: Invalid install." "metadata:" "  github-path: orphaned" "---" "Body." > "$root/plugins/alpha/skills/ours/SKILL.md"
+printf "%s\n" "---" "name: ours" "description: Invalid install." "metadata:" "  github-path: orphaned" "---" "Body." >"$root/plugins/alpha/skills/ours/SKILL.md"
 expect 'orphaned provenance cannot borrow marketplace licensing' 1 "$root" 'license cannot be attributed'
 
 # Upstream installs may carry a list of plain values under a metadata key (CodeRabbit's
 # `triggers`). That list must not hide, replace or forge the provenance it sits beside.
 listed() { # root skill-name lines...
-  local file=$1/plugins/alpha/skills/$2/SKILL.md; shift 2
-  printf '%s\n' "---" "name: theirs" "description: Fixture skill." "metadata:" "$@" "---" "# theirs" > "$file"
+  local file=$1/plugins/alpha/skills/$2/SKILL.md
+  shift 2
+  printf '%s\n' "---" "name: theirs" "description: Fixture skill." "metadata:" "$@" "---" "# theirs" >"$file"
 }
 root=$(fixture metadata-list)
 listed "$root" theirs "    github-repo: https://github.com/example/skills" "    triggers:" "        - theirs.?fix" "        - review.?theirs" "    version: 0.1.0"

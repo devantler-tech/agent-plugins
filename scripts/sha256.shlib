@@ -11,14 +11,14 @@
 # explicitly. This preserves invalid UTF-8, NULs, lone CRs, and a missing final newline
 # instead of decoding or reconstructing the file as text.
 sha256_file() {
-  if command -v sha256sum > /dev/null 2>&1; then
+  if command -v sha256sum >/dev/null 2>&1; then
     LC_ALL=C PERL5OPT='' PERL_UNICODE='' PERLIO='' perl -C0 -pe \
       'BEGIN { binmode STDIN, ":raw"; binmode STDOUT, ":raw" } s/\r\n/\n/g' \
-      < "$1" | sha256sum | awk '{ print $1 }'
+      <"$1" | sha256sum | awk '{ print $1 }'
   else
     LC_ALL=C PERL5OPT='' PERL_UNICODE='' PERLIO='' perl -C0 -pe \
       'BEGIN { binmode STDIN, ":raw"; binmode STDOUT, ":raw" } s/\r\n/\n/g' \
-      < "$1" | shasum -a 256 | awk '{ print $1 }'
+      <"$1" | shasum -a 256 | awk '{ print $1 }'
   fi
 }
 
@@ -26,7 +26,7 @@ sha256_file() {
 # runtime assets are executed from the checkout, so checkout-only CRLF changes
 # must invalidate the declared digest instead of being normalized away.
 sha256_bytes() {
-  if command -v sha256sum > /dev/null 2>&1; then
+  if command -v sha256sum >/dev/null 2>&1; then
     sha256sum "$1" | awk '{ print $1 }'
   else
     shasum -a 256 "$1" | awk '{ print $1 }'

@@ -14,12 +14,12 @@ record=scripts/skill-authoring-exceptions.json
 # Write the exception record of a fixture: limit, description exceptions, reference exceptions.
 exceptions() { # root limit description-exceptions-json reference-exceptions-json
   printf '{"description":{"limit":%s,"exceptions":%s},"references":{"exceptions":%s}}\n' \
-    "$2" "$3" "$4" > "$1/$record"
+    "$2" "$3" "$4" >"$1/$record"
 }
 
 # Write the first-party skill's entry file with a given description line and body.
 entry() { # root description-yaml body
-  printf -- '---\nname: ours\n%s\n---\n# ours\n\n%s\n' "$2" "$3" > "$1/$ours/SKILL.md"
+  printf -- '---\nname: ours\n%s\n---\n# ours\n\n%s\n' "$2" "$3" >"$1/$ours/SKILL.md"
 }
 
 # A consistent repository. The first-party skill links its one reference, which links its
@@ -29,13 +29,13 @@ fixture() {
   mkdir -p "$root/scripts" "$root/$ours/references" "$root/plugins/alpha/skills/theirs/references/deep"
   exceptions "$root" 60 '[]' '[]'
   entry "$root" 'description: Fixture skill for the authoring check.' 'Read [the guide](references/guide.md).'
-  printf '# Guide\n\nSee [the example](example.json).\n' > "$root/$ours/references/guide.md"
-  printf '{}\n' > "$root/$ours/references/example.json"
+  printf '# Guide\n\nSee [the example](example.json).\n' >"$root/$ours/references/guide.md"
+  printf '{}\n' >"$root/$ours/references/example.json"
   {
     printf -- '---\nname: theirs\ndescription: %s\n' "$(printf 'x%.0s' $(seq 1 200))"
     printf 'metadata:\n  github-repo: https://github.com/example/skills\n---\n# theirs\n'
-  } > "$root/plugins/alpha/skills/theirs/SKILL.md"
-  printf 'Unlinked and nested.\n' > "$root/plugins/alpha/skills/theirs/references/deep/note.md"
+  } >"$root/plugins/alpha/skills/theirs/SKILL.md"
+  printf 'Unlinked and nested.\n' >"$root/plugins/alpha/skills/theirs/references/deep/note.md"
   printf '%s\n' "$root"
 }
 
@@ -43,7 +43,7 @@ fixture() {
 expect() { # label expected-exit root [message...]
   local label=$1 want=$2 root=$3 rc=0 message
   shift 3
-  (cd "$root" && bash "$here/check-skill-authoring.sh") > "$work/out" 2>&1 || rc=$?
+  (cd "$root" && bash "$here/check-skill-authoring.sh") >"$work/out" 2>&1 || rc=$?
   if [ "$rc" -ne "$want" ]; then
     echo "FAIL $label: expected exit $want, got $rc"
     sed 's/^/    /' "$work/out"
@@ -81,20 +81,20 @@ fi
 # --- references sit one level deep ---
 root=$(fixture nested)
 mkdir -p "$root/$ours/references/deep"
-printf 'Nested.\n' > "$root/$ours/references/deep/note.md"
+printf 'Nested.\n' >"$root/$ours/references/deep/note.md"
 entry "$root" 'description: Fixture skill.' 'Read [the guide](references/guide.md) and [a note](references/deep/note.md).'
 expect 'a nested reference fails even when linked' 1 "$root" \
   "file=$ours/references/deep/note.md::references sit one level deep"
 
 # --- every Markdown reference is linked from the entry file ---
 root=$(fixture orphan)
-printf 'Nobody links this.\n' > "$root/$ours/references/orphan.md"
+printf 'Nobody links this.\n' >"$root/$ours/references/orphan.md"
 expect 'an unlinked Markdown reference fails' 1 "$root" \
   "file=$ours/references/orphan.md::this reference is not linked from SKILL.md"
 
 root=$(fixture chained)
-printf '# Guide\n\nSee [the example](example.json) and [more](more.md).\n' > "$root/$ours/references/guide.md"
-printf 'Reached only through the guide.\n' > "$root/$ours/references/more.md"
+printf '# Guide\n\nSee [the example](example.json) and [more](more.md).\n' >"$root/$ours/references/guide.md"
+printf 'Reached only through the guide.\n' >"$root/$ours/references/more.md"
 expect 'a Markdown reference reached only through another reference fails' 1 "$root" \
   "file=$ours/references/more.md::this reference is not linked from SKILL.md"
 exceptions "$root" 60 '[]' "[{\"file\":\"$ours/references/more.md\",\"reason\":\"Fixture reason.\"}]"
@@ -124,7 +124,7 @@ expect 'a mention without a link fails' 1 "$root" \
 
 # --- a worked example belongs to the entry file or to a Markdown reference ---
 root=$(fixture stray)
-printf '{}\n' > "$root/$ours/references/stray.json"
+printf '{}\n' >"$root/$ours/references/stray.json"
 expect 'a data file linked from nowhere fails' 1 "$root" \
   "file=$ours/references/stray.json::this file is not linked from SKILL.md or from a Markdown file"
 exceptions "$root" 60 '[]' "[{\"file\":\"$ours/references/stray.json\",\"reason\":\"Fixture reason.\"}]"
@@ -132,7 +132,7 @@ expect 'an exception cannot admit a data file linked from nowhere' 1 "$root" \
   "file=$ours/references/stray.json::this file is not linked"
 
 root=$(fixture entry-example)
-printf '# Guide\n\nNo example here.\n' > "$root/$ours/references/guide.md"
+printf '# Guide\n\nNo example here.\n' >"$root/$ours/references/guide.md"
 entry "$root" 'description: Fixture skill.' 'Read [the guide](references/guide.md) and [the example](references/example.json).'
 expect 'a data file linked from the entry file passes' 0 "$root"
 
@@ -182,7 +182,7 @@ entry "$root" 'description: >-
 expect 'a folded description is measured as the text a host reads' 0 "$root" "  17 characters  $ours"
 
 root=$(fixture no-description)
-printf -- '---\nname: ours\n---\n# ours\n\nRead [the guide](references/guide.md).\n' > "$root/$ours/SKILL.md"
+printf -- '---\nname: ours\n---\n# ours\n\nRead [the guide](references/guide.md).\n' >"$root/$ours/SKILL.md"
 expect 'a description that cannot be read fails' 1 "$root" \
   "file=$ours/SKILL.md::the description could not be read as text"
 
@@ -214,15 +214,15 @@ expect 'an exception cannot name an external skill' 1 "$root" \
 # --- a skill that cannot be classified is never skipped ---
 root=$(fixture unclassified)
 printf -- '---\nname: ours\ndescription: Partial install.\nmetadata:\n  github-path: skills/ours\n---\nBody.\n' \
-  > "$root/$ours/SKILL.md"
+  >"$root/$ours/SKILL.md"
 expect 'a skill with partial install provenance fails' 1 "$root" \
   "file=$ours/SKILL.md::the skill cannot be classified as first-party or external"
 
 # --- an unusable setup is never a pass ---
 root=$(fixture bad-record)
-printf '{}\n' > "$root/$record"
+printf '{}\n' >"$root/$record"
 expect 'an empty exception record is refused' 2 "$root" 'does not have the expected shape'
-printf '{"description":{"limit":0,"exceptions":[]},"references":{"exceptions":[]}}\n' > "$root/$record"
+printf '{"description":{"limit":0,"exceptions":[]},"references":{"exceptions":[]}}\n' >"$root/$record"
 expect 'a limit of zero is refused' 2 "$root" 'does not have the expected shape'
 exceptions "$root" 60 "[{\"skill\":\"$ours\",\"ceiling\":60,\"reason\":\"Fixture reason.\"}]" '[]'
 expect 'a ceiling that is not above the limit is refused' 2 "$root" 'does not have the expected shape'
@@ -230,7 +230,7 @@ exceptions "$root" 60 "[{\"skill\":\"$ours\",\"ceiling\":70,\"reason\":\" \"}]" 
 expect 'an exception without a reason is refused' 2 "$root" 'does not have the expected shape'
 exceptions "$root" 60 "[{\"skill\":\"$ours\",\"ceiling\":70,\"reason\":\"One.\"},{\"skill\":\"$ours\",\"ceiling\":80,\"reason\":\"Two.\"}]" '[]'
 expect 'a skill recorded twice is refused' 2 "$root" 'does not have the expected shape'
-printf '{"description":{"limit":60,"exceptions":[]},"references":{"exceptions":[]},"extra":true}\n' > "$root/$record"
+printf '{"description":{"limit":60,"exceptions":[]},"references":{"exceptions":[]},"extra":true}\n' >"$root/$record"
 expect 'an unknown key is refused' 2 "$root" 'does not have the expected shape'
 rm "$root/$record"
 expect 'a missing exception record is refused' 2 "$root" "$record is missing"
@@ -241,10 +241,10 @@ expect 'a directory without plugins is refused' 2 "$root" 'no plugins directory 
 
 root=$(fixture other-yq)
 mkdir "$work/stub"
-printf '#!/bin/sh\necho "yq 3.4.3"\n' > "$work/stub/yq"
+printf '#!/bin/sh\necho "yq 3.4.3"\n' >"$work/stub/yq"
 chmod +x "$work/stub/yq"
 rc=0
-(cd "$root" && PATH="$work/stub:$PATH" bash "$here/check-skill-authoring.sh") > "$work/out" 2>&1 || rc=$?
+(cd "$root" && PATH="$work/stub:$PATH" bash "$here/check-skill-authoring.sh") >"$work/out" 2>&1 || rc=$?
 if [ "$rc" -eq 2 ] && grep -Fq 'the Go yq' "$work/out"; then
   echo 'PASS another yq is refused'
 else
@@ -253,7 +253,7 @@ else
 fi
 
 rc=0
-(cd "$root" && bash "$here/check-skill-authoring.sh" --anything) > "$work/out" 2>&1 || rc=$?
+(cd "$root" && bash "$here/check-skill-authoring.sh" --anything) >"$work/out" 2>&1 || rc=$?
 if [ "$rc" -eq 2 ]; then
   echo 'PASS an argument is refused'
 else
@@ -272,7 +272,7 @@ cp -R "$here/../plugins" "$copy/plugins"
 limit=$(jq -r '.description.limit' "$here/../$record")
 exceptions "$copy" "$limit" '[]' '[]'
 rc=0
-(cd "$copy" && bash "$here/check-skill-authoring.sh") > "$work/out" 2>&1 || rc=$?
+(cd "$copy" && bash "$here/check-skill-authoring.sh") >"$work/out" 2>&1 || rc=$?
 recorded=$(jq -r '[.description.exceptions[], .references.exceptions[]] | length' "$here/../$record")
 reported=$(grep -c '^::error' "$work/out" || true)
 if [ "$rc" -eq 1 ] && [ "$reported" -eq "$recorded" ]; then

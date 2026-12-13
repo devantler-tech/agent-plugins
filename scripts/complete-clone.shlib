@@ -1,13 +1,21 @@
-#!/usr/bin/env bash
+# shellcheck shell=bash
 # A successful no-match is distinct from an unreadable config query.
 clone_config_observation() {
   local result status=0
   # Retain even newline-only output on a failed no-match query.
-  result=$(observation_status=0; git config "$@" || observation_status=$?; printf '.'; exit "$observation_status") || status=$?
+  result=$(
+    observation_status=0
+    git config "$@" || observation_status=$?
+    printf '.'
+    exit "$observation_status"
+  ) || status=$?
   result=${result%.}
   case "$status" in
-    0) printf '%s\n' "$result"; return 0 ;;
-    1) [ -z "$result" ] && return 1 ;;
+  0)
+    printf '%s\n' "$result"
+    return 0
+    ;;
+  1) [ -z "$result" ] && return 1 ;;
   esac
   printf 'unreadable partial-clone configuration\n' >&2
   return 2
@@ -28,7 +36,7 @@ assert_complete_clone_config() {
         printf 'partial clones are unsupported\n' >&2
         return 1
       fi
-    done <<< "$promisors"
+    done <<<"$promisors"
   else
     status=$?
     [ "$status" = 1 ] || return 2

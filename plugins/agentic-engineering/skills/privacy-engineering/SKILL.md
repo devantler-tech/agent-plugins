@@ -44,7 +44,7 @@ Use it at requirements, design, review and delivery, when a change:
 Other work has its own owner:
 
 | Task | Use instead |
-|---|---|
+| --- | --- |
 | Who may read or change a record, tenant isolation, upload and webhook safety | `application-security`, when installed |
 | Cookie banners, marketing consent, consumer and accessibility rules | separate law with its own rules: ask the accountable person |
 | Data is leaking or was lost right now | `incident-response` first, with [the breach clock](references/obligations.md#breaches) from this skill |
@@ -106,7 +106,7 @@ An agent proposes and prepares. A person accountable for the data decides.
 ## What a change leaves behind
 
 | Evidence | Where it lives |
-|---|---|
+| --- | --- |
 | Fields, purpose, legal basis, retention, recipients | The record of processing, or the repository's privacy notes if that is where it is kept |
 | What changed in the privacy notice | The pull request, and the notice itself |
 | Provider agreement and transfer basis | With the contracts; the pull request links them, never copies them |

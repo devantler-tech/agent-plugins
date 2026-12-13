@@ -45,16 +45,16 @@ fi
 # cannot be read now, never a reason to send the broader login.
 if [ -n "$token_file" ] && { [ -e "$token_file" ] || [ -L "$token_file" ]; }; then
   # Bash's own file read, so the helper needs nothing on PATH to read its token.
-  if ! [ -f "$token_file" ] || ! [ -r "$token_file" ] || ! token=$(< "$token_file"); then
+  if ! [ -f "$token_file" ] || ! [ -r "$token_file" ] || ! token=$(<"$token_file"); then
     echo 'github-mcp-headers: cannot read github-token in the plugin data directory' >&2
     exit 1
   fi
 else
-  if ! command -v gh > /dev/null 2>&1; then
+  if ! command -v gh >/dev/null 2>&1; then
     echo 'github-mcp-headers: install the GitHub CLI and run: gh auth login --hostname github.com' >&2
     exit 1
   fi
-  if ! token=$(gh auth token --hostname github.com 2> /dev/null); then
+  if ! token=$(gh auth token --hostname github.com 2>/dev/null); then
     echo 'github-mcp-headers: the GitHub CLI has no github.com token; run: gh auth login --hostname github.com' >&2
     exit 1
   fi

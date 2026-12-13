@@ -41,7 +41,7 @@ current plugin contract rather than importing a login, namespace, path, or retir
 consumer overlay or test is removed by this suite.
 
 | Inventory | Source line | Assertion | Current coverage and owner |
-|---|---:|---|---|
+| --- | ---: | --- | --- |
 | O01 | 68 | Exact local programmed-bot classifier path | Consumer path; E01 pins a consumer-declared exact classifier and exit 0. |
 | O02 | 76 | Programmed-bot exemption digest state | E05; ordinary hygiene remains required. |
 | O03 | 80 | Botantler is only a classifier candidate | Consumer identity; E01/E04 pin successful classification and fail-closed errors. |

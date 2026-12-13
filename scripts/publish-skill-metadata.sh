@@ -2,11 +2,11 @@
 # agent-plugins#603: publish generated metadata with an App-signed, head-fenced commit.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-# shellcheck source=scripts/marketplace-git-context.lib.sh
-. "$here/marketplace-git-context.lib.sh"
+# shellcheck source=scripts/marketplace-git-context.shlib
+. "$here/marketplace-git-context.shlib"
 marketplace_git_context
-# shellcheck source=scripts/json-object.lib.sh
-. "$here/json-object.lib.sh"
+# shellcheck source=scripts/json-object.shlib
+. "$here/json-object.shlib"
 
 # Refuse an incomplete observation without claiming publication or retrying an uncertain write.
 fail() {

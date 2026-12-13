@@ -34,9 +34,15 @@ fixture() {
   header=$(printf '# Fixture\n\n## Agent guides\n\n| Guide | Read it before |\n|---|---|\n| [%s](%s) | doing the thing |\n\n## Notes\n\n' "$guide" "$guide")
   printf '%s\n\n' "$header" >"$dir/AGENTS.md"
   pad=$((bytes - $(wc -c <"$dir/AGENTS.md")))
-  [ "$pad" -ge 0 ] || { echo "fixture: $bytes bytes is smaller than the header" >&2; return 1; }
+  [ "$pad" -ge 0 ] || {
+    echo "fixture: $bytes bytes is smaller than the header" >&2
+    return 1
+  }
   head -c "$pad" /dev/zero | tr '\0' 'x' >>"$dir/AGENTS.md"
-  [ "$(wc -c <"$dir/AGENTS.md" | tr -d '[:space:]')" = "$bytes" ] || { echo 'fixture: wrong size' >&2; return 1; }
+  [ "$(wc -c <"$dir/AGENTS.md" | tr -d '[:space:]')" = "$bytes" ] || {
+    echo 'fixture: wrong size' >&2
+    return 1
+  }
   if [ "$create" = yes ]; then
     mkdir -p "$dir/$(dirname "$guide")"
     echo '# Guide' >"$dir/$guide"

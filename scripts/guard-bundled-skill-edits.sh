@@ -36,8 +36,8 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# shellcheck source=scripts/frontmatter.lib.sh
-source "$REPO_ROOT/scripts/frontmatter.lib.sh"
+# shellcheck source=scripts/frontmatter.shlib
+source "$REPO_ROOT/scripts/frontmatter.shlib"
 
 # The programmed updater's token comes from the GitHub token broker, which mints from either
 # botantler App, so either may open the sync. Space-separated exact logins.
@@ -108,10 +108,14 @@ git_at() { git -C "${GUARD_REPO_DIR:-$REPO_ROOT}" "$@"; }
 # four `cut` subshells per path with none.
 skill_dir_of() {
   local a b c d rest path="$1"
-  a=${path%%/*}; path=${path#*/}
-  b=${path%%/*}; path=${path#*/}
-  c=${path%%/*}; path=${path#*/}
-  d=${path%%/*}; rest=${path#*/}
+  a=${path%%/*}
+  path=${path#*/}
+  b=${path%%/*}
+  path=${path#*/}
+  c=${path%%/*}
+  path=${path#*/}
+  d=${path%%/*}
+  rest=${path#*/}
   [[ $rest != "$path" ]] || return 0
   [ "$a" = plugins ] || return 0
   [ "$c" = skills ] || return 0
@@ -168,15 +172,25 @@ upstream_at_base() {
 main() {
   local nul=0
   case "${1:-}" in
-    -h|--help) usage; exit 0 ;;
-    -z|--null) nul=1; shift ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  -z | --null)
+    nul=1
+    shift
+    ;;
   esac
-  [ "$#" -eq 0 ] || { echo "::error::unexpected argument: $1"; usage >&2; exit 2; }
+  [ "$#" -eq 0 ] || {
+    echo "::error::unexpected argument: $1"
+    usage >&2
+    exit 2
+  }
 
   local -a touched=()
   local line skill_dir
   while { [ "$nul" -eq 1 ] && IFS= read -r -d '' line; } ||
-        { [ "$nul" -eq 0 ] && IFS= read -r line; } || [ -n "${line:-}" ]; do
+    { [ "$nul" -eq 0 ] && IFS= read -r line; } || [ -n "${line:-}" ]; do
     [ -n "$line" ] || continue
     # 🔴 A QUOTED PATH IS UNKNOWN, NEVER "no match". In newline mode the producer may be
     # `git diff --name-only`, which quotes any path it considers unusual. Such a path
@@ -184,9 +198,11 @@ main() {
     # edit it never inspected — the exact fail-open `-z` exists to remove. Callers that
     # cannot use `-z` must at least be told the input was unreadable.
     case "$line" in
-      '"'*) echo "::error::changed path arrived quoted, so it cannot be matched reliably: $line"
-            echo "  re-run the producer with -z (or core.quotePath=false) and pass --null"
-            exit 2 ;;
+    '"'*)
+      echo "::error::changed path arrived quoted, so it cannot be matched reliably: $line"
+      echo "  re-run the producer with -z (or core.quotePath=false) and pass --null"
+      exit 2
+      ;;
     esac
     # A non-newline sentinel prevents command substitution from trimming bytes
     # belonging to the directory itself. Remove only that final sentinel.
@@ -206,9 +222,9 @@ main() {
   # and UNKNOWN fails closed: deciding "not the sync PR" without being able to read
   # the actor would block every legitimate sync instead.
   local missing=()
-  [ -n "${BASE_SHA:-}" ]       || missing+=(BASE_SHA)
-  [ -n "${HEAD_SHA:-}" ]       || missing+=(HEAD_SHA)
-  [ -n "${PR_ACTOR:-}" ]       || missing+=(PR_ACTOR)
+  [ -n "${BASE_SHA:-}" ] || missing+=(BASE_SHA)
+  [ -n "${HEAD_SHA:-}" ] || missing+=(HEAD_SHA)
+  [ -n "${PR_ACTOR:-}" ] || missing+=(PR_ACTOR)
   [ -n "${PR_HEAD_BRANCH:-}" ] || missing+=(PR_HEAD_BRANCH)
   if [ "${#missing[@]}" -gt 0 ]; then
     echo "::error::a bundled skill tree changed but the context to judge it is missing: ${missing[*]}"

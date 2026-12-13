@@ -66,8 +66,8 @@ umask 077
 work=$(mktemp -d) || exit 2
 trap 'rm -rf "$work"' EXIT
 # Retain one complete named-file observation before Bash can strip literal NUL.
-cat -- "$input" > "$work/input" || exit 2
-LC_ALL=C tr -d '\000' < "$work/input" > "$work/without-nul" || exit 2
+cat -- "$input" >"$work/input" || exit 2
+LC_ALL=C tr -d '\000' <"$work/input" >"$work/without-nul" || exit 2
 cmp -s "$work/input" "$work/without-nul" || {
   printf 'input contains a literal NUL byte or could not be fully read\n' >&2
   exit 2

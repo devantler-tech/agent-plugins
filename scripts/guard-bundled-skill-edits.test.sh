@@ -44,8 +44,14 @@ expect() {
 # "pass: command not found" and, worse, tallies NOTHING: the failure path would not
 # increment `fail`, so a broken check would leave the suite exiting 0. Verified the hard
 # way while adding the wiring checks below.
-note_ok()   { echo "ok: $1";        pass=$((pass + 1)); }
-note_fail() { echo "FAIL: $1" >&2;  fail=$((fail + 1)); }
+note_ok() {
+  echo "ok: $1"
+  pass=$((pass + 1))
+}
+note_fail() {
+  echo "FAIL: $1" >&2
+  fail=$((fail + 1))
+}
 
 FIXTURE="$WORK/repo"
 mkdir -p "$FIXTURE"
@@ -56,7 +62,7 @@ git -C "$FIXTURE" config commit.gpgsign false
 
 mkdir -p "$FIXTURE/plugins/github/skills/github-issues/references"
 mkdir -p "$FIXTURE/plugins/agentic-engineering/agents" "$FIXTURE/plugins/github/.claude-plugin"
-cat > "$FIXTURE/plugins/github/skills/github-issues/SKILL.md" <<'SKILL'
+cat >"$FIXTURE/plugins/github/skills/github-issues/SKILL.md" <<'SKILL'
 ---
 name: github-issues
 description: manage issues
@@ -66,9 +72,9 @@ metadata:
 ---
 body
 SKILL
-echo 'docs' > "$FIXTURE/plugins/github/skills/github-issues/references/milestones.md"
-echo '{}'   > "$FIXTURE/plugins/github/.claude-plugin/plugin.json"
-echo 'x'    > "$FIXTURE/plugins/agentic-engineering/agents/agentic-engineer.agent.md"
+echo 'docs' >"$FIXTURE/plugins/github/skills/github-issues/references/milestones.md"
+echo '{}' >"$FIXTURE/plugins/github/.claude-plugin/plugin.json"
+echo 'x' >"$FIXTURE/plugins/agentic-engineering/agents/agentic-engineer.agent.md"
 git -C "$FIXTURE" add -A
 git -C "$FIXTURE" commit -qm base
 BASE="$(git -C "$FIXTURE" rev-parse HEAD)"
@@ -153,7 +159,7 @@ plugins/github/skills/brand-new/references/a.md'
 expect 0 'new or locally-authored' 'adding a wholly new skill directory is allowed'
 
 # Provenance is read at BASE, so stripping the line at head cannot disable the guard.
-cat > "$FIXTURE/plugins/github/skills/github-issues/SKILL.md" <<'SKILL'
+cat >"$FIXTURE/plugins/github/skills/github-issues/SKILL.md" <<'SKILL'
 ---
 name: github-issues
 description: provenance stripped at head
@@ -167,14 +173,14 @@ expect 1 'github/awesome-copilot' 'stripping provenance at head does not disable
 
 # A top-level github-repo, outside the metadata: block, is not provenance.
 mkdir -p "$FIXTURE/plugins/github/skills/toplevel/references"
-cat > "$FIXTURE/plugins/github/skills/toplevel/SKILL.md" <<'SKILL'
+cat >"$FIXTURE/plugins/github/skills/toplevel/SKILL.md" <<'SKILL'
 ---
 name: toplevel
 github-repo: https://github.com/example/not-metadata
 ---
 body
 SKILL
-echo 'r' > "$FIXTURE/plugins/github/skills/toplevel/references/r.md"
+echo 'r' >"$FIXTURE/plugins/github/skills/toplevel/references/r.md"
 git -C "$FIXTURE" add -A >/dev/null
 git -C "$FIXTURE" commit -qm 'add toplevel skill'
 SHA="$(git -C "$FIXTURE" rev-parse HEAD)" \
@@ -224,8 +230,8 @@ expect 1 'github/awesome-copilot' 'a non-ASCII path inside a synced skill is sti
 # caller that cannot use --null must be told its input was unreadable.
 printf '%s' '"plugins/github/skills/github-issues/references/\303\251vil.md"' |
   GUARD_REPO_DIR="$FIXTURE" BASE_SHA="$BASE" \
-  HEAD_SHA="$(git -C "$FIXTURE" rev-parse HEAD)" PR_ACTOR=someone PR_HEAD_BRANCH=claude/x \
-  "$GUARD" >"$WORK/out" 2>&1
+    HEAD_SHA="$(git -C "$FIXTURE" rev-parse HEAD)" PR_ACTOR=someone PR_HEAD_BRANCH=claude/x \
+    "$GUARD" >"$WORK/out" 2>&1
 rc=$?
 expect 2 'arrived quoted' 'a quoted path fails closed instead of being silently dropped'
 
@@ -256,7 +262,7 @@ git -C "$FIXTURE" revert --no-edit HEAD >/dev/null
 # retained, undiscoverable skill.
 git -C "$FIXTURE" rm -q plugins/github/skills/github-issues/SKILL.md
 echo 'hand-edited while the manifest was deleted' \
-  > "$FIXTURE/plugins/github/skills/github-issues/references/milestones.md"
+  >"$FIXTURE/plugins/github/skills/github-issues/references/milestones.md"
 git -C "$FIXTURE" add -A >/dev/null
 git -C "$FIXTURE" commit -qm 'delete only SKILL.md and edit a reference'
 SHA="$BASE" run "plugins/github/skills/github-issues/SKILL.md
@@ -283,7 +289,7 @@ expect 1 'github/awesome-copilot' 'editing the synced SKILL.md itself is refused
 # dedup loop's `continue 2` with more than one offender, and it proves the report names
 # both rather than stopping at the first.
 mkdir -p "$FIXTURE/plugins/github/skills/second-skill"
-cat > "$FIXTURE/plugins/github/skills/second-skill/SKILL.md" <<'SKILL'
+cat >"$FIXTURE/plugins/github/skills/second-skill/SKILL.md" <<'SKILL'
 ---
 name: second-skill
 description: another synced skill
@@ -295,7 +301,7 @@ SKILL
 # An earlier case stripped github-issues' provenance at head, so it must be restored here
 # or this base carries only ONE synced skill and the case silently stops testing the
 # two-offender path — which is what the first run of it did.
-cat > "$FIXTURE/plugins/github/skills/github-issues/SKILL.md" <<'SKILL'
+cat >"$FIXTURE/plugins/github/skills/github-issues/SKILL.md" <<'SKILL'
 ---
 name: github-issues
 description: manage issues
@@ -367,10 +373,9 @@ else
   fi
 fi
 
-
 # Body examples are data, and a newline is part of one complete path component.
 mkdir -p "$FIXTURE/plugins/github/skills/body-only"
-printf '%s\n' '---' 'name: body-only' 'description: Local.' '---' '' 'metadata:' '  github-repo: https://github.com/example/fixture-skills' > "$FIXTURE/plugins/github/skills/body-only/SKILL.md"
+printf '%s\n' '---' 'name: body-only' 'description: Local.' '---' '' 'metadata:' '  github-repo: https://github.com/example/fixture-skills' >"$FIXTURE/plugins/github/skills/body-only/SKILL.md"
 newline_dir=$'plugins/github/skills/line
 break'
 mkdir -p "$FIXTURE/$newline_dir"
@@ -395,15 +400,15 @@ done
 for owner in null malformed nested duplicate unclosed; do
   f="$FIXTURE/plugins/github/skills/invalid-owner/SKILL.md"
   mkdir -p "$(dirname "$f")"
-  printf '%s\n' '---' 'name: invalid-owner' 'description: Example.' 'metadata:' > "$f"
+  printf '%s\n' '---' 'name: invalid-owner' 'description: Example.' 'metadata:' >"$f"
   case $owner in
-    null) printf '%s\n' '  github-repo: null' >> "$f" ;;
-    malformed) printf '%s\n' '  github-repo: arbitrary-text' >> "$f" ;;
-    nested) printf '%s\n' '  unrelated:' '    github-repo: https://github.com/example/fixture-skills' >> "$f" ;;
-    duplicate) printf '%s\n' '  github-repo: https://github.com/example/fixture-skills' '  github-repo: null' >> "$f" ;;
-    unclosed) printf '%s\n' '  github-repo: https://github.com/example/fixture-skills' >> "$f" ;;
+  null) printf '%s\n' '  github-repo: null' >>"$f" ;;
+  malformed) printf '%s\n' '  github-repo: arbitrary-text' >>"$f" ;;
+  nested) printf '%s\n' '  unrelated:' '    github-repo: https://github.com/example/fixture-skills' >>"$f" ;;
+  duplicate) printf '%s\n' '  github-repo: https://github.com/example/fixture-skills' '  github-repo: null' >>"$f" ;;
+  unclosed) printf '%s\n' '  github-repo: https://github.com/example/fixture-skills' >>"$f" ;;
   esac
-  [ "$owner" = unclosed ] || printf '%s\n' '---' body >> "$f"
+  [ "$owner" = unclosed ] || printf '%s\n' '---' body >>"$f"
   git -C "$FIXTURE" add plugins/github/skills/invalid-owner/SKILL.md
   git -C "$FIXTURE" commit -qm "invalid $owner provenance"
   NEW_BASE=$(git -C "$FIXTURE" rev-parse HEAD)
@@ -413,11 +418,11 @@ done
 
 # A readable commit/tree can refer to a blob absent from a partial object store.
 blob=$(git -C "$FIXTURE" rev-parse "$BASE:plugins/github/skills/github-issues/SKILL.md")
-git -C "$FIXTURE" show "$BASE:plugins/github/skills/github-issues/SKILL.md" > "$WORK/base-skill"
+git -C "$FIXTURE" show "$BASE:plugins/github/skills/github-issues/SKILL.md" >"$WORK/base-skill"
 rm "$FIXTURE/.git/objects/${blob:0:2}/${blob:2}"
 if git -C "$FIXTURE" cat-file -e "$BASE^{commit}" &&
-   [ -n "$(git -C "$FIXTURE" ls-tree "$BASE" -- plugins/github/skills/github-issues/SKILL.md)" ] &&
-   ! git -C "$FIXTURE" show "$BASE:plugins/github/skills/github-issues/SKILL.md" >/dev/null 2>&1; then
+  [ -n "$(git -C "$FIXTURE" ls-tree "$BASE" -- plugins/github/skills/github-issues/SKILL.md)" ] &&
+  ! git -C "$FIXTURE" show "$BASE:plugins/github/skills/github-issues/SKILL.md" >/dev/null 2>&1; then
   note_ok "base commit and tree remain readable while the listed skill blob is absent"
 else note_fail "missing-blob fixture did not isolate unreadable provenance"; fi
 run "$REF"
@@ -425,7 +430,7 @@ expect 2 'cannot read' 'a listed unreadable skill cannot receive the new-skill e
 git -C "$FIXTURE" hash-object -w "$WORK/base-skill" >/dev/null
 real_git=$(command -v git)
 mkdir "$WORK/tree-fault"
-cat > "$WORK/tree-fault/git" <<'STUB'
+cat >"$WORK/tree-fault/git" <<'STUB'
 #!/usr/bin/env bash
 if [[ " $* " == *" ls-tree $FAULT_BASE -- plugins/github/skills/github-issues/SKILL.md "* ]]; then
   [ "$FAULT_OUTPUT" != partial ] || "$REAL_GIT" "$@"

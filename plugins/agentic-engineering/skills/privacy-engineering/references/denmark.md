@@ -9,7 +9,7 @@ relying on a detail.
 ## What the act adds
 
 | Topic | Law | What it means for a change |
-|---|---|---|
+| --- | --- | --- |
 | Children's consent online | When consent is the basis for an online service offered directly to a child, the child's own consent counts from the age of **15** (the act's words: "mindst 15 år"). Below that, a holder of parental responsibility gives or approves it (section 6(2) and (3)). It was 13 in the original 2018 act, so older material is out of date | A sign-up that relies on consent and may reach children needs an age question and a parental route, decided by the accountable person |
 | National identity numbers (CPR) | A private organisation may process them only when a law requires it, with the person's consent, or in the narrow cases the act lists (section 11(2)). They may not be published without consent (section 11(3)) | Do not add a CPR field "to be sure who it is". If one is needed, name the legal ground, and keep the number out of URLs, logs and email |
 | Criminal offences | A private organisation may process such data only with explicit consent, or for a legitimate interest that clearly outweighs the person's (section 8(3)) | Escalate before storing anything about offences or suspicions |

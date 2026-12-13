@@ -72,7 +72,7 @@ So:
 The default mapping (Angular/Conventional Commits preset, used by all four tools above):
 
 | Type | Meaning | Bump |
-|------|---------|------|
+| ------ | --------- | ------ |
 | `feat` | a new user-facing capability | **minor** (`x.Y.0`) |
 | `fix` | a bug fix | **patch** (`x.y.Z`) |
 | `perf` | a performance improvement | patch (often) |

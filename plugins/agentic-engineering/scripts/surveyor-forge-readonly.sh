@@ -118,17 +118,17 @@ guard_st=$?
 set -e
 
 case "$guard_st" in
-  0)
-    exit 0
-    ;;
-  1|2)
-    reason="$guard_out"
-    [ -n "$reason" ] || reason="deny: forge-readonly-guard refused the command"
-    emit_deny "$reason"
-    exit 2
-    ;;
-  *)
-    emit_deny "deny: forge-readonly-guard exited ${guard_st}"
-    exit 2
-    ;;
+0)
+  exit 0
+  ;;
+1 | 2)
+  reason="$guard_out"
+  [ -n "$reason" ] || reason="deny: forge-readonly-guard refused the command"
+  emit_deny "$reason"
+  exit 2
+  ;;
+*)
+  emit_deny "deny: forge-readonly-guard exited ${guard_st}"
+  exit 2
+  ;;
 esac

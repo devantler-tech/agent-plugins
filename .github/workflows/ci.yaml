@@ -85,7 +85,7 @@ jobs:
         # consumers is linted like any other script here.
         run: |
           shopt -s nullglob
-          files=(scripts/*.sh plugins/*/scripts/*.sh plugins/*/skills/*/scripts/*.sh)
+          files=(scripts/*.sh scripts/*.shlib plugins/*/scripts/*.sh plugins/*/scripts/*.shlib plugins/*/skills/*/scripts/*.sh)
           if [ ${#files[@]} -eq 0 ]; then
             echo "::error::Script discovery found nothing — the globs are wrong."
             exit 1

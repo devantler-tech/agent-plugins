@@ -70,7 +70,7 @@ release note's wording: the dependency's name, its configuration keys, the upstr
 request links in comments, version-conditional code, pins and skip flags.
 
 | Finding | What it calls for |
-|---|---|
+| --- | --- |
 | **A fixed bug behind a local workaround** | Remove the workaround once every version the product supports has the fix. Raise the supported lower bound, or keep the workaround behind a version guard for older versions. Reproduce the original failure, or run its regression test, against the new version first: a release note is a claim, not proof. Keep the test. |
 | **A new feature or capability** that replaces bespoke code, a manual step or a workaround, or advances the roadmap | Adopt it, behind the product's feature-flag mechanism when the change is non-trivial. |
 | **A breaking change, deprecation or removal** | Adapt. If it blocks the bump, the adaptation belongs in the update pull request. If a future removal is announced, file it with the removal version or date. |

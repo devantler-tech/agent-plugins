@@ -25,17 +25,20 @@ set -euo pipefail
 readonly LIMIT=32768
 readonly INDEX_HEADING='## Agent guides'
 
-die() { printf 'check-instruction-size: %s\n' "$1" >&2; exit 2; }
+die() {
+  printf 'check-instruction-size: %s\n' "$1" >&2
+  exit 2
+}
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 while [ $# -gt 0 ]; do
   case "$1" in
-    --root)
-      [ $# -ge 2 ] || die 'missing value for --root'
-      root=$2
-      shift 2
-      ;;
-    *) die "unknown argument: $1 (usage: check-instruction-size.sh [--root <repository-root>])" ;;
+  --root)
+    [ $# -ge 2 ] || die 'missing value for --root'
+    root=$2
+    shift 2
+    ;;
+  *) die "unknown argument: $1 (usage: check-instruction-size.sh [--root <repository-root>])" ;;
   esac
 done
 
@@ -47,7 +50,7 @@ fi
 size=$(wc -c <"$file") || die "cannot measure $file"
 size=${size//[[:space:]]/}
 case "$size" in
-  '' | *[!0-9]*) die "unexpected size for $file: '$size'" ;;
+'' | *[!0-9]*) die "unexpected size for $file: '$size'" ;;
 esac
 
 failures=0
@@ -88,11 +91,11 @@ else
   while IFS= read -r guide; do
     count=$((count + 1))
     case "$guide" in
-      /* | ../* | */../* | *'#'* | *://*)
-        printf 'FAIL: guide link is not a plain path inside the repository: %s\n' "$guide" >&2
-        failures=$((failures + 1))
-        continue
-        ;;
+    /* | ../* | */../* | *'#'* | *://*)
+      printf 'FAIL: guide link is not a plain path inside the repository: %s\n' "$guide" >&2
+      failures=$((failures + 1))
+      continue
+      ;;
     esac
     if [ ! -f "$root/$guide" ]; then
       printf 'FAIL: AGENTS.md links a guide that does not exist: %s\n' "$guide" >&2

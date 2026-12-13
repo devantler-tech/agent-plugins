@@ -17,7 +17,10 @@ check_contract() {
     inside && /^#{1,4} / {exit}
     inside {print}
   ' "$source")
-  [ -n "$section" ] || { echo 'missing operative selection section'; return 1; }
+  [ -n "$section" ] || {
+    echo 'missing operative selection section'
+    return 1
+  }
 
   local requirement missing=0
   # shellcheck disable=SC2016 # Markdown backticks are literal contract text.
@@ -34,7 +37,7 @@ check_contract() {
     'Report no actionable Advance work only when every candidate has a current, evidenced non-actionable reason' \
     'Incomplete selection evidence makes the full survey ineligible for a freshness-cursor advance' \
     'Preserve successful Operate and unrelated candidate results'; do
-    if ! grep -F -- "$requirement" <<< "$section" > /dev/null; then
+    if ! grep -F -- "$requirement" <<<"$section" >/dev/null; then
       printf 'missing selection obligation: %s\n' "$requirement"
       missing=1
     fi
@@ -68,11 +71,11 @@ for prefix in \
       if (count != 1) exit 1
       print "\n### Non-operative example\n" removed
     }
-  ' "$SURVEYOR" > "$WORK/mutant.md" || {
+  ' "$SURVEYOR" >"$WORK/mutant.md" || {
     echo "FAIL: removal control did not fire: $prefix" >&2
     exit 1
   }
-  if check_contract "$WORK/mutant.md" > "$WORK/output"; then
+  if check_contract "$WORK/mutant.md" >"$WORK/output"; then
     echo "FAIL: out-of-section wording rescued a removed obligation: $prefix" >&2
     exit 1
   fi
@@ -89,9 +92,13 @@ check_triage_contract() {
     inside && /^### / {exit}
     inside {print}
   ' "$source")
-  [ -n "$section" ] || { echo 'missing operative triage section'; return 1; }
-  if grep -Fq 'label-less issues/PRs (untriaged)' <<< "$section"; then
-    echo 'optional label absence still establishes missing triage'; return 1
+  [ -n "$section" ] || {
+    echo 'missing operative triage section'
+    return 1
+  }
+  if grep -Fq 'label-less issues/PRs (untriaged)' <<<"$section"; then
+    echo 'optional label absence still establishes missing triage'
+    return 1
   fi
   # shellcheck disable=SC2016 # Markdown contract text, not command substitution.
   for requirement in \
@@ -99,8 +106,9 @@ check_triage_contract() {
     'Where native issue types exist, use the untyped residual and other consumer-required metadata.' \
     'For PRs, judge missing metadata against the consuming contract; issue types do not classify PRs.' \
     'Without native issue types, use the triage scheme declared by the consuming contract.'; do
-    grep -Fq -- "$requirement" <<< "$section" || {
-      printf 'missing triage obligation: %s\n' "$requirement"; return 1
+    grep -Fq -- "$requirement" <<<"$section" || {
+      printf 'missing triage obligation: %s\n' "$requirement"
+      return 1
     }
   done
 }
@@ -121,18 +129,21 @@ for prefix in \
       if (count != 1) exit 1
       print "\n### Non-operative example\n" removed
     }
-  ' "$SURVEYOR" > "$WORK/triage-mutant.md" || {
-    echo "FAIL: triage removal control did not fire: $prefix" >&2; exit 1
+  ' "$SURVEYOR" >"$WORK/triage-mutant.md" || {
+    echo "FAIL: triage removal control did not fire: $prefix" >&2
+    exit 1
   }
-  if check_triage_contract "$WORK/triage-mutant.md" > "$WORK/output"; then
-    echo "FAIL: out-of-section wording rescued a removed triage obligation: $prefix" >&2; exit 1
+  if check_triage_contract "$WORK/triage-mutant.md" >"$WORK/output"; then
+    echo "FAIL: out-of-section wording rescued a removed triage obligation: $prefix" >&2
+    exit 1
   fi
 done
 
 awk '/^### 5[.] Triage, stale, and advance signals$/ {
   print; print "From the enumeration: label-less issues/PRs (untriaged);"; next
-} {print}' "$SURVEYOR" > "$WORK/triage-label-mutant.md"
-if check_triage_contract "$WORK/triage-label-mutant.md" > "$WORK/output"; then
-  echo 'FAIL: contradictory label-based triage was accepted' >&2; exit 1
+} {print}' "$SURVEYOR" >"$WORK/triage-label-mutant.md"
+if check_triage_contract "$WORK/triage-label-mutant.md" >"$WORK/output"; then
+  echo 'FAIL: contradictory label-based triage was accepted' >&2
+  exit 1
 fi
 echo 'surveyor triage contract: PASS (four removal controls and label-based regression rejected)'

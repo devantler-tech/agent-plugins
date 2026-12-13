@@ -39,7 +39,7 @@ Use it when a change:
 Other work has its own skill, when it is installed:
 
 | Task | Use instead |
-|---|---|
+| --- | --- |
 | Workflow files and CI permissions | `github-actions-hardening` |
 | Code scanning, secret scanning, vulnerable dependencies | `codeql`, `secret-scanning`, `dependency-scanning`, `dependabot` |
 | A tenant's namespace, network policy and secrets on a cluster | `gitops-tenant-onboarding` |
@@ -99,7 +99,7 @@ Top 10 2023. Cite them by chapter and item in a review; read the standard for th
 requirement.
 
 | Topic | ASVS 5.0.0 | API Security Top 10 2023 |
-|---|---|---|
+| --- | --- | --- |
 | Access rules | V8 Authorization (tenants: 8.4.1) | API1 object level, API3 property level, API5 function level |
 | Sign-in and sessions | V6 Authentication, V7 Session Management, V9 Self-contained Tokens, V10 OAuth and OIDC | API2 Broken Authentication |
 | Input and business rules | V2 Validation and Business Logic | API6 Unrestricted Access to Sensitive Business Flows |

@@ -9,7 +9,7 @@ WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/bin"
 
-cat > "$WORK/bin/python" <<'STUB'
+cat >"$WORK/bin/python" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
 printf 'install\n' >> "$CASE_DIR/calls"
@@ -25,7 +25,7 @@ if [ "$attempt" -lt "$SUCCESS_AT" ]; then
   exit 42
 fi
 STUB
-cat > "$WORK/bin/sleep" <<'STUB'
+cat >"$WORK/bin/sleep" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$CASE_DIR/waits"
 STUB
@@ -42,13 +42,13 @@ run_case() {
   CASE_DIR="$WORK/$name"
   export CASE_DIR SUCCESS_AT=$success_at
   mkdir -p "$CASE_DIR"
-  : > "$CASE_DIR/calls"
-  : > "$CASE_DIR/waits"
-  bash "$INSTALLER" > "$CASE_DIR/output" 2>&1 || status=$?
-  calls=$(wc -l < "$CASE_DIR/calls" | tr -d ' ')
+  : >"$CASE_DIR/calls"
+  : >"$CASE_DIR/waits"
+  bash "$INSTALLER" >"$CASE_DIR/output" 2>&1 || status=$?
+  calls=$(wc -l <"$CASE_DIR/calls" | tr -d ' ')
   waits=$(paste -sd, "$CASE_DIR/waits")
   if [ "$status" = "$expected_status" ] && [ "$calls" = "$expected_calls" ] &&
-     [ "$waits" = "$expected_waits" ]; then
+    [ "$waits" = "$expected_waits" ]; then
     echo "PASS $name"
   else
     echo "FAIL $name: status=$status calls=$calls waits=$waits"

@@ -1,5 +1,9 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.11 — 2026-12-14
+
+**Changed** — `application-security`, authored in this marketplace at `e6504a91bcd8533433cedfad6ed8ee2dff30a14d`.
+
 ## 7.10.10 — 2026-12-14
 
 **Fixed** — normalize formatting in the plugin's JSON examples, MCP configurations, and

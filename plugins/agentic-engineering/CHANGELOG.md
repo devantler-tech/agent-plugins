@@ -1,5 +1,10 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.10 — 2026-12-14
+
+**Fixed** — normalize formatting in the plugin's JSON examples, MCP configurations, and
+isolation test reference table.
+
 ## 7.10.9 — 2026-12-14
 
 **Fixed** — normalize the onboarding configuration and keep its JSON formatting stable when

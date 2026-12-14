@@ -468,7 +468,16 @@ jobs:
     permissions:
       actions: read
     timeout-minutes: 5
-    needs: [retired-repo-links, validate-manifests, lint-scripts, test-packages, check-version-bump, check-bundled-skill-edits, validate-spec]
+    needs:
+      [
+        retired-repo-links,
+        validate-manifests,
+        lint-scripts,
+        test-packages,
+        check-version-bump,
+        check-bundled-skill-edits,
+        validate-spec,
+      ]
     if: ${{ always() }}
     steps:
       - uses: devantler-tech/.github/actions/aggregate-job-checks@da5f0839b418626a8a0b69df1f04ba931a38e371 # v19.1.0

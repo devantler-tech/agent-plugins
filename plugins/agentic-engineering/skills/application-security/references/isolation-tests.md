@@ -61,18 +61,18 @@ refused delete that alters the record.
 package invoices
 
 import (
-	"context"
-	"encoding/json"
-	"errors"
-	"net/http"
-	"sync"
+    "context"
+    "encoding/json"
+    "errors"
+    "net/http"
+    "sync"
 )
 
 // Invoice belongs to exactly one tenant. The tenant is never sent to the client.
 type Invoice struct {
-	ID       string `json:"id"`
-	TenantID string `json:"-"`
-	Total    int    `json:"total"`
+    ID       string `json:"id"`
+    TenantID string `json:"-"`
+    Total    int    `json:"total"`
 }
 
 var ErrNotFound = errors.New("invoice not found")
@@ -80,15 +80,15 @@ var ErrNotFound = errors.New("invoice not found")
 // Store takes the tenant on every call. No method works on an ID alone, so a
 // handler cannot forget the tenant.
 type Store interface {
-	Get(ctx context.Context, tenantID, id string) (Invoice, error)
-	Delete(ctx context.Context, tenantID, id string) error
+    Get(ctx context.Context, tenantID, id string) (Invoice, error)
+    Delete(ctx context.Context, tenantID, id string) error
 }
 
 // MemoryStore is this example's data layer. In a product it is SQL, and each
 // lookup below is `WHERE tenant_id = $1 AND id = $2`.
 type MemoryStore struct {
-	mu       sync.Mutex
-	invoices map[key]Invoice
+    mu       sync.Mutex
+    invoices map[key]Invoice
 }
 
 // key is the tenant and the identifier together, as in a table whose primary
@@ -96,44 +96,44 @@ type MemoryStore struct {
 type key struct{ tenantID, id string }
 
 func NewMemoryStore(invoices ...Invoice) *MemoryStore {
-	store := &MemoryStore{invoices: map[key]Invoice{}}
-	for _, invoice := range invoices {
-		store.invoices[key{invoice.TenantID, invoice.ID}] = invoice
-	}
-	return store
+    store := &MemoryStore{invoices: map[key]Invoice{}}
+    for _, invoice := range invoices {
+        store.invoices[key{invoice.TenantID, invoice.ID}] = invoice
+    }
+    return store
 }
 
 func (s *MemoryStore) Get(_ context.Context, tenantID, id string) (Invoice, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	invoice, ok := s.invoices[key{tenantID, id}]
-	if !ok {
-		return Invoice{}, ErrNotFound
-	}
-	return invoice, nil
+    s.mu.Lock()
+    defer s.mu.Unlock()
+    invoice, ok := s.invoices[key{tenantID, id}]
+    if !ok {
+        return Invoice{}, ErrNotFound
+    }
+    return invoice, nil
 }
 
 func (s *MemoryStore) Delete(_ context.Context, tenantID, id string) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if _, ok := s.invoices[key{tenantID, id}]; !ok {
-		return ErrNotFound
-	}
-	delete(s.invoices, key{tenantID, id})
-	return nil
+    s.mu.Lock()
+    defer s.mu.Unlock()
+    if _, ok := s.invoices[key{tenantID, id}]; !ok {
+        return ErrNotFound
+    }
+    delete(s.invoices, key{tenantID, id})
+    return nil
 }
 
 // Caller is who the verified session says is calling.
 type Caller struct {
-	TenantID string
-	Role     string // "member" or "admin"
+    TenantID string
+    Role     string // "member" or "admin"
 }
 
 // Sessions resolves a session cookie to a caller. A product verifies the
 // session here and reads the caller's current tenant membership and role, so a
 // removed member or a demoted admin loses access on the next request.
 type Sessions interface {
-	Caller(sessionID string) (Caller, bool)
+    Caller(sessionID string) (Caller, bool)
 }
 
 type callerKey struct{}
@@ -141,106 +141,106 @@ type callerKey struct{}
 // Authenticate is the only place a caller is set. A request without a valid
 // session never reaches a handler.
 func Authenticate(sessions Sessions, next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		cookie, err := r.Cookie("__Host-session")
-		if err != nil {
-			http.Error(w, "unauthorized", http.StatusUnauthorized)
-			return
-		}
-		caller, ok := sessions.Caller(cookie.Value)
-		if !ok || caller.TenantID == "" {
-			http.Error(w, "unauthorized", http.StatusUnauthorized)
-			return
-		}
-		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), callerKey{}, caller)))
-	})
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        cookie, err := r.Cookie("__Host-session")
+        if err != nil {
+            http.Error(w, "unauthorized", http.StatusUnauthorized)
+            return
+        }
+        caller, ok := sessions.Caller(cookie.Value)
+        if !ok || caller.TenantID == "" {
+            http.Error(w, "unauthorized", http.StatusUnauthorized)
+            return
+        }
+        next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), callerKey{}, caller)))
+    })
 }
 
 // Route is one entry of the route table. Every route names the role it needs,
 // or "public", so a route cannot be added without a policy, and a test can
 // list them all.
 type Route struct {
-	Pattern string
-	Role    string
-	Handle  func(store Store, caller Caller, w http.ResponseWriter, r *http.Request)
+    Pattern string
+    Role    string
+    Handle  func(store Store, caller Caller, w http.ResponseWriter, r *http.Request)
 }
 
 var Routes = []Route{
-	{"GET /invoices/{id}", "member", getInvoice},
-	{"DELETE /invoices/{id}", "admin", deleteInvoice},
-	{"GET /healthz", "public", health},
+    {"GET /invoices/{id}", "member", getInvoice},
+    {"DELETE /invoices/{id}", "admin", deleteInvoice},
+    {"GET /healthz", "public", health},
 }
 
 // allowed is closed by default: a route whose policy is missing or misspelt
 // admits nobody, not even an admin.
 func allowed(caller Caller, needed string) bool {
-	switch needed {
-	case "member":
-		return caller.Role == "member" || caller.Role == "admin"
-	case "admin":
-		return caller.Role == "admin"
-	default:
-		return false
-	}
+    switch needed {
+    case "member":
+        return caller.Role == "member" || caller.Role == "admin"
+    case "admin":
+        return caller.Role == "admin"
+    default:
+        return false
+    }
 }
 
 func Handler(store Store, sessions Sessions) http.Handler {
-	mux := http.NewServeMux()
-	for _, route := range Routes {
-		mux.Handle(route.Pattern, serve(store, sessions, route))
-	}
-	return mux
+    mux := http.NewServeMux()
+    for _, route := range Routes {
+        mux.Handle(route.Pattern, serve(store, sessions, route))
+    }
+    return mux
 }
 
 // serve builds the handler for one route. A public route has its own control
 // (a signature check, a request limit) instead of a session.
 func serve(store Store, sessions Sessions, route Route) http.Handler {
-	if route.Role == "public" {
-		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			route.Handle(store, Caller{}, w, r)
-		})
-	}
-	return Authenticate(sessions, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// A check that cannot run refuses: no caller, no access.
-		caller, ok := r.Context().Value(callerKey{}).(Caller)
-		if !ok || !allowed(caller, route.Role) {
-			http.Error(w, "forbidden", http.StatusForbidden)
-			return
-		}
-		route.Handle(store, caller, w, r)
-	}))
+    if route.Role == "public" {
+        return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+            route.Handle(store, Caller{}, w, r)
+        })
+    }
+    return Authenticate(sessions, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        // A check that cannot run refuses: no caller, no access.
+        caller, ok := r.Context().Value(callerKey{}).(Caller)
+        if !ok || !allowed(caller, route.Role) {
+            http.Error(w, "forbidden", http.StatusForbidden)
+            return
+        }
+        route.Handle(store, caller, w, r)
+    }))
 }
 
 func health(_ Store, _ Caller, w http.ResponseWriter, _ *http.Request) {
-	w.WriteHeader(http.StatusNoContent)
+    w.WriteHeader(http.StatusNoContent)
 }
 
 func getInvoice(store Store, caller Caller, w http.ResponseWriter, r *http.Request) {
-	invoice, err := store.Get(r.Context(), caller.TenantID, r.PathValue("id"))
-	if !answered(w, err) {
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(invoice)
-	}
+    invoice, err := store.Get(r.Context(), caller.TenantID, r.PathValue("id"))
+    if !answered(w, err) {
+        w.Header().Set("Content-Type", "application/json")
+        _ = json.NewEncoder(w).Encode(invoice)
+    }
 }
 
 func deleteInvoice(store Store, caller Caller, w http.ResponseWriter, r *http.Request) {
-	if !answered(w, store.Delete(r.Context(), caller.TenantID, r.PathValue("id"))) {
-		w.WriteHeader(http.StatusNoContent)
-	}
+    if !answered(w, store.Delete(r.Context(), caller.TenantID, r.PathValue("id"))) {
+        w.WriteHeader(http.StatusNoContent)
+    }
 }
 
 // answered writes the error response, if any. "Does not exist" and "belongs to
 // another tenant" get one answer.
 func answered(w http.ResponseWriter, err error) bool {
-	switch {
-	case errors.Is(err, ErrNotFound):
-		http.Error(w, "not found", http.StatusNotFound)
-	case err != nil:
-		http.Error(w, "internal error", http.StatusInternalServerError)
-	default:
-		return false
-	}
-	return true
+    switch {
+    case errors.Is(err, ErrNotFound):
+        http.Error(w, "not found", http.StatusNotFound)
+    case err != nil:
+        http.Error(w, "internal error", http.StatusInternalServerError)
+    default:
+        return false
+    }
+    return true
 }
 ```
 
@@ -248,13 +248,13 @@ func answered(w http.ResponseWriter, err error) bool {
 package invoices
 
 import (
-	"context"
-	"errors"
-	"net/http"
-	"net/http/httptest"
-	"slices"
-	"strings"
-	"testing"
+    "context"
+    "errors"
+    "net/http"
+    "net/http/httptest"
+    "slices"
+    "strings"
+    "testing"
 )
 
 // Two tenants in every run, each with an admin and a member.
@@ -263,151 +263,151 @@ type sessions map[string]Caller
 func (s sessions) Caller(id string) (Caller, bool) { caller, ok := s[id]; return caller, ok }
 
 var testSessions = sessions{
-	"a-admin":  {TenantID: "tenant-a", Role: "admin"},
-	"a-member": {TenantID: "tenant-a", Role: "member"},
-	"b-admin":  {TenantID: "tenant-b", Role: "admin"},
+    "a-admin":  {TenantID: "tenant-a", Role: "admin"},
+    "a-member": {TenantID: "tenant-a", Role: "member"},
+    "b-admin":  {TenantID: "tenant-b", Role: "admin"},
 }
 
 var (
-	invoiceA = Invoice{ID: "inv-a", TenantID: "tenant-a", Total: 100}
-	invoiceB = Invoice{ID: "inv-b", TenantID: "tenant-b", Total: 200}
+    invoiceA = Invoice{ID: "inv-a", TenantID: "tenant-a", Total: 100}
+    invoiceB = Invoice{ID: "inv-b", TenantID: "tenant-b", Total: 200}
 )
 
 // call goes through the real handler: session cookie, middleware, routing.
 func call(handler http.Handler, session, method, path string) *httptest.ResponseRecorder {
-	req := httptest.NewRequest(method, path, nil)
-	if session != "" {
-		req.AddCookie(&http.Cookie{Name: "__Host-session", Value: session})
-	}
-	recorder := httptest.NewRecorder()
-	handler.ServeHTTP(recorder, req)
-	return recorder
+    req := httptest.NewRequest(method, path, nil)
+    if session != "" {
+        req.AddCookie(&http.Cookie{Name: "__Host-session", Value: session})
+    }
+    recorder := httptest.NewRecorder()
+    handler.ServeHTTP(recorder, req)
+    return recorder
 }
 
 type isolationCase struct {
-	kind       string // "owner", "foreign", "anonymous" or "role"
-	name       string
-	session    string
-	path       string
-	wantStatus int
-	wantInBody string
-	notInBody  string
+    kind       string // "owner", "foreign", "anonymous" or "role"
+    name       string
+    session    string
+    path       string
+    wantStatus int
+    wantInBody string
+    notInBody  string
 }
 
 // One entry per route in the route table. TestEveryRouteHasItsIsolationCases
 // fails when a route is added without the kinds of case it needs.
 var isolationCases = map[string][]isolationCase{
-	"GET /invoices/{id}": {
-		// The positive control: without it, a route that is simply broken passes.
-		{"owner", "owner reads own invoice", "a-member", "/invoices/inv-a", http.StatusOK, `"inv-a"`, ""},
-		{"foreign", "other tenant is refused", "b-admin", "/invoices/inv-a", http.StatusNotFound, "", "inv-a"},
-		{"anonymous", "no session is refused", "", "/invoices/inv-a", http.StatusUnauthorized, "", "inv-a"},
-		{"anonymous", "unknown session is refused", "forged", "/invoices/inv-a", http.StatusUnauthorized, "", "inv-a"},
-	},
-	"DELETE /invoices/{id}": {
-		{"foreign", "other tenant cannot delete", "b-admin", "/invoices/inv-a", http.StatusNotFound, "", "inv-a"},
-		{"role", "lower role cannot delete", "a-member", "/invoices/inv-a", http.StatusForbidden, "", ""},
-		{"anonymous", "no session cannot delete", "", "/invoices/inv-a", http.StatusUnauthorized, "", ""},
-		{"owner", "owner admin deletes own invoice", "a-admin", "/invoices/inv-a", http.StatusNoContent, "", ""},
-	},
+    "GET /invoices/{id}": {
+        // The positive control: without it, a route that is simply broken passes.
+        {"owner", "owner reads own invoice", "a-member", "/invoices/inv-a", http.StatusOK, `"inv-a"`, ""},
+        {"foreign", "other tenant is refused", "b-admin", "/invoices/inv-a", http.StatusNotFound, "", "inv-a"},
+        {"anonymous", "no session is refused", "", "/invoices/inv-a", http.StatusUnauthorized, "", "inv-a"},
+        {"anonymous", "unknown session is refused", "forged", "/invoices/inv-a", http.StatusUnauthorized, "", "inv-a"},
+    },
+    "DELETE /invoices/{id}": {
+        {"foreign", "other tenant cannot delete", "b-admin", "/invoices/inv-a", http.StatusNotFound, "", "inv-a"},
+        {"role", "lower role cannot delete", "a-member", "/invoices/inv-a", http.StatusForbidden, "", ""},
+        {"anonymous", "no session cannot delete", "", "/invoices/inv-a", http.StatusUnauthorized, "", ""},
+        {"owner", "owner admin deletes own invoice", "a-admin", "/invoices/inv-a", http.StatusNoContent, "", ""},
+    },
 }
 
 func TestTenantIsolation(t *testing.T) {
-	for pattern, cases := range isolationCases {
-		method, _, _ := strings.Cut(pattern, " ")
-		for _, tc := range cases {
-			t.Run(pattern+"/"+tc.name, func(t *testing.T) {
-				store := NewMemoryStore(invoiceA, invoiceB)
-				response := call(Handler(store, testSessions), tc.session, method, tc.path)
-				body := response.Body.String()
-				if response.Code != tc.wantStatus {
-					t.Fatalf("status = %d, want %d", response.Code, tc.wantStatus)
-				}
-				if tc.wantInBody != "" && !strings.Contains(body, tc.wantInBody) {
-					t.Errorf("body %q lacks %q", body, tc.wantInBody)
-				}
-				if tc.notInBody != "" && strings.Contains(body, tc.notInBody) {
-					t.Errorf("body %q leaks %q", body, tc.notInBody)
-				}
-				// Read back. Only an allowed delete may change anything, and it
-				// removes exactly the owner's invoice.
-				own, ownErr := store.Get(context.Background(), "tenant-a", "inv-a")
-				other, otherErr := store.Get(context.Background(), "tenant-b", "inv-b")
-				if method == http.MethodDelete && tc.wantStatus == http.StatusNoContent {
-					if !errors.Is(ownErr, ErrNotFound) {
-						t.Errorf("the deleted invoice is still there: %+v, %v", own, ownErr)
-					}
-				} else if ownErr != nil || own != invoiceA {
-					t.Errorf("the owner's invoice changed: %+v, %v", own, ownErr)
-				}
-				if otherErr != nil || other != invoiceB {
-					t.Errorf("the other tenant's invoice changed: %+v, %v", other, otherErr)
-				}
-			})
-		}
-	}
+    for pattern, cases := range isolationCases {
+        method, _, _ := strings.Cut(pattern, " ")
+        for _, tc := range cases {
+            t.Run(pattern+"/"+tc.name, func(t *testing.T) {
+                store := NewMemoryStore(invoiceA, invoiceB)
+                response := call(Handler(store, testSessions), tc.session, method, tc.path)
+                body := response.Body.String()
+                if response.Code != tc.wantStatus {
+                    t.Fatalf("status = %d, want %d", response.Code, tc.wantStatus)
+                }
+                if tc.wantInBody != "" && !strings.Contains(body, tc.wantInBody) {
+                    t.Errorf("body %q lacks %q", body, tc.wantInBody)
+                }
+                if tc.notInBody != "" && strings.Contains(body, tc.notInBody) {
+                    t.Errorf("body %q leaks %q", body, tc.notInBody)
+                }
+                // Read back. Only an allowed delete may change anything, and it
+                // removes exactly the owner's invoice.
+                own, ownErr := store.Get(context.Background(), "tenant-a", "inv-a")
+                other, otherErr := store.Get(context.Background(), "tenant-b", "inv-b")
+                if method == http.MethodDelete && tc.wantStatus == http.StatusNoContent {
+                    if !errors.Is(ownErr, ErrNotFound) {
+                        t.Errorf("the deleted invoice is still there: %+v, %v", own, ownErr)
+                    }
+                } else if ownErr != nil || own != invoiceA {
+                    t.Errorf("the owner's invoice changed: %+v, %v", own, ownErr)
+                }
+                if otherErr != nil || other != invoiceB {
+                    t.Errorf("the other tenant's invoice changed: %+v, %v", other, otherErr)
+                }
+            })
+        }
+    }
 }
 
 // A record that belongs to someone else and a record that does not exist get
 // the same answer, for reads and for writes.
 func TestMissingAndForeignInvoicesAnswerAlike(t *testing.T) {
-	for _, method := range []string{http.MethodGet, http.MethodDelete} {
-		handler := Handler(NewMemoryStore(invoiceA, invoiceB), testSessions)
-		foreign := call(handler, "b-admin", method, "/invoices/inv-a")
-		missing := call(handler, "b-admin", method, "/invoices/no-such-invoice")
-		if foreign.Code != missing.Code || foreign.Body.String() != missing.Body.String() {
-			t.Errorf("%s: a foreign invoice answers %d %q, a missing one %d %q", method,
-				foreign.Code, foreign.Body.String(), missing.Code, missing.Body.String())
-		}
-	}
+    for _, method := range []string{http.MethodGet, http.MethodDelete} {
+        handler := Handler(NewMemoryStore(invoiceA, invoiceB), testSessions)
+        foreign := call(handler, "b-admin", method, "/invoices/inv-a")
+        missing := call(handler, "b-admin", method, "/invoices/no-such-invoice")
+        if foreign.Code != missing.Code || foreign.Body.String() != missing.Body.String() {
+            t.Errorf("%s: a foreign invoice answers %d %q, a missing one %d %q", method,
+                foreign.Code, foreign.Body.String(), missing.Code, missing.Body.String())
+        }
+    }
 }
 
 // The reviewed list of routes that need no session. Adding one is a decision.
 var publicRoutes = map[string]bool{"GET /healthz": true}
 
 func TestEveryRouteHasItsIsolationCases(t *testing.T) {
-	for _, route := range Routes {
-		if route.Role == "public" {
-			if !publicRoutes[route.Pattern] {
-				t.Errorf("route %q is public but not on the reviewed list", route.Pattern)
-			}
-			continue
-		}
-		if route.Role != "member" && route.Role != "admin" {
-			t.Errorf("route %q has the unknown policy %q", route.Pattern, route.Role)
-		}
-		needed := []string{"owner", "foreign", "anonymous"}
-		if route.Role != "member" {
-			needed = append(needed, "role")
-		}
-		var have []string
-		for _, tc := range isolationCases[route.Pattern] {
-			have = append(have, tc.kind)
-		}
-		for _, kind := range needed {
-			if !slices.Contains(have, kind) {
-				t.Errorf("route %q has no %q case", route.Pattern, kind)
-			}
-		}
-	}
+    for _, route := range Routes {
+        if route.Role == "public" {
+            if !publicRoutes[route.Pattern] {
+                t.Errorf("route %q is public but not on the reviewed list", route.Pattern)
+            }
+            continue
+        }
+        if route.Role != "member" && route.Role != "admin" {
+            t.Errorf("route %q has the unknown policy %q", route.Pattern, route.Role)
+        }
+        needed := []string{"owner", "foreign", "anonymous"}
+        if route.Role != "member" {
+            needed = append(needed, "role")
+        }
+        var have []string
+        for _, tc := range isolationCases[route.Pattern] {
+            have = append(have, tc.kind)
+        }
+        for _, kind := range needed {
+            if !slices.Contains(have, kind) {
+                t.Errorf("route %q has no %q case", route.Pattern, kind)
+            }
+        }
+    }
 }
 
 // A route whose policy is missing or misspelt is closed, even to an admin.
 func TestRouteWithoutPolicyIsClosed(t *testing.T) {
-	for _, role := range []string{"", "owner"} {
-		route := Route{Pattern: "GET /unreviewed", Role: role, Handle: health}
-		response := call(serve(NewMemoryStore(), testSessions, route), "a-admin", http.MethodGet, "/unreviewed")
-		if response.Code != http.StatusForbidden {
-			t.Errorf("policy %q: status = %d, want 403", role, response.Code)
-		}
-	}
+    for _, role := range []string{"", "owner"} {
+        route := Route{Pattern: "GET /unreviewed", Role: role, Handle: health}
+        response := call(serve(NewMemoryStore(), testSessions, route), "a-admin", http.MethodGet, "/unreviewed")
+        if response.Code != http.StatusForbidden {
+            t.Errorf("policy %q: status = %d, want 403", role, response.Code)
+        }
+    }
 }
 
 func TestPublicRouteNeedsNoSession(t *testing.T) {
-	response := call(Handler(NewMemoryStore(), testSessions), "", http.MethodGet, "/healthz")
-	if response.Code != http.StatusNoContent {
-		t.Fatalf("status = %d, want 204", response.Code)
-	}
+    response := call(Handler(NewMemoryStore(), testSessions), "", http.MethodGet, "/healthz")
+    if response.Code != http.StatusNoContent {
+        t.Fatalf("status = %d, want 204", response.Code)
+    }
 }
 ```
 

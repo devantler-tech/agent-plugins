@@ -263,6 +263,13 @@ else
   rc=$?
   if [ "$rc" -eq 0 ]; then ok "the generator refreshes the real resource"; else ko "the generator refreshes the real resource (rc=$rc)"; fi
 
+  if "$REPO_ROOT/node_modules/.bin/prettier" --check --no-config --no-editorconfig --ignore-path /dev/null \
+    "$d/plugins/agentic-engineering/resources/provider-neutral.desired-state.json" >/dev/null 2>&1; then
+    ok "the generator keeps the refreshed resource in the repository's lint format"
+  else
+    ko "the refreshed resource should pass Prettier"
+  fi
+
   (cd "$d" && ./scripts/validate-manifests.sh >"$d/v2" 2>&1)
   rc=$?
   if [ "$rc" -eq 0 ]; then

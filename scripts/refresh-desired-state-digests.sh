@@ -26,10 +26,11 @@
 #   2  usage error, or a required tool is unavailable
 set -euo pipefail
 
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/sha256.shlib
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/sha256.shlib"
+. "$script_dir/sha256.shlib"
 # shellcheck source=scripts/atomic-write.shlib
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/atomic-write.shlib"
+. "$script_dir/atomic-write.shlib"
 
 mode="write"
 case "${1-}" in
@@ -325,10 +326,11 @@ while IFS= read -r -d '' resource; do
     continue
   fi
 
-  updated=$(jq "${args[@]}" "$program" "$observed_resource")
+  updated=$(jq -c "${args[@]}" "$program" "$observed_resource")
 
-  if ! original=$(cat "$observed_resource"); then
-    echo "::error::$resource: original bytes could not be read; refusing all writes." >&2
+  # Compare values so a check or clean refresh preserves the verified bytes.
+  if ! original=$(jq -c . "$observed_resource"); then
+    echo "::error::$resource: original JSON could not be read; refusing all writes." >&2
     exit 1
   fi
   if [ "$updated" = "$original" ]; then
@@ -341,7 +343,22 @@ while IFS= read -r -d '' resource; do
     continue
   fi
 
-  printf '%s\n' "$updated" >"$work/update-$seen"
+  # The scheduled writer reads an update checkout using tools from protected
+  # main. Keep the formatter and its configuration in the trusted checkout.
+  prettier="$script_dir/../node_modules/.bin/prettier"
+  if [ ! -x "$prettier" ]; then
+    echo "::error::locked Prettier is unavailable. Run npm ci in the tool checkout." >&2
+    exit 2
+  fi
+  if ! (cd -- "$script_dir" &&
+    "$prettier" --parser json --no-config --no-editorconfig --ignore-path /dev/null <<<"$updated") >"$work/update-$seen"; then
+    echo "::error::$resource: updated JSON could not be formatted; refusing all writes." >&2
+    exit 1
+  fi
+  if ! formatted=$(jq -c . "$work/update-$seen") || [ "$formatted" != "$updated" ]; then
+    echo "::error::$resource: formatted bytes changed the JSON values; refusing all writes." >&2
+    exit 1
+  fi
   printf '%s\0%s\0%s\0' "$resource" "$work/update-$seen" "$observed_resource" >>"$work/changes"
 done <"$work/resources"
 if [ -n "$resource" ]; then

@@ -19,9 +19,7 @@
     },
     "flux-operator-mcp": {
       "command": "sh",
-      "args": [
-        "${CLAUDE_PLUGIN_ROOT}/scripts/flux-operator-mcp.sh"
-      ]
+      "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/flux-operator-mcp.sh"]
     },
     "github": {
       "type": "http",
@@ -43,9 +41,7 @@
     },
     "kubescape": {
       "command": "sh",
-      "args": [
-        "${CLAUDE_PLUGIN_ROOT}/scripts/kubescape-mcp.sh"
-      ]
+      "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/kubescape-mcp.sh"]
     },
     "numina": {
       "type": "http",
@@ -65,11 +61,7 @@
     },
     "terraform-registry": {
       "command": "terraform-mcp-server",
-      "args": [
-        "stdio",
-        "--toolsets",
-        "registry"
-      ]
+      "args": ["stdio", "--toolsets", "registry"]
     }
   }
 }

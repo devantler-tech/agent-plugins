@@ -19,9 +19,14 @@ job_block() {
 }
 
 check_workflow() {
-  local workflow=$1 validate required failures=0
+  local workflow=$1 validate required dependencies failures=0
   validate=$(job_block validate-spec "$workflow")
   required=$(job_block ci-required-checks "$workflow")
+  dependencies=$(awk '
+    /^    needs:/ { inside=1; sub(/^    needs:/, "") }
+    inside && /^    [a-zA-Z0-9_-]+:/ { exit }
+    inside { print }
+  ' <<<"$required" | tr -d '[:space:][]')
 
   require() {
     local description=$1 pattern=$2 text=$3
@@ -56,7 +61,7 @@ check_workflow() {
   require 'the view is read by the same parser' \
     'skills-ref read-properties "$skill" > "$views/view.json"' "$validate"
   require 'validation failures stop the job' 'set -euo pipefail' "$validate"
-  require 'required aggregate waits for validation' 'validate-spec]' "$required"
+  require 'required aggregate waits for validation' ',validate-spec,' ",$dependencies,"
   require 'required aggregate consumes the validation result' \
     '${{ needs.validate-spec.result }}' "$required"
 
@@ -103,7 +108,8 @@ expect_rejected unproven-view "$WORK/unproven-view.yaml"
 sed 's/skills-ref read-properties "$skill" > "$views\/view.json"/skills-ref read-properties "$skill_path" > "$views\/view.json"/' "$WORKFLOW" >"$WORK/self-compared.yaml"
 expect_rejected self-compared "$WORK/self-compared.yaml"
 
-sed 's/, validate-spec]/]/' "$WORKFLOW" >"$WORK/missing-aggregate.yaml"
+sed -e 's/, validate-spec]/]/' -e '/^[[:space:]]*validate-spec,\{0,1\}[[:space:]]*$/d' \
+  "$WORKFLOW" >"$WORK/missing-aggregate.yaml"
 expect_rejected missing-aggregate "$WORK/missing-aggregate.yaml"
 
 echo 'PASS: consolidated skill validation is complete, fail-closed, and required'

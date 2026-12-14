@@ -1,5 +1,10 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.9 — 2026-12-14
+
+**Fixed** — check tracked upstream PRs for maintainer requests on every engineer run, even when
+the portfolio survey is skipped, and escalate unanswered feedback before it goes stale.
+
 ## 7.10.8 — 2026-12-13
 
 **Fixed** — normalize Markdown tables and spacing in authored agent and skill documentation.

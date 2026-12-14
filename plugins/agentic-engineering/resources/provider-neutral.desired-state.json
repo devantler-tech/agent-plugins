@@ -63,9 +63,7 @@
         "Agent definition locations",
         "Authority model"
       ],
-      "requiredWhenSpendStewardshipEnabled": [
-        "Spend contract"
-      ]
+      "requiredWhenSpendStewardshipEnabled": ["Spend contract"]
     },
     "roles": {
       "agentic-engineer": {

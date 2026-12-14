@@ -2,8 +2,8 @@
 
 ## 7.10.10 — 2026-12-14
 
-**Fixed** — check tracked upstream PRs for maintainer requests on every engineer run, even when
-the portfolio survey is skipped, and escalate unanswered feedback before it goes stale.
+**Fixed** — normalize formatting in the plugin's JSON examples, MCP configurations, and
+isolation test reference table.
 
 ## 7.10.9 — 2026-12-14
 

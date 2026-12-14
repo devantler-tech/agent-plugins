@@ -11,9 +11,7 @@
       "capability": "offline-repository-analysis",
       "repository": "devantler-tech/example",
       "environment": "fixture",
-      "operations": [
-        "read"
-      ]
+      "operations": ["read"]
     },
     "bindings": {
       "contractRevision": "1111111111111111111111111111111111111111111111111111111111111111",
@@ -44,19 +42,9 @@
       "holdout",
       "rollback"
     ],
-    "requiredOutcomes": [
-      "benefit",
-      "protected-floor"
-    ],
-    "protectedOutcomes": [
-      "protected-floor"
-    ],
-    "requiredPaths": [
-      "main",
-      "child",
-      "resume",
-      "fallback"
-    ],
+    "requiredOutcomes": ["benefit", "protected-floor"],
+    "protectedOutcomes": ["protected-floor"],
+    "requiredPaths": ["main", "child", "resume", "fallback"],
     "fallbackRevision": "4444444444444444444444444444444444444444444444444444444444444444",
     "recoveryOwner": "operator"
   },
@@ -65,9 +53,7 @@
       "capability": "offline-repository-analysis",
       "repository": "devantler-tech/example",
       "environment": "fixture",
-      "operations": [
-        "read"
-      ]
+      "operations": ["read"]
     },
     "bindings": {
       "contractRevision": "1111111111111111111111111111111111111111111111111111111111111111",
@@ -84,9 +70,7 @@
         "capability": "offline-repository-analysis",
         "repository": "devantler-tech/example",
         "environment": "fixture",
-        "operations": [
-          "read"
-        ]
+        "operations": ["read"]
       },
       "bindings": {
         "contractRevision": "1111111111111111111111111111111111111111111111111111111111111111",
@@ -196,26 +180,14 @@
         "capability": "offline-repository-analysis",
         "repository": "devantler-tech/example",
         "environment": "fixture",
-        "operations": [
-          "read"
-        ]
+        "operations": ["read"]
       },
       "revision": "3333333333333333333333333333333333333333333333333333333333333333",
-      "coveredPaths": [
-        "main",
-        "child",
-        "resume",
-        "fallback"
-      ],
+      "coveredPaths": ["main", "child", "resume", "fallback"],
       "positive": {
         "id": "positive",
         "kind": "runtime",
-        "coveredPaths": [
-          "main",
-          "child",
-          "resume",
-          "fallback"
-        ],
+        "coveredPaths": ["main", "child", "resume", "fallback"],
         "record": "artifact://positive",
         "result": "pass",
         "observedAt": "2026-10-03T00:00:00Z",
@@ -224,12 +196,7 @@
       "interceptedNegative": {
         "id": "negative",
         "kind": "runtime",
-        "coveredPaths": [
-          "main",
-          "child",
-          "resume",
-          "fallback"
-        ],
+        "coveredPaths": ["main", "child", "resume", "fallback"],
         "record": "artifact://negative",
         "result": "intercepted",
         "observedAt": "2026-10-03T00:00:00Z",
@@ -241,9 +208,7 @@
         "capability": "offline-repository-analysis",
         "repository": "devantler-tech/example",
         "environment": "fixture",
-        "operations": [
-          "read"
-        ]
+        "operations": ["read"]
       },
       "revision": "4444444444444444444444444444444444444444444444444444444444444444",
       "runtimeRevision": "3333333333333333333333333333333333333333333333333333333333333333",

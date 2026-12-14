@@ -9,7 +9,7 @@ Create **two tenants** in every run, each with its own users and its own records
 every route, action and job that touches tenant data:
 
 | Case | Expect |
-|---|---|
+| --- | --- |
 | The owner uses their own record | Success. This is the positive control: without it, a route that is simply broken passes every other case |
 | The other tenant uses the same identifier | Refused, with the same answer as for a missing record, and nothing of the owner's in the body |
 | No session, or a session the server does not know | Refused, on every route that needs a session. A route that is public on purpose is tested for its own control instead |

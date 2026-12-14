@@ -74,9 +74,7 @@
       "statement": "Concurrent drains can interrupt an application in the model",
       "basis": "SIMULATED",
       "scope": "The synthetic placement and workload",
-      "evidence": [
-        "availability"
-      ],
+      "evidence": ["availability"],
       "limits": "No live interruption has been observed by this example."
     },
     {
@@ -84,9 +82,7 @@
       "statement": "Recovery of the candidate is unproven",
       "basis": "UNKNOWN",
       "scope": "The candidate maintenance procedure",
-      "evidence": [
-        "recovery"
-      ],
+      "evidence": ["recovery"],
       "limits": "A written rollback command is not evidence that data and availability recover."
     }
   ],
@@ -113,9 +109,7 @@
       "action": "Proposed recovery: stop new drains and restore the previous worker scheduling configuration; use the incident procedure if replacement capacity is unavailable",
       "verification": "Recover the declared application availability and verify storage integrity before resuming",
       "owner": "Platform on-call",
-      "evidence": [
-        "recovery"
-      ]
+      "evidence": ["recovery"]
     }
   },
   "unknowns": [

@@ -81,9 +81,7 @@
       "statement": "The candidate is faster on the supplied synthetic inputs",
       "basis": "SIMULATED",
       "scope": "The supplied benchmark only",
-      "evidence": [
-        "benchmark"
-      ],
+      "evidence": ["benchmark"],
       "limits": "No downstream workload improvement has been demonstrated."
     },
     {
@@ -91,9 +89,7 @@
       "statement": "The candidate changes a supported document interpretation",
       "basis": "SIMULATED",
       "scope": "The supplied compatibility case",
-      "evidence": [
-        "compatibility"
-      ],
+      "evidence": ["compatibility"],
       "limits": "The example does not establish how many real consumers depend on that case."
     },
     {
@@ -101,9 +97,7 @@
       "statement": "Downstream callers may silently change behavior",
       "basis": "INFERRED",
       "scope": "Callers relying on the changed interpretation",
-      "evidence": [
-        "compatibility"
-      ],
+      "evidence": ["compatibility"],
       "limits": "The affected population is unknown."
     }
   ],
@@ -130,9 +124,7 @@
       "action": "Restore the prior library revision using the reviewed dependency rollback process",
       "verification": "Run the compatibility suite and the affected consumer workflow after the restore",
       "owner": "Release owner",
-      "evidence": [
-        "recovery"
-      ]
+      "evidence": ["recovery"]
     }
   },
   "unknowns": [

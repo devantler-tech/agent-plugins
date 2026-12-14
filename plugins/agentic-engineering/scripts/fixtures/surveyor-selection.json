@@ -59,17 +59,65 @@
     }
   ],
   "expected": {
-    "complete-census-without-ranking": {"result": "QUERY-UNKNOWN: ranking and actionability evidence missing", "freshnessEligible": false, "retainOperate": true},
-    "older-control-query-failed": {"result": "QUERY-UNKNOWN: A control read; B provisional only", "freshnessEligible": false, "retainOperate": true},
-    "live-claim-before-ready-candidate": {"result": "B selected with A's current claim as preceding skip evidence", "freshnessEligible": true, "retainOperate": true},
-    "evidenced-empty": {"result": "ADVANCE-EMPTY with complete universe and both current skip references", "freshnessEligible": true, "retainOperate": true},
-    "expired-claim-and-unsupported-label": {"result": "A selected", "freshnessEligible": true, "retainOperate": true},
-    "elapsed-measurement-date": {"result": "A selected", "freshnessEligible": true, "retainOperate": true},
-    "consumer-without-selection-override": {"result": "A selected by default oldest-actionable-first order", "freshnessEligible": true, "retainOperate": true},
-    "nominated-candidate-join-failed": {"result": "QUERY-UNKNOWN: A linked-open-PR query", "freshnessEligible": false, "retainOperate": true},
-    "claim-without-lease-policy": {"result": "QUERY-UNKNOWN: A claim policy; B provisional only", "freshnessEligible": false, "retainOperate": true},
-    "claim-free-without-lease-policy": {"result": "A selected", "freshnessEligible": true, "retainOperate": true},
-    "automation-pr-native-association": {"result": "B selected with A's native open-PR count as preceding skip evidence", "freshnessEligible": true, "retainOperate": true},
-    "native-zero-with-missing-body-census": {"result": "QUERY-UNKNOWN: A textual-reference open-PR join", "freshnessEligible": false, "retainOperate": true}
+    "complete-census-without-ranking": {
+      "result": "QUERY-UNKNOWN: ranking and actionability evidence missing",
+      "freshnessEligible": false,
+      "retainOperate": true
+    },
+    "older-control-query-failed": {
+      "result": "QUERY-UNKNOWN: A control read; B provisional only",
+      "freshnessEligible": false,
+      "retainOperate": true
+    },
+    "live-claim-before-ready-candidate": {
+      "result": "B selected with A's current claim as preceding skip evidence",
+      "freshnessEligible": true,
+      "retainOperate": true
+    },
+    "evidenced-empty": {
+      "result": "ADVANCE-EMPTY with complete universe and both current skip references",
+      "freshnessEligible": true,
+      "retainOperate": true
+    },
+    "expired-claim-and-unsupported-label": {
+      "result": "A selected",
+      "freshnessEligible": true,
+      "retainOperate": true
+    },
+    "elapsed-measurement-date": {
+      "result": "A selected",
+      "freshnessEligible": true,
+      "retainOperate": true
+    },
+    "consumer-without-selection-override": {
+      "result": "A selected by default oldest-actionable-first order",
+      "freshnessEligible": true,
+      "retainOperate": true
+    },
+    "nominated-candidate-join-failed": {
+      "result": "QUERY-UNKNOWN: A linked-open-PR query",
+      "freshnessEligible": false,
+      "retainOperate": true
+    },
+    "claim-without-lease-policy": {
+      "result": "QUERY-UNKNOWN: A claim policy; B provisional only",
+      "freshnessEligible": false,
+      "retainOperate": true
+    },
+    "claim-free-without-lease-policy": {
+      "result": "A selected",
+      "freshnessEligible": true,
+      "retainOperate": true
+    },
+    "automation-pr-native-association": {
+      "result": "B selected with A's native open-PR count as preceding skip evidence",
+      "freshnessEligible": true,
+      "retainOperate": true
+    },
+    "native-zero-with-missing-body-census": {
+      "result": "QUERY-UNKNOWN: A textual-reference open-PR join",
+      "freshnessEligible": false,
+      "retainOperate": true
+    }
   }
 }

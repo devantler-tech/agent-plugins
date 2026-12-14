@@ -18,10 +18,19 @@ job_block() {
   ' "$workflow"
 }
 
+aggregate_dependencies() {
+  job_block ci-required-checks "$1" | awk '
+    /^    needs:/ { inside=1; sub(/^    needs:/, "") }
+    inside && /^    [a-zA-Z0-9_-]+:/ { exit }
+    inside { print }
+  ' | tr -d '[:space:][]'
+}
+
 check_workflow() {
-  local workflow=$1 validate required failures=0
+  local workflow=$1 validate required dependencies failures=0
   validate=$(job_block validate-spec "$workflow")
   required=$(job_block ci-required-checks "$workflow")
+  dependencies=$(aggregate_dependencies "$workflow")
 
   require() {
     local description=$1 pattern=$2 text=$3
@@ -56,7 +65,7 @@ check_workflow() {
   require 'the view is read by the same parser' \
     'skills-ref read-properties "$skill" > "$views/view.json"' "$validate"
   require 'validation failures stop the job' 'set -euo pipefail' "$validate"
-  require 'required aggregate waits for validation' 'validate-spec]' "$required"
+  require 'required aggregate waits for validation' ',validate-spec,' ",$dependencies,"
   require 'required aggregate consumes the validation result' \
     '${{ needs.validate-spec.result }}' "$required"
 
@@ -103,7 +112,20 @@ expect_rejected unproven-view "$WORK/unproven-view.yaml"
 sed 's/skills-ref read-properties "$skill" > "$views\/view.json"/skills-ref read-properties "$skill_path" > "$views\/view.json"/' "$WORKFLOW" >"$WORK/self-compared.yaml"
 expect_rejected self-compared "$WORK/self-compared.yaml"
 
-sed 's/, validate-spec]/]/' "$WORKFLOW" >"$WORK/missing-aggregate.yaml"
+dependencies=$(aggregate_dependencies "$WORKFLOW")
+dependencies=$(tr ',' '\n' <<<"$dependencies" | awk 'length && $0 != "validate-spec"' | paste -sd ',' -)
+awk -v dependencies="$dependencies" '
+  /^  ci-required-checks:$/ { aggregate=1 }
+  aggregate && /^    needs:/ {
+    print "    needs: [" dependencies "]"
+    aggregate=0
+    flow=($0 !~ /]/)
+    next
+  }
+  flow { if ($0 ~ /]/) flow=0; next }
+  { print }
+' "$WORKFLOW" >"$WORK/missing-aggregate.yaml"
 expect_rejected missing-aggregate "$WORK/missing-aggregate.yaml"
+grep -Fxq 'FAIL: required aggregate waits for validation' "$WORK/missing-aggregate.log"
 
 echo 'PASS: consolidated skill validation is complete, fail-closed, and required'

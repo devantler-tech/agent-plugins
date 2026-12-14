@@ -1,5 +1,10 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.11 — 2026-12-14
+
+**Fixed** — check tracked upstream PRs for maintainer requests on every engineer run, even when
+the portfolio survey is skipped, and escalate unanswered feedback before it goes stale.
+
 ## 7.10.10 — 2026-12-14
 
 **Fixed** — normalize formatting in the plugin's JSON examples, MCP configurations, and

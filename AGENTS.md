@@ -1,6 +1,10 @@
 # devantler-tech/agent-plugins
 
-A tool-neutral agent-plugin marketplace that owns the suite's maintained skills and bundles them with curated external skills: `agentic-engineering` carries everything the engineering agents need ([ADR 0017](docs/adr/0017-agentic-engineering-bundles-the-agents-toolbox.md)), `ksail` is the KSail product's plugin, and `vibe-coding` serves building by conversation. One repository owns authoring, validation and delivery across VS Code, GitHub Copilot CLI and Claude Code through one manifest set that every tool reads.
+A tool-neutral agent-plugin marketplace that owns the suite's maintained skills and bundles them with curated
+external skills: `agentic-engineering` carries everything the engineering agents need ([ADR
+0017](docs/adr/0017-agentic-engineering-bundles-the-agents-toolbox.md)), `ksail` is the KSail product's
+plugin, and `vibe-coding` serves building by conversation. One repository owns authoring, validation and
+delivery across VS Code, GitHub Copilot CLI and Claude Code through one manifest set that every tool reads.
 
 By design the marketplace is **not scoped to skills-only** — a plugin may bundle any agent resource
 (agent skills today; [MCP](https://modelcontextprotocol.io) servers and custom agents as they prove out
@@ -116,13 +120,24 @@ checkout. Run `bash scripts/plugin-version-boundaries.test.sh` with the existing
 
 Before adding, replacing, writing or updating a skill, follow [`docs/skill-lifecycle.md`](docs/skill-lifecycle.md): the research brief and decision record, the adopt-or-build scorecard, the files a change touches here, and the update review. The portable procedure is the bundled `skill-lifecycle` skill.
 
-The maintained first-party skills are canonical at `plugins/<plugin>/skills/<skill>/` in this repository. Edit them here, with their resources and tests. Their conformant frontmatter has no `metadata.github-*` install provenance, so native `gh skill update --all` skips them rather than overwriting authored work. Validate both authored and external skills against agentskills.io. The catalogue records this repository as the authored skills' license source.
+The maintained first-party skills are canonical at `plugins/<plugin>/skills/<skill>/` in this repository. Edit
+them here, with their resources and tests. Their conformant frontmatter has no `metadata.github-*` install
+provenance, so native `gh skill update --all` skips them rather than overwriting authored work. Validate both
+authored and external skills against agentskills.io. The catalogue records this repository as the authored
+skills' license source.
 
-External skills retain their original `metadata.github-repo`, `github-path`, `github-ref` and `github-tree-sha`. Install and refresh them through `gh skill install` and the existing `update-agent-skills.yaml` workflow. Never hand-edit an external skill or strip its provenance: fix its owning upstream, then accept the programmed update. The base-tree edit guard retains that boundary even when a PR removes the header. A new skill authored here and an external skill are different authoring paths.
+External skills retain their original `metadata.github-repo`, `github-path`, `github-ref` and
+`github-tree-sha`. Install and refresh them through `gh skill install` and the existing
+`update-agent-skills.yaml` workflow. Never hand-edit an external skill or strip its provenance: fix its owning
+upstream, then accept the programmed update. The base-tree edit guard retains that boundary even when a PR
+removes the header. A new skill authored here and an external skill are different authoring paths.
 
 The source merger approved in #618 is complete. The edit guard has no repository-specific ownership-transfer exception: every recorded upstream remains protected, including when a change removes its provenance. Authored skills have no install provenance. Historical decisions describe their original boundary; [ADR 0006](docs/adr/0006-maintained-skill-ownership.md) records current ownership.
 
-The daily updater still refreshes external skills independently with no lockfile. Scopes retain their existing queue and per-skill branch boundaries. For Matt Pocock's skills, required validation still binds the recorded tree to its public source commit and compares the complete distributed LICENSE. A changed notice or incomplete observation refuses validation. Run `bash scripts/check-matt-skill-license.test.sh` for the offline controls.
+The daily updater still refreshes external skills independently with no lockfile. Scopes retain their existing
+queue and per-skill branch boundaries. For Matt Pocock's skills, required validation still binds the recorded
+tree to its public source commit and compares the complete distributed LICENSE. A changed notice or incomplete
+observation refuses validation. Run `bash scripts/check-matt-skill-license.test.sh` for the offline controls.
 
 ## Conventions
 
@@ -289,7 +304,17 @@ PR/issue/comment with `> 🤖 Generated by the Agentic Engineer` (the legacy `Da
 **Blast radius first:** this is a **shared library** consumed across every agent install — the one
 manifest set drives what VS Code / Copilot CLI / Claude Code / Codex offer, so a malformed manifest
 or a broken bundled `SKILL.md` ripples into every consumer. Prefer additive, backward-compatible
-changes; keep the manifests and the README in lockstep. List the consumers of a renamed or removed contract section or skill first with the monorepo's [`consumer-census.sh`](https://github.com/devantler-tech/monorepo/blob/main/.claude/scripts/consumer-census.sh): from a monorepo checkout, `.claude/scripts/consumer-census.sh "<section or skill name>"` (quoted, since section names contain spaces; for a skill, also run it for its plugin's install name, such as `agentic-engineering@devantler-plugins`, because an installation does not name each bundled skill) prints each consumer's `file:line`; an `UNKNOWN` repository was not searched, which is never zero consumers. It searches the monorepo itself too, the main consumer of contract sections: the output must have a row for `.`. A census without that row comes from a checkout older than devantler-tech/monorepo#4925, so update the checkout first. That row searches whatever the checkout calls `origin`, so run the census from a checkout of `devantler-tech/monorepo` itself, never from a fork.
+changes; keep the manifests and the README in lockstep. List the consumers of a renamed or removed contract
+section or skill first with the monorepo's
+[`consumer-census.sh`](https://github.com/devantler-tech/monorepo/blob/main/.claude/scripts/consumer-census.sh):
+from a monorepo checkout, `.claude/scripts/consumer-census.sh "<section or skill name>"` (quoted, since
+section names contain spaces; for a skill, also run it for its plugin's install name, such as
+`agentic-engineering@devantler-plugins`, because an installation does not name each bundled skill) prints each
+consumer's `file:line`; an `UNKNOWN` repository was not searched, which is never zero consumers. It searches
+the monorepo itself too, the main consumer of contract sections: the output must have a row for `.`. A census
+without that row comes from a checkout older than devantler-tech/monorepo#4925, so update the checkout first.
+That row searches whatever the checkout calls `origin`, so run the census from a checkout of
+`devantler-tech/monorepo` itself, never from a fork.
 
 **Validate before any PR:** run the steps in [docs/validation.md](docs/validation.md) (`./scripts/validate-manifests.sh`,
 spec-validate each skill, `actionlint` changed workflows). No app build here — manifest agreement,

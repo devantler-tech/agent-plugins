@@ -2,7 +2,7 @@
   "name": "devantler-plugins",
   "metadata": {
     "description": "Maintained and curated skills, MCP servers and custom agents bundled by category",
-    "version": "3.1.7"
+    "version": "3.1.8"
   },
   "owner": {
     "name": "devantler-tech",
@@ -32,7 +32,7 @@
     {
       "name": "ksail",
       "description": "KSail CLI expertise and MCP server — create and operate Kubernetes clusters (Kind, K3d, Talos, vCluster, KWOK, EKS) and GitOps workloads declaratively",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "source": "./plugins/ksail"
     }
   ]

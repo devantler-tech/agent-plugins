@@ -1,8 +1,12 @@
 # Changelog — `agentic-engineering`
 
-## 7.10.14 — 2026-12-15
+## 7.10.15 — 2026-12-15
 
 **Fixed** — point the setup guide to the current Flux MCP installation instructions.
+
+## 7.10.14 — 2026-12-15
+
+**Fixed** — complete the Codex listing with a description, starter prompts, and an icon.
 
 ## 7.10.13 — 2026-12-15
 

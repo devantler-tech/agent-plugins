@@ -90,12 +90,19 @@ Input version 1 is a JSON object:
 | Field | Contract |
 | --- | --- |
 | `version` | `1`; schema changes require a new version and preserved old series. |
-| `run` | Nonblank `id`, `instance`, `evidence`, and `scoringVersion`; `role` is `engineer` or `improver`; finite integer Unix-second `startedAt` and `endedAt` between 0 and 9007199254740991, inclusive (the exact JSON numeric range). Only completed runs. `scoringVersion` identifies the deployment's classification/measurement rubric, separately from the JSON schema version. Compare only compatible scoring definitions. |
+| `run` | See [run fields](#run-fields) |
 | `artifactsComplete` | Boolean: every artifact attributable to this run was enumerated. |
 | `artifacts` | Array of `{id, class, evidence}`; class is `easy`, `substantive`, or `unknown`. IDs identify artifacts, not observations. Repeated IDs may have different evidence pointers but must agree on class. |
 | `selectionsComplete` | Boolean: every selection in this run was enumerated. False forbids a whole-run selection verdict even if individual observed selections are measurable. |
 | `selections` | Array of unique `{id, at, selectedId, selectedClass, evidence, candidatesComplete, candidates}` records. `at` is within the run; the class uses the same three values. |
 | `candidates` | Unique `{id, createdAt, actionable, startedByEnd, evidence}` records. Timestamps cannot follow selection. Both booleans also accept explicit `null` for unknown; missing keys are malformed. A complete census includes the selected item. |
+
+### Run fields
+
+Nonblank `id`, `instance`, `evidence`, and `scoringVersion`; `role` is `engineer` or `improver`; finite
+integer Unix-second `startedAt` and `endedAt` between 0 and 9007199254740991, inclusive (the exact JSON
+numeric range). Only completed runs. `scoringVersion` identifies the deployment's classification/measurement
+rubric, separately from the JSON schema version. Compare only compatible scoring definitions.
 
 All IDs, instance names, rubric names and source pointers must be visibly exact strings: no control,
 separator or default-ignorable code points, leading/trailing whitespace, or repeated spaces. Ordinary

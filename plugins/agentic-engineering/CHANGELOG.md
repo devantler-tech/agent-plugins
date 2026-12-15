@@ -1,5 +1,10 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.13 — 2026-12-15
+
+**Fixed** — format authored reference tables and agent examples while preserving their
+instructions, command tokens, and third-party license text.
+
 ## 7.10.12 — 2026-12-15
 
 **Changed** — sync `stripe-best-practices` from `https://github.com/stripe/ai` at `refs/heads/main`.

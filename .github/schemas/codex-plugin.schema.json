@@ -94,7 +94,7 @@
     "httpsUrl": {
       "type": "string",
       "format": "uri",
-      "pattern": "^https://",
+      "pattern": "^https://(?:[^\\s:/?#@\\[\\]]+|\\[[^\\s\\[\\]/?#@]+\\])(?::[0-9]+)?(?:[/?#]|$)",
       "minLength": 1
     },
     "relativePath": {
@@ -217,10 +217,11 @@
           }
         },
         "supportURL": {
-          "type": "string",
-          "format": "uri",
-          "pattern": "^https://[^/@?#]+(?:[/?#]|$)",
-          "minLength": 1,
+          "allOf": [
+            {
+              "$ref": "#/definitions/httpsUrl"
+            }
+          ],
           "maxLength": 1024
         },
         "brandColorDark": {

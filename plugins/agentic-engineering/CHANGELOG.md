@@ -1,5 +1,9 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.14 — 2026-12-15
+
+**Changed** — reuse the same test helpers to read linked guidance in the survey and promotion checks.
+
 ## 7.10.13 — 2026-12-15
 
 **Fixed** — check tracked upstream PRs for maintainer requests on every engineer run, even when

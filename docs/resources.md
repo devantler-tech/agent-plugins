@@ -98,7 +98,7 @@ plugin starts it through its `scripts/flux-operator-mcp.sh` launcher, which sets
 `$HOME/.kube/config` when it is unset or empty. It can read every
 context in that kubeconfig, starting at the current one, because its read-only
 `set_kubeconfig_context` tool switches between them. See the
-[Flux MCP docs](https://fluxcd.control-plane.io/operator/mcp/) for read-only mode and remote
+[Flux MCP docs](https://fluxoperator.dev/docs/mcp/config/) for read-only mode and remote
 transport.
 
 `github` and `github-ghas-tools` are both GitHub's remote MCP server, so nothing needs installing:

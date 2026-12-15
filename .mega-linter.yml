@@ -1,3 +1,4 @@
+---
 # Source-only Bash libraries remain covered by syntax, formatting and duplication checks.
 ERROR_ON_MISSING_EXEC_BIT: true
 BASH_SHFMT_DISABLE_ERRORS: false
@@ -5,3 +6,15 @@ BASH_SHELLCHECK_FILE_EXTENSIONS: [".sh", ".bash", ".dash", ".ksh", ".shlib"]
 BASH_SHFMT_FILE_EXTENSIONS: [".sh", ".bash", ".dash", ".ksh", ".shlib"]
 BASH_SHFMT_ARGUMENTS: [-i, "2"]
 COPYPASTE_JSCPD_ARGUMENTS: --formats-exts bash:shlib
+
+SPELL_LYCHEE_ARGUMENTS:
+  # GitHub serves the Actions issuer metadata at its discovery endpoint.
+  - --remap
+  - >-
+    ^https://token\.actions\.githubusercontent\.com/?$
+    https://token.actions.githubusercontent.com/.well-known/openid-configuration
+  # The upstream CRD descriptions cite a proposal moved to the Kubernetes archive.
+  - --remap
+  - >-
+    ^https://github\.com/kubernetes/community/blob/master/contributors/design-proposals/api-machinery/api-group\.md$
+    https://github.com/kubernetes/design-proposals-archive/blob/acc25e14ca83dfda4f66d8cb1f1b491f26e78ffe/api-machinery/api-group.md

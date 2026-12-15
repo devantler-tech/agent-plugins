@@ -1,8 +1,13 @@
 # Changelog — `agentic-engineering`
 
-## 7.10.13 — 2026-12-15
+## 7.10.14 — 2026-12-15
 
 **Fixed** — point the setup guide to the current Flux MCP installation instructions.
+
+## 7.10.13 — 2026-12-15
+
+**Fixed** — check tracked upstream PRs for maintainer requests on every engineer run, even when
+the portfolio survey is skipped, and escalate unanswered feedback before it goes stale.
 
 ## 7.10.12 — 2026-12-15
 

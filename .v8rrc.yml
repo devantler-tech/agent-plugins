@@ -1,0 +1,5 @@
+customCatalog:
+  schemas:
+    - name: Codex plugin manifest
+      fileMatch: ["**/.codex-plugin/plugin.json"]
+      location: ./.github/schemas/codex-plugin.schema.json

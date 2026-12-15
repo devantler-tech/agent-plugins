@@ -1,5 +1,9 @@
 # Changelog — `ksail`
 
+## 1.0.5 — 2026-12-15
+
+**Fixed** — format the Codex manifest while retaining the support link and dark-theme color.
+
 ## 1.0.4 — 2026-12-15
 
 **Changed** — sync `ksail` from `https://github.com/devantler-tech/ksail` at `refs/tags/v7.218.4`.

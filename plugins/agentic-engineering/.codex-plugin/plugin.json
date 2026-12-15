@@ -1,7 +1,7 @@
 {
   "name": "agentic-engineering",
   "description": "The autonomous engineering system for repository portfolios and everything its agents need — engineer, read-only surveyor, meta-engineer and Flux troubleshooter agents; portfolio, product, spend and improvement workflows; GitHub, CodeRabbit review, security, library documentation, Go, Kubernetes, Flux, Talos, SvelteKit frontend, Stripe payments, engineering-practice, design, product-management, marketing, finance and productivity skills; and the MCP servers they use; configured by the consumer AGENTS.md",
-  "version": "7.10.12",
+  "version": "7.10.13",
   "author": {
     "name": "devantler-tech",
     "url": "https://github.com/devantler-tech"
@@ -49,9 +49,17 @@
   "apps": "./.app.json",
   "interface": {
     "displayName": "Agentic Engineering",
-    "shortDescription": "The engineering system and workspace toolbox for a portfolio of repositories",
+    "shortDescription": "Manage engineering portfolios",
     "developerName": "Devantler Tech",
     "category": "Coding",
-    "websiteURL": "https://github.com/devantler-tech/agent-plugins/tree/main/plugins/agentic-engineering"
+    "websiteURL": "https://github.com/devantler-tech/agent-plugins/tree/main/plugins/agentic-engineering",
+    "longDescription": "Maintain a portfolio of repositories with agents and skills for planning, code review, protected delivery, diagnostics, and improvement. Use the repository instructions to identify the products, validation steps, and actions the assistant is authorized to take.",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "defaultPrompt": [
+      "Review the open pull requests and identify which one is ready for its next delivery step",
+      "Review this repository change and report correctness and security findings with evidence"
+    ],
+    "composerIcon": "./.claude-plugin/icon.png",
+    "logo": "./.claude-plugin/icon.png"
   }
 }

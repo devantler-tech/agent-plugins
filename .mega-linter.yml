@@ -5,3 +5,12 @@ BASH_SHELLCHECK_FILE_EXTENSIONS: [".sh", ".bash", ".dash", ".ksh", ".shlib"]
 BASH_SHFMT_FILE_EXTENSIONS: [".sh", ".bash", ".dash", ".ksh", ".shlib"]
 BASH_SHFMT_ARGUMENTS: [-i, "2"]
 COPYPASTE_JSCPD_ARGUMENTS: --formats-exts bash:shlib
+
+# The full v8r pass tolerates JSON files with no catalog entry. Fail closed for Codex manifests,
+# which have a known local schema and must all be validated.
+JSON_V8R_PRE_COMMANDS:
+  - command: >-
+      v8r --no-ignore --schema .github/schemas/codex-plugin.schema.json
+      "plugins/*/.codex-plugin/plugin.json"
+    cwd: workspace
+    continue_if_failed: false

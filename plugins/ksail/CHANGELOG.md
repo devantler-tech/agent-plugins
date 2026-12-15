@@ -1,5 +1,9 @@
 # Changelog — `ksail`
 
+## 1.0.4 — 2026-12-15
+
+**Changed** — sync `ksail` from `https://github.com/devantler-tech/ksail` at `refs/tags/v7.218.4`.
+
 ## 1.0.3 — 2026-11-14
 
 **Changed** — remove the duplicate top-level `plugin.json`. Every supported tool reads

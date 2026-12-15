@@ -1,3 +1,4 @@
+---
 # Source-only Bash libraries remain covered by syntax, formatting and duplication checks.
 ERROR_ON_MISSING_EXEC_BIT: true
 BASH_SHFMT_DISABLE_ERRORS: false
@@ -14,3 +15,15 @@ JSON_V8R_PRE_COMMANDS:
       "plugins/*/.codex-plugin/plugin.json"
     cwd: workspace
     continue_if_failed: false
+
+SPELL_LYCHEE_ARGUMENTS:
+  # GitHub serves the Actions issuer metadata at its discovery endpoint.
+  - --remap
+  - >-
+    ^https://token\.actions\.githubusercontent\.com/?$
+    https://token.actions.githubusercontent.com/.well-known/openid-configuration
+  # The upstream CRD descriptions cite a proposal moved to the Kubernetes archive.
+  - --remap
+  - >-
+    ^https://github\.com/kubernetes/community/blob/master/contributors/design-proposals/api-machinery/api-group\.md$
+    https://github.com/kubernetes/design-proposals-archive/blob/acc25e14ca83dfda4f66d8cb1f1b491f26e78ffe/api-machinery/api-group.md

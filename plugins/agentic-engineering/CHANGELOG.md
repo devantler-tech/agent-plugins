@@ -1,9 +1,14 @@
 # Changelog — `agentic-engineering`
 
-## 7.10.13 — 2026-12-15
+## 7.10.14 — 2026-12-15
 
 **Fixed** — restore repository-wide Go linting for the standalone tools and close offline
 contract inputs before reporting validation errors.
+
+## 7.10.13 — 2026-12-15
+
+**Fixed** — check tracked upstream PRs for maintainer requests on every engineer run, even when
+the portfolio survey is skipped, and escalate unanswered feedback before it goes stale.
 
 ## 7.10.12 — 2026-12-15
 

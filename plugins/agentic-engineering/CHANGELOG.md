@@ -1,5 +1,9 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.13 — 2026-12-15
+
+**Fixed** — share fixture setup across the tests for assessment evidence timing and authority.
+
 ## 7.10.12 — 2026-12-15
 
 **Changed** — sync `stripe-best-practices` from `https://github.com/stripe/ai` at `refs/heads/main`.

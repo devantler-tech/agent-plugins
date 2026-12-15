@@ -1,5 +1,9 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.15 — 2026-12-15
+
+**Changed** — reuse the same test helpers to read linked guidance in the survey and promotion checks.
+
 ## 7.10.14 — 2026-12-15
 
 **Fixed** — complete the Codex listing with a description, starter prompts, and an icon.

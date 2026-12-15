@@ -1,5 +1,9 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.12 — 2026-12-15
+
+**Changed** — sync `stripe-best-practices` from `https://github.com/stripe/ai` at `refs/heads/main`.
+
 ## 7.10.11 — 2026-12-14
 
 **Changed** — `application-security`, authored in this marketplace at `e6504a91bcd8533433cedfad6ed8ee2dff30a14d`.

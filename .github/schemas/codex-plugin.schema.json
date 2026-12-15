@@ -114,20 +114,35 @@
     },
     "nonBlankText": {
       "type": "string",
-      "pattern": "\\S"
+      "pattern": "\\S",
+      "not": {
+        "pattern": "[\\u0000-\\u0009\\u000B\\u000C\\u000E-\\u001F\\u007F-\\u009F\\u2028\\u2029]|\\r(?!\\n)"
+      }
+    },
+    "singleLineText": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/nonBlankText"
+        },
+        {
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        }
+      ]
     },
     "defaultPrompt": {
       "description": "Starter prompt shown by Codex clients.",
       "oneOf": [
         {
-          "$ref": "#/definitions/nonBlankText"
+          "$ref": "#/definitions/singleLineText"
         },
         {
           "type": "array",
           "minItems": 1,
           "maxItems": 3,
           "items": {
-            "$ref": "#/definitions/nonBlankText"
+            "$ref": "#/definitions/singleLineText"
           }
         }
       ]
@@ -159,24 +174,24 @@
       "additionalProperties": false,
       "properties": {
         "displayName": {
-          "$ref": "#/definitions/nonBlankText"
+          "$ref": "#/definitions/singleLineText"
         },
         "shortDescription": {
-          "$ref": "#/definitions/nonBlankText"
+          "$ref": "#/definitions/singleLineText"
         },
         "longDescription": {
           "$ref": "#/definitions/nonBlankText"
         },
         "developerName": {
-          "$ref": "#/definitions/nonBlankText"
+          "$ref": "#/definitions/singleLineText"
         },
         "category": {
-          "$ref": "#/definitions/nonBlankText"
+          "$ref": "#/definitions/singleLineText"
         },
         "capabilities": {
           "type": "array",
           "items": {
-            "$ref": "#/definitions/nonBlankText"
+            "$ref": "#/definitions/singleLineText"
           }
         },
         "websiteURL": {

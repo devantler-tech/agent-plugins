@@ -6,7 +6,7 @@ location. Resolve those before acting; missing authority still blocks the depend
 
 The four-step pattern is understand the direction, grasp the current condition, establish the next
 target condition, then experiment toward it. See the primary
-[Improvement Kata introduction](https://public.websites.umich.edu/~jmondisa/TK/The_Improvement_Kata.html).
+[Improvement Kata handbook][improvement-kata].
 The evidence and safety gates below remain those of this skill and its consumer.
 
 ## One target, one obstacle, one experiment
@@ -101,3 +101,5 @@ Do not invent a parallel experiment lane, permanently exceed WIP, change configu
 reopen settled historical katas to manufacture activity. Explicit exceptions stay scoped and
 recorded. A small “stopped” or “learned no benefit” experiment is useful calibration; it is never
 counted as an improved engineer without a verified favorable outcome.
+
+[improvement-kata]: https://public.websites.umich.edu/jmondisa/TK/Handbook/Full_IK_Handbook_v32.0.pdf#page=47

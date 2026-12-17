@@ -1,5 +1,9 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.15 — 2026-12-17
+
+**Changed** — sync `stripe-best-practices` from `https://github.com/stripe/ai` at `refs/heads/main`.
+
 ## 7.10.14 — 2026-12-15
 
 **Fixed** — complete the Codex listing with a description, starter prompts, and an icon.

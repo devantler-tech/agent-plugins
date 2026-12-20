@@ -1,4 +1,6 @@
-### Tool maturation — bash → Go program → CLI
+# Code quality
+
+## Tool maturation — bash → Go program → CLI
 
 Use three distinct rungs: a small, simple **bash** job; a **repository-local Go program** when
 branching, error handling or reuse makes a script hard to maintain; and a **CLI product** when
@@ -23,7 +25,7 @@ issue tracker. Preserve behavior, compatibility and recovery; exercise the insta
 a real caller before claiming migration. A survey, suggested destination or new binary alone is
 not a completed migration, and none replaces the normal readiness or adoption gates.
 
-### Shared code — independent reuse before extraction
+## Shared code — independent reuse before extraction
 
 Extract a shared library only after **two independent products have an observed need for the
 same mechanism**. Similar-looking functions, several callers inside one product, generated

@@ -102,4 +102,4 @@ reopen settled historical katas to manufacture activity. Explicit exceptions sta
 recorded. A small “stopped” or “learned no benefit” experiment is useful calibration; it is never
 counted as an improved engineer without a verified favorable outcome.
 
-[improvement-kata]: https://public.websites.umich.edu/jmondisa/TK/Handbook/Full_IK_Handbook_v32.0.pdf#page=47
+[improvement-kata]: https://public.websites.umich.edu/jmondisa/TK/Handbook/About_the_IK.pdf#page=6

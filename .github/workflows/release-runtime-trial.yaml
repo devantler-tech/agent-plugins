@@ -1,0 +1,53 @@
+name: Agent Plugins Arm64 release runtime trial
+
+# Branch-only qualification for #819 with a read-only token.
+on:
+  push:
+    branches: [codex/release-please-runtime-trial-819]
+    paths:
+      - .github/workflows/release-runtime-trial.yaml
+
+permissions: {}
+
+jobs:
+  qualify:
+    name: Verify the pinned release runtimes on Arm64
+    if: github.repository == 'devantler-tech/agent-plugins' && github.ref == 'refs/heads/codex/release-please-runtime-trial-819'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Check out the pinned token action
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: octo-sts/action
+          ref: f603d3be9d8dd9871a265776e625a27b00effe05 # v1.1.1
+          path: token-action
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Verify the token action entrypoints on the native runtime
+        shell: bash
+        run: |
+          test "$(uname -m)" = aarch64
+          test "$(git -C token-action rev-parse HEAD)" = f603d3be9d8dd9871a265776e625a27b00effe05
+          node --check token-action/index.js
+          node --check token-action/post.js
+
+      - name: Load the pinned Release Please action without publication
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          token: ${{ github.token }}
+          skip-github-pull-request: true
+          skip-github-release: true

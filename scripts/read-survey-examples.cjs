@@ -1,4 +1,4 @@
-// Read the actual fenced GraphQL examples for the offline survey contract tests.
+// Read the packaged survey examples for the repository's offline contract tests.
 const fs = require("node:fs");
 const { Parser } = require("commonmark");
 

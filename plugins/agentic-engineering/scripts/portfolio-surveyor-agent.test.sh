@@ -58,7 +58,7 @@ grep -Fq '| any nonzero or unavailable native process status; or any other outpu
   <<<"$CI_STEP" ||
   fail 'nonzero or unavailable status and malformed or mixed output must fail closed as QUERY-UNKNOWN'
 
-SURVEY_EXAMPLES=$(node "$HERE/read-survey-examples.cjs" "$SURVEYOR") ||
+SURVEY_EXAMPLES=$(node "$HERE/../../../scripts/read-survey-examples.cjs" "$SURVEYOR") ||
   fail 'could not extract the prescribed survey queries'
 JQ_FILTER=$(jq -er '.dependency.filter' <<<"$SURVEY_EXAMPLES")
 

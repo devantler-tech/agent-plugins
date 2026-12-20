@@ -10,7 +10,8 @@ fail() {
   exit 1
 }
 
-SURVEY_EXAMPLES=$(node "$HERE/read-survey-examples.cjs" "$SURVEYOR") || fail 'could not read the survey examples'
+SURVEY_EXAMPLES=$(node "$HERE/../../../scripts/read-survey-examples.cjs" "$SURVEYOR") ||
+  fail 'could not read the survey examples'
 QUERY=$(jq -er '.association.query' <<<"$SURVEY_EXAMPLES")
 grep -Fq 'closedByPullRequestsReferences(includeClosedPrs:false,userLinkedOnly:false,first:1){totalCount}' <<<"$QUERY" ||
   fail 'the prescribed query must read the total of open linked pull requests'

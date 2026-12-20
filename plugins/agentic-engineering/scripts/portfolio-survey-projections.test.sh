@@ -4,7 +4,7 @@ set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-node "$here/read-survey-examples.cjs" "$here/../agents/portfolio-surveyor.agent.md" >"$work/examples.json"
+node "$here/../../../scripts/read-survey-examples.cjs" "$here/../agents/portfolio-surveyor.agent.md" >"$work/examples.json"
 jq -er '.census.filter' "$work/examples.json" >"$work/census.jq"
 for filter in association dependency; do
   jq -er --arg name "$filter" '.[$name].filter | gsub("<number>"; "42")' "$work/examples.json" >"$work/$filter.jq"

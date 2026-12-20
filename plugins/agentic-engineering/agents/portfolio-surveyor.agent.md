@@ -86,8 +86,7 @@ dimension** — report the gap, never guess a login, a prefix, a marker literal,
   is the reference shape; adapt its projected fields and fail-closed validation to the mandatory surface:
 
   ```sh
-  gh api graphql --paginate --slurp -f owner=<owner> -f name=<repo> \
-    -f query='
+  gh api graphql --paginate --slurp -f owner=<owner> -f name=<repo> -f query='
     query($owner:String!,$name:String!,$endCursor:String) {
       repository(owner:$owner,name:$name) {
         issues(states:OPEN,first:100,after:$endCursor) {
@@ -102,8 +101,7 @@ dimension** — report the gap, never guess a login, a prefix, a marker literal,
         }
       }
     }
-    ' |
-    jq -ce '
+    ' | jq -ce '
       def nonnegative_integer:
       if type== "number" then .>=0 and floor==. else false end;
       def nonempty_string:
@@ -807,9 +805,9 @@ server-side association and dependency summaries. Collect native open-PR closing
 regardless of PR author, without fetching any linked PR nodes:
 
 ```sh
-gh api graphql -F owner=<owner> -F name=<repo> -F number=<number> \
-  -f query='query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){issue(number:$number){number closedByPullRequestsReferences(includeClosedPrs:false,userLinkedOnly:false,first:1){totalCount}}}}' \
-  --jq '
+gh api graphql -F owner=<owner> -F name=<repo> -F number=<number> -f query='
+  query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){issue(number:$number){number closedByPullRequestsReferences(includeClosedPrs:false,userLinkedOnly:false,first:1){totalCount}}}}
+  ' --jq '
     def nonnegative_integer: if type== "number" then .>=0 and floor==. else false end;
     def graphql_complete: if type== "object" then ((has( "errors" )|not) or .errors==[]) else false end;
     if (graphql_complete|not) then error( "QUERY-UNKNOWN: open-PR association query failed" ) else
@@ -842,9 +840,9 @@ missing that census leaves the candidate's open-PR evidence unknown even when th
 Then read the dependency and sub-issue summaries and the label list in one query:
 
 ```sh
-gh api graphql -F owner=<owner> -F name=<repo> -F number=<number> \
-  -f query='query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){issue(number:$number){number issueDependenciesSummary{blockedBy totalBlockedBy} subIssuesSummary{total completed} labels(first:100){totalCount nodes{name}}}}}' \
-  --jq '
+gh api graphql -F owner=<owner> -F name=<repo> -F number=<number> -f query='
+  query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){issue(number:$number){number issueDependenciesSummary{blockedBy totalBlockedBy} subIssuesSummary{total completed} labels(first:100){totalCount nodes{name}}}}}
+  ' --jq '
     def nonnegative_integer: if type== "number" then .>=0 and floor==. else false end;
     def graphql_complete: if type== "object" then ((has( "errors" )|not) or .errors==[]) else false end;
     if (graphql_complete|not) then error( "QUERY-UNKNOWN: dependency query failed" ) else .data.repository.issue as

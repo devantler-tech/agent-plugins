@@ -4,22 +4,11 @@ set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-node - "$here/../agents/portfolio-surveyor.agent.md" "$work" <<'NODE'
-const fs = require("fs");
-const source = fs.readFileSync(process.argv[2], "utf8");
-const destination = process.argv[3];
-const lines = source.split("\n");
-const census = lines.find(line => line.includes("gh api graphql --paginate --slurp") && line.includes("nodes{number issueType"));
-const censusMatch = census && census.match(/\| jq -ce '(.*)'$/);
-if (!censusMatch) throw Error("actual census projection unavailable");
-fs.writeFileSync(destination + "/census.jq", censusMatch[1]);
-for (const [name, marker] of [["association","closedByPullRequestsReferences(includeClosedPrs"], ["dependency","issueDependenciesSummary{blockedBy"]]) {
- const start = lines.findIndex(line => line.includes(marker) && line.includes("-f query="));
- const match = start >= 0 && lines[start+1].match(/--jq '(.*)'$/);
- if (!match) throw Error("actual " + name + " projection unavailable");
- fs.writeFileSync(destination + "/" + name + ".jq", match[1].replaceAll("<number>", "42"));
-}
-NODE
+node "$here/read-survey-examples.cjs" "$here/../agents/portfolio-surveyor.agent.md" >"$work/examples.json"
+jq -er '.census.filter' "$work/examples.json" >"$work/census.jq"
+for filter in association dependency; do
+  jq -er --arg name "$filter" '.[$name].filter | gsub("<number>"; "42")' "$work/examples.json" >"$work/$filter.jq"
+done
 failed=0
 # Assert a complete verdict or a failed read with no apparently successful output.
 check() {

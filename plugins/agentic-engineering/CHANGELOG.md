@@ -1,9 +1,30 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.18 — 2026-12-20
+
+**Fixed** — format authored reference tables and agent examples. Package validation now checks
+the documented survey filters even when the examples span multiple lines.
+
+## 7.10.17 — 2026-12-19
+
+**Changed** — sync `stripe-best-practices` from `https://github.com/stripe/ai` at `refs/heads/main`.
+
+## 7.10.16 — 2026-12-18
+
+**Changed** — sync `stripe-best-practices` from `https://github.com/stripe/ai` at `refs/heads/main`.
+
+## 7.10.15 — 2026-12-17
+
+**Changed** — sync `stripe-best-practices` from `https://github.com/stripe/ai` at `refs/heads/main`.
+
+## 7.10.14 — 2026-12-15
+
+**Fixed** — complete the Codex listing with a description, starter prompts, and an icon.
+
 ## 7.10.13 — 2026-12-15
 
-**Fixed** — format authored reference tables and agent examples while preserving their
-instructions, command tokens, and third-party license text.
+**Fixed** — check tracked upstream PRs for maintainer requests on every engineer run, even when
+the portfolio survey is skipped, and escalate unanswered feedback before it goes stale.
 
 ## 7.10.12 — 2026-12-15
 

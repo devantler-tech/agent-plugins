@@ -58,10 +58,9 @@ grep -Fq '| any nonzero or unavailable native process status; or any other outpu
   <<<"$CI_STEP" ||
   fail 'nonzero or unavailable status and malformed or mixed output must fail closed as QUERY-UNKNOWN'
 
-JQ_FILTER=$(sed -n \
-  "/issueDependenciesSummary{blockedBy totalBlockedBy}/{n;s/^[[:space:]]*--jq '\\(.*\\)'$/\\1/p;}" \
-  "$SURVEYOR")
-[ -n "$JQ_FILTER" ] || fail 'could not extract the prescribed dependency jq filter'
+SURVEY_EXAMPLES=$(node "$HERE/read-survey-examples.cjs" "$SURVEYOR") ||
+  fail 'could not extract the prescribed survey queries'
+JQ_FILTER=$(jq -er '.dependency.filter' <<<"$SURVEY_EXAMPLES")
 
 # Fixtures written before the label read carry none. Give each a complete, empty label list so it
 # still exercises the field it was written for; the label cases below pass their own list untouched.
@@ -208,11 +207,12 @@ expect_unknown 'wrong-shaped open count' \
 expect_unknown 'open count exceeds total' \
   '{"data":{"repository":{"issue":{"number":3196,"issueDependenciesSummary":{"blockedBy":2,"totalBlockedBy":1}}}}}'
 
-# shellcheck disable=SC2016 # GraphQL variables are literal, not shell expansions.
-GRAPHQL_QUERY='query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){issue(number:$number){number issueDependenciesSummary{blockedBy totalBlockedBy} subIssuesSummary{total completed} labels(first:100){totalCount nodes{name}}}}}'
-GH_TELEMETRY=0 "$GUARD" --command \
-  "gh api graphql -F owner=devantler-tech -F name=platform -F number=3196 -f query='$GRAPHQL_QUERY' --jq '${JQ_FILTER//<number>/3196}'" \
-  >/dev/null || fail 'the prescribed dependency read is not admitted by the forge guard'
+DEPENDENCY_COMMAND=$(jq -er '.dependency.command' <<<"$SURVEY_EXAMPLES")
+DEPENDENCY_COMMAND=${DEPENDENCY_COMMAND/'<owner>'/devantler-tech}
+DEPENDENCY_COMMAND=${DEPENDENCY_COMMAND/'<repo>'/platform}
+DEPENDENCY_COMMAND=${DEPENDENCY_COMMAND//<number>/3196}
+GH_TELEMETRY=0 "$GUARD" --command "$DEPENDENCY_COMMAND" >/dev/null ||
+  fail 'the prescribed dependency read is not admitted by the forge guard'
 
 GH_TELEMETRY=0 "$GUARD" --command \
   "gh api repos/example/product/actions/runs/789/attempts/2/jobs --paginate --jq '.jobs[]|select(.conclusion as \$c|[\"failure\",\"timed_out\",\"startup_failure\"]|index(\$c))|[.id,.check_run_url]|@tsv'" \
@@ -241,17 +241,8 @@ if GH_TELEMETRY=0 "$GUARD" --command "$THREAD_COUNTER_COMMAND | cat" >/dev/null;
   fail 'the unresolved-thread counter was admitted inside a pipeline'
 fi
 
-ISSUE_AGGREGATION_COMMAND=$(grep -F \
-  'gh api graphql --paginate --slurp -f owner=<owner> -f name=<repo>' \
-  "$SURVEYOR" || true)
-[ -n "$ISSUE_AGGREGATION_COMMAND" ] ||
-  fail 'could not extract the prescribed issue aggregation command'
-grep -Fq " | jq -ce '" <<<"$ISSUE_AGGREGATION_COMMAND" ||
-  fail 'the paginated slurp must be reduced by exit-status-enforcing jq, not unsupported gh --jq'
-ISSUE_AGGREGATION_FILTER=$(printf '%s\n' "$ISSUE_AGGREGATION_COMMAND" |
-  sed "s/^.* | jq -ce '\(.*\)'$/\1/")
-[ -n "$ISSUE_AGGREGATION_FILTER" ] ||
-  fail 'could not extract the prescribed issue aggregation jq filter'
+ISSUE_AGGREGATION_COMMAND=$(jq -er '.census.command' <<<"$SURVEY_EXAMPLES")
+ISSUE_AGGREGATION_FILTER=$(jq -er '.census.filter' <<<"$SURVEY_EXAMPLES")
 
 ISSUE_PAGES='[{"data":{"repository":{"issues":{"totalCount":4,"nodes":[{"number":1,"issueType":{"name":"Bug"}},{"number":2,"issueType":null}],"pageInfo":{"hasNextPage":true,"endCursor":"first"}}}}},{"data":{"repository":{"issues":{"totalCount":4,"nodes":[{"number":3,"issueType":{"name":"Task"}},{"number":4,"issueType":{"name":"untyped"}}],"pageInfo":{"hasNextPage":false,"endCursor":"last"}}}}}]'
 ISSUE_SUMMARY=$(jq -c "$ISSUE_AGGREGATION_FILTER" <<<"$ISSUE_PAGES") ||

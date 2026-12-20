@@ -1,7 +1,7 @@
 {
   "name": "ksail",
   "description": "KSail CLI expertise and MCP server — create and operate Kubernetes clusters (Kind, K3d, Talos, vCluster, KWOK, EKS) and GitOps workloads declaratively",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "author": {
     "name": "devantler-tech",
     "url": "https://github.com/devantler-tech"
@@ -31,11 +31,7 @@
     "longDescription": "KSail is one CLI for creating and operating Kubernetes clusters and the GitOps workloads on them. This plugin teaches Codex to use it: scaffold a KSail project, create Kind, K3d, Talos, vCluster or KWOK clusters locally in Docker (Talos also on Hetzner and Omni), bootstrap Flux or ArgoCD, apply, validate and watch workloads, manage SOPS-encrypted secrets, and back up or restore cluster resources. It needs the ksail CLI on your PATH and, for local clusters, a running Docker daemon.",
     "developerName": "Devantler Tech",
     "category": "Developer Tools",
-    "capabilities": [
-      "Interactive",
-      "Read",
-      "Write"
-    ],
+    "capabilities": ["Interactive", "Read", "Write"],
     "websiteURL": "https://ksail.devantler.tech/",
     "supportURL": "https://github.com/devantler-tech/ksail/issues",
     "defaultPrompt": [

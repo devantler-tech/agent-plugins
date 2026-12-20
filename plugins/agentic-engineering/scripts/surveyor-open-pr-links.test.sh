@@ -10,11 +10,11 @@ fail() {
   exit 1
 }
 
-QUERY=$(sed -n "/closedByPullRequestsReferences(includeClosedPrs:false,userLinkedOnly:false,first:1){totalCount}/s/^[[:space:]]*-f query='\(.*\)' \\\\$/\1/p" "$SURVEYOR")
-FILTER=$(sed -n "/closedByPullRequestsReferences(includeClosedPrs:false,userLinkedOnly:false,first:1){totalCount}/{n;s/^[[:space:]]*--jq '\(.*\)'$/\1/p;}" "$SURVEYOR")
-if [ -z "$QUERY" ] || [ -z "$FILTER" ]; then
-  fail 'missing prescribed query or projection'
-fi
+SURVEY_EXAMPLES=$(node "$HERE/read-survey-examples.cjs" "$SURVEYOR") || fail 'could not read the survey examples'
+QUERY=$(jq -er '.association.query' <<<"$SURVEY_EXAMPLES")
+grep -Fq 'closedByPullRequestsReferences(includeClosedPrs:false,userLinkedOnly:false,first:1){totalCount}' <<<"$QUERY" ||
+  fail 'the prescribed query must read the total of open linked pull requests'
+FILTER=$(jq -er '.association.filter' <<<"$SURVEY_EXAMPLES")
 FILTER=${FILTER//<number>/165}
 
 VALID='{"data":{"repository":{"issue":{"number":165,"closedByPullRequestsReferences":{"totalCount":0}}}}}'
@@ -47,8 +47,11 @@ for mutation in \
   fi
 done
 
-GH_TELEMETRY=0 "$HERE/forge-readonly-guard.sh" --command \
-  "gh api graphql -F owner=devantler-tech -F name=agent-plugins -F number=165 -f query='$QUERY' --jq '$FILTER'" \
-  >/dev/null || fail 'prescribed read denied by the forge guard'
+COMMAND=$(jq -er '.association.command' <<<"$SURVEY_EXAMPLES")
+COMMAND=${COMMAND/'<owner>'/devantler-tech}
+COMMAND=${COMMAND/'<repo>'/agent-plugins}
+COMMAND=${COMMAND//<number>/165}
+GH_TELEMETRY=0 "$HERE/forge-readonly-guard.sh" --command "$COMMAND" >/dev/null ||
+  fail 'prescribed read denied by the forge guard'
 
 echo 'surveyor open PR links: PASS (3 counts, 14 invalid responses, guard admission)'

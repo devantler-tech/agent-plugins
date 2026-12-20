@@ -13,6 +13,7 @@ cat >"$work/lychee" <<'BASH'
 set -euo pipefail
 for argument in "$@"; do
   if [[ "$argument" == --dump ]]; then
+    printf '%s\n' "$@" >"$FIXTURE/discovery-arguments"
     cat "$FIXTURE/links"
     if [[ -f "$FIXTURE/discovery-warning" ]]; then printf '%s\n' '[WARN] missing input' >&2; fi
     exit 0
@@ -83,10 +84,15 @@ links=(
   https://mcp.context7.com/missing
 )
 printf '%s\n' "${links[@]}" >"$work/links"
-bash "$check" --format detailed example.md >"$work/output"
+remap='^https://example\.com/$ https://example.net/'
+bash "$check" --format detailed --remap "$remap" example.md >"$work/output"
 grep -qx 'Verified 3 MCP transports.' "$work/output"
 test "$(wc -l <"$TRACE" | tr -d '[:space:]')" = 3
 grep -qxF 'example.md' "$work/final-arguments"
+for arguments in "$work/discovery-arguments" "$work/final-arguments"; do
+  grep -qxF -- --remap "$arguments"
+  grep -qxF "$remap" "$arguments"
+done
 grep -qxF '^https://mcp\.context7\.com/mcp$' "$work/final-arguments"
 if grep -qF '/missing' "$work/final-arguments"; then exit 1; fi
 

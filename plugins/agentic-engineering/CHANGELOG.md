@@ -1,5 +1,10 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.19 — 2026-12-21
+
+**Fixed** — restore repository-wide Go linting for the standalone tools and close offline
+contract inputs before reporting validation errors.
+
 ## 7.10.18 — 2026-12-20
 
 **Fixed** — format authored reference tables and agent examples. Package validation now checks

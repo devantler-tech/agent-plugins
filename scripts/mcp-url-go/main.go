@@ -36,27 +36,30 @@ func templateURL(raw string) (string, bool) {
 			return "", false
 		}
 		for i, c := range name {
-			if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c == '_' || i > 0 && c >= '0' && c <= '9') {
+			letter := c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
+			digitSuffix := i > 0 && c >= '0' && c <= '9'
+			if !letter && c != '_' && !digitSuffix {
 				return "", false
 			}
 		}
 		rest := raw[end+1:]
-		if hasDefault {
+		switch {
+		case hasDefault:
 			if strings.Contains(fallback, "${") {
 				return "", false
 			}
 			result.WriteString(fallback)
-		} else if result.Len() == 0 && strings.HasPrefix(rest, "://") {
+		case result.Len() == 0 && strings.HasPrefix(rest, "://"):
 			result.WriteString("https")
-		} else if result.Len() == 0 {
+		case result.Len() == 0:
 			result.WriteString("https://example.invalid")
-		} else if strings.HasSuffix(result.String(), "[") && (strings.HasPrefix(rest, "]") || strings.HasPrefix(rest, "%25")) {
+		case strings.HasSuffix(result.String(), "[") && (strings.HasPrefix(rest, "]") || strings.HasPrefix(rest, "%25")):
 			// A whole bracketed host needs an IPv6 witness, not a hostname.
 			result.WriteString("::1")
-		} else if strings.HasSuffix(result.String(), "%") {
+		case strings.HasSuffix(result.String(), "%"):
 			// A template can supply both hexadecimal digits of an escape.
 			result.WriteString("00")
-		} else {
+		default:
 			// A number is valid in hostname, port, userinfo, path and query positions.
 			result.WriteString("1")
 		}

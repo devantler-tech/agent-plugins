@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://json.schemastore.org/codex-plugin-manifest.json",
-  "$comment": "Sources: https://github.com/openai/codex/blob/main/codex-rs/plugin/src/manifest.rs and https://github.com/openai/codex/blob/main/codex-rs/skills/src/assets/samples/plugin-creator/scripts/validate_plugin.py Adapted by Devantler Tech. See the accompanying license and attribution.",
+  "$comment": "Sources: https://github.com/openai/codex/blob/f6500886b732ac5e9d90988f9d02ca4b24bf5036/codex-rs/plugin/src/manifest.rs and https://github.com/openai/codex/blob/f6500886b732ac5e9d90988f9d02ca4b24bf5036/codex-rs/skills/src/assets/samples/plugin-creator/scripts/validate_plugin.py Adapted by Devantler Tech. See the accompanying license and attribution.",
   "title": "Codex plugin manifest",
   "description": "Manifest for an OpenAI Codex plugin.",
   "type": "object",

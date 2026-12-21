@@ -16,8 +16,16 @@ why. Read the article itself before relying on a summary; the links are in
 | Consent, when it is the basis | Freely given, specific, informed and unambiguous; provable; as easy to withdraw as to give (Art. 4(11), Art. 7) | Store when and how consent was given, and to which text |
 | Minimisation | Only data that the purpose needs (Art. 5(1)(c)) | Remove optional fields that nobody can explain. Free-text fields attract data nobody asked for |
 | Retention | Kept no longer than the purpose needs (Art. 5(1)(e)) | A period for every field, chosen by the accountable person, and a job that enforces it. The law sets no general number of months |
-| Protected groups | Health, ethnicity, political opinions, beliefs, union membership, genetic and biometric data, sex life and orientation may be processed only when **both** hold: a legal basis under Art. 6, and one of the conditions in Art. 9(2). The conditions include the person's explicit consent (a), duties under employment law (b), vital interests (c), data the person has plainly made public (e), legal claims (f), and care by a health professional bound by secrecy (h). Criminal-offence data has its own rule (Art. 10) | Do not collect them by accident: a "notes" field on a booking form will receive health data. To collect them on purpose is a decision for the accountable person: for a small business the workable condition is usually explicit consent, given for that purpose and recorded |
+| Protected groups | See [law for protected groups](#law-for-protected-groups) | Do not collect them by accident: a "notes" field on a booking form will receive health data. To collect them on purpose is a decision for the accountable person: for a small business the workable condition is usually explicit consent, given for that purpose and recorded |
 | Accountability | The controller must be able to show that the principles are met (Art. 5(2)) | Keep the decisions with the change that made them |
+
+### Law for protected groups
+
+Health, ethnicity, political opinions, beliefs, union membership, genetic and biometric data, sex life and
+orientation may be processed only when **both** hold: a legal basis under Art. 6, and one of the conditions in
+Art. 9(2). The conditions include the person's explicit consent (a), duties under employment law (b), vital
+interests (c), data the person has plainly made public (e), legal claims (f), and care by a health
+professional bound by secrecy (h). Criminal-offence data has its own rule (Art. 10)
 
 ## Roles and recipients
 
@@ -43,9 +51,15 @@ why. Read the article itself before relying on a summary; the links are in
 | --- | --- | --- |
 | By design and by default | Build the principles into the design, and by default process only what each purpose needs (Art. 25) | Optional collection is off until the person switches it on |
 | Security | Measures appropriate to the risk. The regulation names pseudonymisation and encryption as examples and fixes no algorithm (Art. 32) | Encrypt in transit and at rest, limit who can read, log access to sensitive records. Use `application-security` for access rules |
-| Impact assessment | Required before processing that is likely to result in a high risk (Art. 35(1)), in particular large-scale use of protected groups, systematic evaluation of people with significant effects, and large-scale monitoring of public places (Art. 35(3)) | Screen every new processing with the questions below. Two or more hits: an assessment is normally needed. National authorities also publish lists of processing that always needs one: read the list for your country at its source |
+| Impact assessment | See [when an impact assessment is required](#when-an-impact-assessment-is-required) | Screen every new processing with the questions below. Two or more hits: an assessment is normally needed. National authorities also publish lists of processing that always needs one: read the list for your country at its source |
 | Prior consultation | When an assessment shows that the risk stays high even with the planned measures, the controller consults the supervisory authority before the processing starts (Art. 36) | Treat "high risk remains" as a stop, not as a note in the assessment |
 | Data protection officer | Required for public bodies and for core activities of large-scale monitoring or large-scale use of protected groups (Art. 37) | If one exists, involve them at design, not at release |
+
+### When an impact assessment is required
+
+Required before processing that is likely to result in a high risk (Art. 35(1)), in particular large-scale use
+of protected groups, systematic evaluation of people with significant effects, and large-scale monitoring of
+public places (Art. 35(3))
 
 ### Screening for an impact assessment
 

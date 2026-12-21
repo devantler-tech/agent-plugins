@@ -6,6 +6,10 @@ name: MegaLinter baseline on main
 
 permissions: {}
 
+concurrency:
+  group: megalinter-baseline-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
 jobs:
   verify-main:
     name: Require protected main
@@ -33,7 +37,8 @@ jobs:
     needs: verify-main
     permissions:
       contents: read
-    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@094b927cac6173dc205429ec63a047fb18fa6bf9 # v26.12.14
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@522cfa68494b1276acaf866f38f285ca1ead4e02 # v26.12.16
     with:
       catalogue-fixture: false
       flavor: go
+      validate-workflow-queues: true

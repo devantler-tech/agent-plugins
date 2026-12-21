@@ -1,5 +1,9 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.20 — 2026-12-21
+
+**Changed** — reuse the same test helpers to read linked guidance in the survey and promotion checks.
+
 ## 7.10.19 — 2026-12-21
 
 **Fixed** — restore repository-wide Go linting for the standalone tools and close offline

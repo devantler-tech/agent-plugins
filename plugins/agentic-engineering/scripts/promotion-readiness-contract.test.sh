@@ -7,6 +7,8 @@
 set -Eeuo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../skills" && pwd)"
+# shellcheck source=plugins/agentic-engineering/scripts/contract-test.shlib
+source "$repo_root/../scripts/contract-test.shlib"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
@@ -15,13 +17,6 @@ session_contract="immediately before self-promotion, re-read the current head an
 trusted_merge_contract="immediately before every merge in this path, re-read the current head and revalidate genuine readiness; abort if any condition changed."
 partial_shorthand="genuine readiness (programmatically tested + green review at the current head + tried and evaluated as a user)"
 resume_pentad_contract="the complete hygiene pentad, not an abbreviation of it: failing required checks, unresolved review threads, non-thread review findings, a conflict with or lag behind the base, any pre-merge quality checks the review tooling publishes separately from ci, and a missing or stale current-head green review."
-
-normalize() {
-  LC_ALL=C tr '\n' ' ' <"$1" |
-    LC_ALL=C tr '[:upper:]' '[:lower:]' |
-    LC_ALL=C tr -d '*' |
-    LC_ALL=C sed -E 's/[[:space:]]+/ /g'
-}
 
 check_readiness_contract() { # skill
   local flat
@@ -107,23 +102,6 @@ check_resume_pentad_contract() { # skill
 # in references/. Check the text an agent reads by following those links: the skill with each
 # reference inserted after the first line that links it. A dropped link or an emptied reference
 # removes that text, so its checks fail closed.
-linked_skill() { # skill-dir output reference...
-  local dir="$1" out="$2"
-  shift 2
-  LC_ALL=C awk -v dir="$dir" -v refs="$*" '
-    BEGIN { n = split(refs, ref, " ") }
-    {
-      print
-      for (i = 1; i <= n; i++) {
-        if (!done[i] && index($0, "](" ref[i] ")")) {
-          while ((getline line < (dir "/" ref[i])) > 0) print line
-          close(dir "/" ref[i])
-          done[i] = 1
-        }
-      }
-    }
-  ' "$dir/SKILL.md" >"$out"
-}
 maintenance_text="$tmp/portfolio-maintenance-linked.md"
 linked_skill "$repo_root/portfolio-maintenance" "$maintenance_text" \
   references/survey.md references/driving-prs.md

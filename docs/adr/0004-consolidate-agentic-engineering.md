@@ -45,7 +45,7 @@ isolation, memory, permissions, model policy, and fail-closed onboarding steps.
    plugin would keep two names alive and recreate the drift this decision removes. Existing consumers
    migrate their installation and any qualified agent references to `agentic-engineering`.
 5. **Ship a provider-neutral desired-state document.** The ancillary
-   `resources/provider-neutral.desired-state.json` is copy-pasteable into a new assistant. It directs
+   `resources/provider-neutral.desired-state.json` can be copied into a new assistant. It directs
    the runtime to reconcile its native plugin, roles, schedules, memory, permission, and model controls;
    it reports unsupported capabilities rather than inventing a weaker substitute. It carries separate
    thin prompts for the Automated AI Engineer and Agent Improver plugin entrypoints and for the

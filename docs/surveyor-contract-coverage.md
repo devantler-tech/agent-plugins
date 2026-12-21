@@ -40,39 +40,39 @@ consumer file cover its classifier, product cards, security surveyor, and deploy
 current plugin contract rather than importing a login, namespace, path, or retired spelling. No
 consumer overlay or test is removed by this suite.
 
-| Inventory | Source line | Assertion | Current coverage and owner |
-| --- | ---: | --- | --- |
-| O01 | 68 | Exact local programmed-bot classifier path | Consumer path; E01 pins a consumer-declared exact classifier and exit 0. |
-| O02 | 76 | Programmed-bot exemption digest state | E05; ordinary hygiene remains required. |
-| O03 | 80 | Botantler is only a classifier candidate | Consumer identity; E01/E04 pin successful classification and fail-closed errors. |
-| O04 | 82 | KSail App search identity | Consumer identity; A04 pins exact trusted-login matching. |
-| O05 | 84 | Complete current-head commit provenance | E02/E03 pin the full commits endpoint result and final-commit/head match. |
-| O06 | 96 | Cursor Automation trusted-author identity | Consumer grant and identity; A04 pins exact matching. |
-| O07 | 118 | Connector head match before recency | R06/R07. |
-| O08 | 120 | Same-head connector findings win | R08–R11 include the current explicit resolution/re-request exception. |
-| O09 | 122 | Abbreviated connector SHA is a head prefix | R02/R03/R12 include minimum length and backtick tolerance. |
-| O10 | 126 | Reject abbreviated/full-SHA equality | R02 positively requires prefix matching and forbids full-length equality. |
-| O11 | 131 | Well-formed nonmatching marker is stale | R04. |
-| O12 | 133 | Missing, malformed, or short marker is none | R05 replaces the weak single-word `absent,` check. |
-| O13 | 141 | Failed check-run is not findings | K02/K04 separate the title-based states. |
-| O14 | 143 | Failed check-run has an error state | K04 and D02 pin the error and signal grammar. |
-| O15 | 149 | Usage-limit signal is representable | D02/T03 pin the generic lane grammar and meaning; no fixed reviewer roster or occurrence count. |
-| O16 | 161 | Dependency automation short-circuits | A01/A02, conditional on the consuming contract's designation. |
-| O17 | 168 | Budget sampled at start and end | B01/B02 pin the timing and both budgets; no particular forge CLI is required. |
-| O18 | 170 | Budget digest grammar | D01 pins the current generic start/end spelling. |
-| O19 | 172 | Budget exhausted at start is explicit | B03. |
-| O20 | 174 | Every digest carries its budget | D04; B04 covers an unavailable probe. |
-| O21 | 176 | Exact Renovate identity | Consumer identity; A01 pins the declared exact identities. |
-| O22 | 178 | Exact Dependabot identity | Consumer identity; A01 pins the declared exact identities. |
-| O23 | 180 | No heavy automation-owned PR deepening | A02. |
-| O24 | 182 | Automation-owned PR does not count as fire | A03. |
-| O25 | 772 | All declared writer namespaces are scanned | C01; the actual namespace list stays in the consumer. |
-| O26 | 774 | Claim branch matches issue number across lanes | C01/C02/C05 include the issue suffix and takeover suffix. |
-| O27 | 776 | Claim scan is not assignee-gated | C03. |
-| O28 | 778 | Unassigned writer-lane claim is representable | D03/D07; C04/D08 additionally require the declared lease before using it as a skip. |
-| O29 | 188 | Maintenance skill declares compatibility overlay | Consumer loading contract; retained until consumer parity is proven. |
-| O30 | 190 | Maintenance skill instructs loading that overlay | Consumer loading contract; retained until consumer parity is proven. |
-| O31 | 192 | Maintenance skill must not forbid overlay loading | Consumer loading contract; retained until consumer parity is proven. |
+| Inventory | Source line | Assertion                                          | Current coverage and owner                                                                      |
+|-----------|------------:|----------------------------------------------------|-------------------------------------------------------------------------------------------------|
+| O01       |          68 | Exact local programmed-bot classifier path         | Consumer path; E01 pins a consumer-declared exact classifier and exit 0.                        |
+| O02       |          76 | Programmed-bot exemption digest state              | E05; ordinary hygiene remains required.                                                         |
+| O03       |          80 | Botantler is only a classifier candidate           | Consumer identity; E01/E04 pin successful classification and fail-closed errors.                |
+| O04       |          82 | KSail App search identity                          | Consumer identity; A04 pins exact trusted-login matching.                                       |
+| O05       |          84 | Complete current-head commit provenance            | E02/E03 pin the full commits endpoint result and final-commit/head match.                       |
+| O06       |          96 | Cursor Automation trusted-author identity          | Consumer grant and identity; A04 pins exact matching.                                           |
+| O07       |         118 | Connector head match before recency                | R06/R07.                                                                                        |
+| O08       |         120 | Same-head connector findings win                   | R08–R11 include the current explicit resolution/re-request exception.                           |
+| O09       |         122 | Abbreviated connector SHA is a head prefix         | R02/R03/R12 include minimum length and backtick tolerance.                                      |
+| O10       |         126 | Reject abbreviated/full-SHA equality               | R02 positively requires prefix matching and forbids full-length equality.                       |
+| O11       |         131 | Well-formed marker for a different commit is stale | R04.                                                                                            |
+| O12       |         133 | Missing, malformed, or short marker is none        | R05 replaces the weak single-word `absent,` check.                                              |
+| O13       |         141 | Failed check-run is not findings                   | K02/K04 separate the title-based states.                                                        |
+| O14       |         143 | Failed check-run has an error state                | K04 and D02 pin the error and signal grammar.                                                   |
+| O15       |         149 | Usage-limit signal is representable                | D02/T03 pin the generic lane grammar and meaning; no fixed reviewer roster or occurrence count. |
+| O16       |         161 | Dependency automation short-circuits               | A01/A02, conditional on the consuming contract's designation.                                   |
+| O17       |         168 | Budget sampled at start and end                    | B01/B02 pin the timing and both budgets; no particular forge CLI is required.                   |
+| O18       |         170 | Budget digest grammar                              | D01 pins the current generic start/end spelling.                                                |
+| O19       |         172 | Budget exhausted at start is explicit              | B03.                                                                                            |
+| O20       |         174 | Every digest carries its budget                    | D04; B04 covers an unavailable probe.                                                           |
+| O21       |         176 | Exact Renovate identity                            | Consumer identity; A01 pins the declared exact identities.                                      |
+| O22       |         178 | Exact Dependabot identity                          | Consumer identity; A01 pins the declared exact identities.                                      |
+| O23       |         180 | No heavy automation-owned PR deepening             | A02.                                                                                            |
+| O24       |         182 | Automation-owned PR does not count as fire         | A03.                                                                                            |
+| O25       |         772 | All declared writer namespaces are scanned         | C01; the actual namespace list stays in the consumer.                                           |
+| O26       |         774 | Claim branch matches issue number across lanes     | C01/C02/C05 include the issue suffix and takeover suffix.                                       |
+| O27       |         776 | Claim scan is not assignee-gated                   | C03.                                                                                            |
+| O28       |         778 | Unassigned writer-lane claim is representable      | D03/D07; C04/D08 additionally require the declared lease before using it as a skip.             |
+| O29       |         188 | Maintenance skill declares compatibility overlay   | Consumer loading contract; retained until consumer parity is proven.                            |
+| O30       |         190 | Maintenance skill instructs loading that overlay   | Consumer loading contract; retained until consumer parity is proven.                            |
+| O31       |         192 | Maintenance skill must not forbid overlay loading  | Consumer loading contract; retained until consumer parity is proven.                            |
 
 Additional generic coverage addresses the invariants explicitly named in #95 and their current
 semantics: H01 and H13–H17 pin that the unresolved-thread count comes only from the bundled helper,

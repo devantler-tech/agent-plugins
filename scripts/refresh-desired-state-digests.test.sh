@@ -31,9 +31,9 @@ ko() {
   fail=$((fail + 1))
 }
 
-tmproot=$(mktemp -d)
-trap 'rm -rf "$tmproot"' EXIT
-fresh() { mktemp -d "$tmproot/case.XXXXXX"; }
+tmp_root=$(mktemp -d)
+trap 'rm -rf "$tmp_root"' EXIT
+fresh() { mktemp -d "$tmp_root/case.XXXXXX"; }
 
 sha_norm() {
   LC_ALL=C PERL5OPT='' PERL_UNICODE='' PERLIO='' perl -C0 -pe \
@@ -145,7 +145,7 @@ if [ "$rc" -eq 0 ] && cmp -s "$d/first.json" "$d/plugins/alpha/resources/provide
 else ko "a second run over a current tree writes nothing (rc=$rc)"; fi
 
 # Only the digest values may move: a generator that reformatted the document would make
-# every sync PR an unreviewable whole-file diff.
+# every sync PR a whole-file diff that is hard to review.
 d=$(fresh)
 make_fixture "$d"
 cp "$d/plugins/alpha/resources/provider-neutral.desired-state.json" "$d/before.json"
@@ -220,11 +220,11 @@ else ko "a runtime asset with a digest but no path fails closed (rc=$rc)"; fi
 # A missing hasher is an environment failure (exit 2), not a claim that a present file is absent.
 d=$(fresh)
 make_fixture "$d"
-mkdir -p "$d/onlybin"
+mkdir -p "$d/limited_bin"
 for t in bash env jq perl awk find sort cmp dirname; do
-  real=$(command -v "$t" 2>/dev/null) && ln -sf "$real" "$d/onlybin/$t"
+  real=$(command -v "$t" 2>/dev/null) && ln -sf "$real" "$d/limited_bin/$t"
 done
-(cd "$d" && PATH="$d/onlybin" "$REFRESH" >"$d/out" 2>&1)
+(cd "$d" && PATH="$d/limited_bin" "$REFRESH" >"$d/out" 2>&1)
 rc=$?
 if [ "$rc" -eq 2 ] && grep -q 'no SHA-256 program found' "$d/out"; then
   ok "no sha256sum and no shasum exits 2, not a bogus missing-file exit 1"

@@ -151,7 +151,7 @@ d=$(fresh)
 make_plugin "$d" alpha "1.0.0" "edited body"
 make_plugin "$d" beta "1.0.0" "edited body"
 commit_all "$d" "two plugins, no bumps"
-check_fail "a second unbumped plugin is also reported" \
+check_fail "a second plugin without a version bump is also reported" \
   "beta: shipped content changed but the version is still 1.0.0" "$d"
 
 # Bumping one plugin must not excuse the other.
@@ -160,7 +160,7 @@ make_plugin "$d" alpha "1.0.0" "edited body"
 set_version "$d" alpha "1.0.1"
 make_plugin "$d" beta "1.0.0" "edited body"
 commit_all "$d" "one bumped, one not"
-check_fail "an unbumped plugin fails even when a sibling bumped" \
+check_fail "a plugin without a version bump fails even when a sibling bumps" \
   "beta: shipped content changed but the version is still 1.0.0" "$d"
 
 # --- fail-closed on an unusable base ---

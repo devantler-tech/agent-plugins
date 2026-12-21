@@ -1,5 +1,9 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.22 — 2026-12-21
+
+**Changed** — sync `find-skills` from `https://github.com/vercel-labs/skills` at `refs/tags/v1.12.1`.
+
 ## 7.10.21 — 2026-12-21
 
 **Fixed** — share fixture setup across the tests for assessment evidence timing and authority.

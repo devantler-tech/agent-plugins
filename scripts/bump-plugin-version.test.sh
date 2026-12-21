@@ -269,7 +269,7 @@ else ko "a bad later plugin prevents every manifest write (rc=$rc)"; fi
 with_codex() {
   local root=$1
   mkdir -p "$root/plugins/alpha/.codex-plugin"
-  jq '. + {skills: "./skills/"}' "$root/plugins/alpha/.claude-plugin/plugin.json" >"$root/plugins/alpha/.codex-plugin/plugin.json"
+  jq '. + {skills: "./skills/", interface: {capabilities: ["Interactive", "Read", "Write"]}}' "$root/plugins/alpha/.claude-plugin/plugin.json" >"$root/plugins/alpha/.codex-plugin/plugin.json"
 }
 d=$(fresh)
 with_codex "$d"
@@ -278,6 +278,10 @@ expect_all "a Codex manifest is bumped with the others" "$d" alpha "1.3.0"
 if jq -e '.skills == "./skills/"' "$d/plugins/alpha/.codex-plugin/plugin.json" >/dev/null; then
   ok "the Codex manifest keeps its own fields"
 else ko "the Codex manifest keeps its own fields"; fi
+if "$SCRIPT_DIR/../node_modules/.bin/prettier" --check --no-config --no-editorconfig --ignore-path /dev/null \
+  "$d/plugins/alpha/.codex-plugin/plugin.json" "$d/plugins/alpha/.claude-plugin/plugin.json" "$d/.claude-plugin/marketplace.json" >/dev/null; then
+  ok "version bumps keep all three manifest files formatted"
+else ko "version bumps keep all three manifest files formatted"; fi
 
 d=$(fresh)
 with_codex "$d"

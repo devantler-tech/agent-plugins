@@ -61,7 +61,7 @@ for tool in gate writer; do
   git -C "$d" replace HEAD "$replacement"
   "run_$tool"
   if [[ $tool == gate ]]; then
-    label='replacement objects cannot hide an unbumped change'
+    label='replacement objects cannot hide a change without a version bump'
     check test "$rc" -ne 0
   else
     label='writer bumps original committed content despite replacement objects'

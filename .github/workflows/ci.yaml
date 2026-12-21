@@ -121,8 +121,8 @@ jobs:
       - name: 🧪 Self-test the version-bump tools
         # Proves check-plugin-version-bump.sh PASSES what it must not block (a bumped
         # plugin, a new plugin, a deleted plugin, an unrelated change) and FAILS every
-        # drift it exists to catch — including a second unbumped plugin in the same
-        # change, which an early-exit refactor would silently hide.
+        # drift it exists to catch. That includes a second plugin without a version bump,
+        # which an early exit would hide.
         # Run every suite even when the first fails, retaining a failed job result.
         # This exposes guard and updater regressions together without masking either.
         run: |

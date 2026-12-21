@@ -201,7 +201,7 @@ recorded in [`resources/THIRD-PARTY-NOTICES.md`](resources/THIRD-PARTY-NOTICES.m
 | `aws-knowledge` | AWS's hosted knowledge server: AWS documentation, regional availability and AWS's own guidance, read-only | Nothing; it works without an AWS account |
 | `cloudflare-docs` | Cloudflare's hosted documentation search: DNS, certificates, R2 and the rest of Cloudflare, read-only | Nothing; it is public |
 | `context7` | Upstash's Context7: current documentation and code examples for libraries and frameworks, read-only | Nothing; it works without an account |
-| `coroot` | Your own Coroot instance's MCP endpoint: application topology, alerts, incidents, traces, metrics and logs; a Viewer key cannot resolve alerts, and in the Enterprise Edition its one write saves an investigation onto an incident | `COROOT_URL` in your environment, plus the pinned address and a service-account API key in the plugin data directory, below |
+| `coroot` | Your own Coroot instance's MCP endpoint: application topology, alerts, incidents, traces, metrics and logs; a Viewer key cannot resolve alerts, and in the Enterprise Edition its one write saves an investigation onto an incident | A Viewer service-account key and the client configuration below |
 | `flux-operator-mcp` | A live cluster's Flux resources, read-only, for `gitops-cluster-debug` and `flux-troubleshooter` | The [`flux-operator-mcp`](https://fluxcd.control-plane.io/operator/mcp/) binary, a POSIX `sh`, and cluster access through `KUBECONFIG` or `~/.kube/config` |
 | `github` | GitHub's everyday tools: repositories, issues, pull requests, Actions, labels and projects, read, and issue, label, comment, branch, new pull request and project writes; merging, pull request edits, reviews, repository creation and deletion, file writes and workflow runs are excluded | A GitHub sign-in, below |
 | `github-ghas-tools` | GitHub's read-only security tools | A GitHub sign-in, below |
@@ -246,6 +246,29 @@ use it in Claude Code:
    certificates. It accepts only an `https://` address whose host is an ASCII DNS name or IPv4
    address, or plain `http://` to `localhost`, `127.0.0.1` or `[::1]`, for example through a port
    forward, and never falls back to anything else.
+
+For local Codex 0.174.0 or later, have the desktop credential provider inject its approved Coroot
+Viewer key as `COROOT_CODEX_VIEWER_KEY` when it starts Codex. In Codex's user or administrator
+configuration, keep the exact HTTPS MCP URL, the installed helper's absolute path and the
+environment grant together in one entry.
+
+```toml
+[mcp_servers.coroot]
+url = "https://coroot.example.test/mcp"
+http_headers_helper = "/absolute/path/to/coroot-codex-headers.sh"
+http_headers_helper_env_vars = ["COROOT_CODEX_VIEWER_KEY"]
+enabled_tools = ["list_projects", "list_metric_names", "query_metrics"]
+
+[shell_environment_policy.filters]
+COROOT_CODEX_VIEWER_KEY = "exclude"
+```
+
+Codex drops the environment grant when a higher-priority configuration sets the URL, helper
+or grant. Keep the executable in a trusted, runtime-managed location and preserve the existing
+shell environment filters when adding the key exclusion. On the first fresh
+start, use `list_projects` and an approved historical aggregate through `query_metrics`. Verify
+the role and write denial through the server's protected acceptance check. Repeat the read after
+a runtime restart. [Codex MCP configuration](https://learn.chatgpt.com/docs/extend/mcp)
 
 Until all three are set, Claude Code shows a missing-variable warning or a failed connection for
 `coroot` and the rest keep working. If the connection fails with "Dynamic Client Registration

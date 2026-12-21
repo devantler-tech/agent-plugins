@@ -1,5 +1,10 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.20 — 2026-12-21
+
+**Fixed** — local Codex can authenticate to Coroot with a managed Viewer key and restrict its tools
+to historical metrics.
+
 ## 7.10.19 — 2026-12-21
 
 **Fixed** — restore repository-wide Go linting for the standalone tools and close offline

@@ -136,7 +136,7 @@ func TestAssess(t *testing.T) {
 			nested(m, "request")["currentRevision"] = strings.Repeat("5", 64)
 		}},
 
-		{"complete", "RECOMMEND_CANDIDATE", func(m map[string]any) {}},
+		{"complete", "RECOMMEND_CANDIDATE", func(map[string]any) {}},
 		{"disabled", "RETAIN_DEFAULT", func(m map[string]any) { nested(m, "contract")["enabled"] = false }},
 		{"agent owner", "INVALID", func(m map[string]any) { nested(m, "contract", "owner")["kind"] = "agent" }},
 		{"missing protected domain", "INVALID", func(m map[string]any) { nested(m, "contract")["protected"] = []any{"security"} }},
@@ -230,7 +230,7 @@ func TestBoundRecommendations(t *testing.T) {
 		name, status, revision string
 		change                 func(map[string]any)
 	}{
-		{"distinct stage records", "RECOMMEND_CANDIDATE", candidate, func(m map[string]any) {}},
+		{"distinct stage records", "RECOMMEND_CANDIDATE", candidate, func(map[string]any) {}},
 		{"reused stage record", "INVALID", "", func(m map[string]any) {
 			for _, e := range nested(m, "observation", "proof")["evidence"].([]any) {
 				e.(map[string]any)["record"] = "artifact://one-report"

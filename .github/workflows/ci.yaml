@@ -28,7 +28,7 @@ permissions: {}
 jobs:
   validate-manifests:
     name: Validate manifests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
     steps:
@@ -62,7 +62,7 @@ jobs:
 
   lint-scripts:
     name: Lint scripts
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
     steps:
@@ -169,9 +169,9 @@ jobs:
       - name: 🧪 Verify signed skill metadata publication
         run: bash scripts/publish-skill-metadata.test.sh
 
-  test-packages:
-    name: Test packaged resources
-    runs-on: ubuntu-latest
+  test-manifest-guard:
+    name: Test manifest guard
+    runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
     steps:
@@ -201,6 +201,31 @@ jobs:
         # a refactor that silently weakens a check is caught here — not by a broken
         # plugin reaching consumers. Self-contained: throwaway fixtures, no network.
         run: ./scripts/validate-manifests.test.sh
+
+  test-packages:
+    name: Test packaged resources
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+    steps:
+      - name: 📄 Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: 🔧 Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24"
+
+      - name: 📦 Install the locked Markdown parser
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: 🔧 Set up the minimum supported Go toolchain
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: "1.22.12"
+          cache: false
 
       - name: 🧪 Verify bundled MCP configuration boundaries
         run: bash scripts/mcp-boundaries.test.sh
@@ -259,6 +284,31 @@ jobs:
         # where definitions are authored and synced skills arrive, before any consumer pins it.
         run: ./scripts/guard-gh-json-fields.sh
 
+  test-bundled-helpers:
+    name: Test bundled helpers
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+    steps:
+      - name: 📄 Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: 🔧 Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24"
+
+      - name: 📦 Install the locked Markdown parser
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: 🔧 Set up the minimum supported Go toolchain
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: "1.22.12"
+          cache: false
+
       - name: 🧪 Self-test bundled helper scripts
         # Runs every hermetic *.test.sh bundled with a plugin — beside a skill
         # (plugins/*/skills/*/scripts/) or serving the plugin's agents
@@ -299,7 +349,7 @@ jobs:
 
   check-version-bump:
     name: Check version bump
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
     steps:
@@ -338,7 +388,7 @@ jobs:
 
   check-bundled-skill-edits:
     name: Check bundled skill edits
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     # 🔴 PULL REQUESTS ONLY. On a push to main there is no PR context — `head_ref` and
     # `pull_request.user.login` are both empty — but `github.event.before` IS populated,
     # so a base-only skip does NOT fire and the guard reaches its missing-context check
@@ -401,7 +451,7 @@ jobs:
 
   validate-spec:
     name: Validate skill specs
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
     steps:
@@ -460,11 +510,11 @@ jobs:
     name: Retired repository links
     permissions:
       contents: read
-    uses: devantler-tech/.github/.github/workflows/validate-retired-repo-links.yaml@b243f5905a88d0ba9abb5f0c37ee3d880926f6aa # v23.16.0
+    uses: devantler-tech/.github/.github/workflows/validate-retired-repo-links.yaml@89080307ad265dd63f46379d532332efe3549144 # v26.16.6
 
   ci-required-checks:
     name: CI - Required Checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     permissions:
       actions: read
     timeout-minutes: 5
@@ -473,7 +523,9 @@ jobs:
         retired-repo-links,
         validate-manifests,
         lint-scripts,
+        test-manifest-guard,
         test-packages,
+        test-bundled-helpers,
         check-version-bump,
         check-bundled-skill-edits,
         validate-spec,
@@ -487,7 +539,9 @@ jobs:
             ${{ needs.retired-repo-links.result }}
             ${{ needs.validate-manifests.result }}
             ${{ needs.lint-scripts.result }}
+            ${{ needs.test-manifest-guard.result }}
             ${{ needs.test-packages.result }}
+            ${{ needs.test-bundled-helpers.result }}
             ${{ needs.check-version-bump.result }}
             ${{ needs.check-bundled-skill-edits.result }}
             ${{ needs.validate-spec.result }}

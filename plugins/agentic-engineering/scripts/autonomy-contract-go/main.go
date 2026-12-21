@@ -435,49 +435,54 @@ func assess(in Input, now time.Time) Result {
 }
 
 func main() {
+	os.Exit(run(os.Args[1:]))
+}
+
+func run(args []string) int {
 	flags := flag.NewFlagSet("assess-autonomy", flag.ContinueOnError)
 	path := flags.String("contract", "", "one offline JSON input")
 	nowRaw := flags.String("now", "", "explicit UTC assessment time")
 	seen := map[string]bool{}
-	for _, arg := range os.Args[1:] {
+	for _, arg := range args {
 		if strings.HasPrefix(arg, "-") && !strings.HasPrefix(arg, "--") {
 			fmt.Fprintln(os.Stderr, "single-dash selectors are not supported")
-			os.Exit(2)
+			return 2
 		}
 		if strings.HasPrefix(arg, "--") {
 			key := strings.SplitN(arg, "=", 2)[0]
 			if seen[key] {
 				fmt.Fprintln(os.Stderr, "duplicate selector")
-				os.Exit(2)
+				return 2
 			}
 			seen[key] = true
 		}
 	}
-	if err := flags.Parse(os.Args[1:]); err != nil || flags.NArg() != 0 || *path == "" {
-		os.Exit(2)
+	if err := flags.Parse(args); err != nil || flags.NArg() != 0 || *path == "" {
+		return 2
 	}
 	now, ok := stamp(*nowRaw)
 	if !ok {
 		fmt.Fprintln(os.Stderr, "--now must be an exact UTC timestamp")
-		os.Exit(2)
+		return 2
 	}
 	f, err := os.Open(*path)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "contract could not be opened")
-		os.Exit(2)
+		return 2
 	}
 	defer f.Close()
 	in, err := decode(f)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "invalid offline contract:", err)
-		os.Exit(2)
+		return 2
 	}
 	result := assess(in, now)
 	if result.Status == "INVALID" {
 		fmt.Fprintln(os.Stderr, "invalid offline contract:", strings.Join(result.Reasons, "; "))
-		os.Exit(2)
+		return 2
 	}
 	if err = json.NewEncoder(os.Stdout).Encode(result); err != nil {
-		os.Exit(2)
+		return 2
 	}
+	return 0
 }

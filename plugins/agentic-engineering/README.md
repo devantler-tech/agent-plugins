@@ -623,7 +623,12 @@ surveyor-scoped read-only path. The wiring being consumer-side is a statement ab
 owns the mechanism* — it is not permission to run the surveyor unguarded, and the guard is not
 optional defence in depth.
 
-A consumer runtime that wires `gh` through the guard must also `export GH_TELEMETRY=0` (or `false`) in the process environment before any `gh` read. GitHub CLI 2.96.0 otherwise writes `gh/device-id` on a certified `gh api` GET. The guard denies every `gh` segment unless that export is already in the environment; putting `GH_TELEMETRY=0` on the command line is itself denied as an env-prefixed `gh`. The bundled `classify-default-branch-ci-runs.sh` and `count-unresolved-review-threads.sh` helpers export `GH_TELEMETRY=0` before their remote `gh api` reads so those compound reads stay allowed.
+A consumer runtime that wires `gh` through the guard must also `export GH_TELEMETRY=0` (or `false`) in the
+process environment before any `gh` read. GitHub CLI 2.96.0 otherwise writes `gh/device-id` on a certified `gh
+api` GET. The guard denies every `gh` segment unless that export is already in the environment; putting
+`GH_TELEMETRY=0` on the command line is itself denied as an env-prefixed `gh`. The bundled
+`classify-default-branch-ci-runs.sh` and `count-unresolved-review-threads.sh` helpers export `GH_TELEMETRY=0`
+before their remote `gh api` reads so those compound reads stay allowed.
 
 Because the guard denies by default, run your own deployment's survey vocabulary through it before
 turning it on: a read it does not yet recognise fails closed, which is the intended direction but is

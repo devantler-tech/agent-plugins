@@ -1,5 +1,9 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.21 — 2026-12-21
+
+**Fixed** — share fixture setup across the tests for assessment evidence timing and authority.
+
 ## 7.10.20 — 2026-12-21
 
 **Changed** — reuse the same test helpers to read linked guidance in the survey and promotion checks.

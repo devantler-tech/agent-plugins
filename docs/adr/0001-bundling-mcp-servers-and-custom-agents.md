@@ -43,8 +43,8 @@
 skills-only** — *"a plugin may bundle any agent resource (agent skills today; MCP servers and custom
 agents as they prove out across the supported tools)."* That direction is settled maintainer policy
 ([#15](https://github.com/devantler-tech/agent-plugins/issues/15) was closed *"I do not want this
-[skills-only scoping]"*; [#7](https://github.com/devantler-tech/agent-plugins/issues/7) rescoped the
-repo cross-tool).
+[skills-only scoping]"*; [#7](https://github.com/devantler-tech/agent-plugins/issues/7) established
+the cross-tool scope).
 
 Yet **all six published plugins are skills-only**, so the marketplace's defining cross-tool capability
 is unrealized, and the CI gate (`scripts/validate-manifests.sh`) actively *assumes* skills-only — it
@@ -79,12 +79,12 @@ VS Code [MCP config](https://code.visualstudio.com/docs/agents/reference/mcp-con
 > VS Code concept; it consumes MCP/agents as per-workspace/repo config). The matrix and analysis below
 > are the corrected version.
 
-| Capability | Claude Code | GitHub Copilot CLI / cloud agent | VS Code (Copilot) |
-| --- | --- | --- | --- |
-| **Plugin / marketplace bundle** | ✅ `.claude-plugin/marketplace.json` + a plugin dir (`plugin.json`) bundling skills, `agents/`, `.mcp.json`, hooks, commands — installed as one unit | See [copilot cli plugin installation](#copilot-cli-plugin-installation) | See [vs code plugin installation](#vs-code-plugin-installation) |
-| **Agent Skills** | ✅ `skills/<skill>/SKILL.md` ([agentskills.io](https://agentskills.io) open spec) | ✅ `skills` field (default `skills/`), `SKILL.md` | ✅ **bundled** — `skills` field, *"Defaults to `skills/`"* |
-| **MCP servers** | ✅ **bundled** — `.mcp.json` at plugin root (or inline `mcpServers` in `plugin.json`), auto-discovered | ✅ **bundled** — `mcpServers` field → `.mcp.json` / `.github/mcp.json` (or inline), key `mcpServers` | ✅ **bundled** — `.mcp.json` at plugin root, *"discovers this file automatically"*; starts with the plugin, no trust prompt |
-| **Custom agents** | ✅ **bundled** — `agents/*.md` (md + YAML frontmatter), auto-discovered, namespaced `plugin:agent` | ✅ **bundled** — `agents` field (default `agents/`), `*.agent.md`, ID from filename | ✅ **bundled** — `agents` field, *"Defaults to `agents/`"* |
+| Capability                      | Claude Code                                                                                                                        | GitHub Copilot CLI / cloud agent                                                          | VS Code (Copilot)                                                                              |
+|---------------------------------|------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| **Plugin / marketplace bundle** | Installs skills, agents, MCP servers, hooks, and commands as one plugin using `.claude-plugin/marketplace.json` and `plugin.json`. | See [Copilot CLI plugin installation](#copilot-cli-plugin-installation).                  | See [VS Code plugin installation](#vs-code-plugin-installation).                               |
+| **Agent skills**                | `skills/<skill>/SKILL.md` follows the [Agent Skills specification](https://agentskills.io).                                        | The `skills` field defaults to `skills/` and uses `SKILL.md`.                             | The `skills` field defaults to `skills/`.                                                      |
+| **MCP servers**                 | Discovers root `.mcp.json` or inline `mcpServers` in `plugin.json`.                                                                | `mcpServers` uses `.mcp.json`, `.github/mcp.json`, or inline entries.                     | Discovers root `.mcp.json` and starts servers with the plugin without a separate trust prompt. |
+| **Custom agents**               | Discovers `agents/*.md` with YAML frontmatter and uses `plugin:agent` names.                                                       | The `agents` field defaults to `agents/` and reads agent IDs from `*.agent.md` filenames. | The `agents` field defaults to `agents/`.                                                      |
 
 ### Copilot CLI plugin installation
 
@@ -143,11 +143,11 @@ A plugin is valid if it provides **at least one** recognized resource. Every res
 (both Claude Code and Copilot CLI default to `skills/` / `agents/` when the field is omitted, and the
 bare-string form breaks Claude Code — see the correction note above):
 
-| Resource | On-disk | `plugin.json` |
-| --- | --- | --- |
-| Skills | `skills/<skill>/SKILL.md` (+ provenance frontmatter) | omitted — auto-discovered from `skills/` (the field is only valid as a `string[]`, never `"skills/"`) |
-| MCP servers | `.mcp.json` at plugin root (`{ "mcpServers": { … } }`) | omitted — Copilot resolves `mcpServers`→`.mcp.json`/`.github/mcp.json`; Claude Code auto-discovers `.mcp.json` |
-| Custom agents | `agents/<name>.md` (md + YAML frontmatter; `.agent.md` for Copilot) | omitted — auto-discovered from `agents/` (the field is only valid as a `string[]`, never `"agents/"`) |
+| Resource      | On-disk                                                             | `plugin.json`                                                                                                  |
+|---------------|---------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
+| Skills        | `skills/<skill>/SKILL.md` (+ provenance frontmatter)                | omitted — auto-discovered from `skills/` (the field is only valid as a `string[]`, never `"skills/"`)          |
+| MCP servers   | `.mcp.json` at plugin root (`{ "mcpServers": { … } }`)              | omitted — Copilot resolves `mcpServers`→`.mcp.json`/`.github/mcp.json`; Claude Code auto-discovers `.mcp.json` |
+| Custom agents | `agents/<name>.md` (md + YAML frontmatter; `.agent.md` for Copilot) | omitted — auto-discovered from `agents/` (the field is only valid as a `string[]`, never `"agents/"`)          |
 
 `plugin.json` keeps only `name` / `description` / `version` / `author` (+ `keywords`). The component-path
 fields are **omitted**, so the manifest is portable across both tools; the CI gate (D3) is therefore
@@ -177,7 +177,7 @@ need no snippet on any of the three tools; they bundle the canonical file direct
 
 `scripts/validate-manifests.sh` (and its self-test `validate-manifests.test.sh`) change as follows.
 **No check is weakened** — each is generalized to the resource the plugin actually ships, and a new
-check is added for MCP well-formedness:
+check validates the structure of MCP configurations.
 
 1. **`validate_plugin_json`** — replace the unconditional `"skills" == "skills/"` + non-empty `skills/`
    requirement with: *the plugin must ship ≥1 recognized resource.* Per resource present, keep/add:
@@ -251,7 +251,7 @@ named in #39.
 - Keeps the manifests' parity contract and every existing skill check **intact** — changes are additive
   and generalize rather than weaken (pinned by the self-test).
 - One canonical MCP definition serves all three tools; cross-tool parity is explicit, not assumed.
-- The first bundle removes a real papercut (a skill that today needs a manual MCP install).
+- The first bundle removes the manual MCP install for one skill.
 
 **Negative / risks**
 

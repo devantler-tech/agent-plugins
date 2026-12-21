@@ -6,6 +6,8 @@
 set -Eeuo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../skills" && pwd)"
+# shellcheck source=plugins/agentic-engineering/scripts/contract-test.shlib
+source "$repo_root/../scripts/contract-test.shlib"
 tmp="$(mktemp -d)"
 # Bash 3.2 must not turn an early errexit abort into a successful cleanup.
 completed=0
@@ -19,38 +21,30 @@ advance_contract="advance-level work by itself is not a higher-rung result."
 breakage_contract="every breakage signal, not just the default branch"
 pentad_contract="the complete hygiene pentad, not an abbreviation of it: failing required checks, unresolved review threads, non-thread review findings, a conflict with or lag behind the base, any pre-merge quality checks the review tooling publishes separately from ci, and a missing or stale current-head green review."
 control_contract="a scan of the maintainer control channel across the prs and issues this run can verify it created"
+upstream_followup_contract="checking tracked upstream contributions for follow-up via the [upstream contribution procedure](upstream-contributions.md#check-for-follow-up-every-run)"
 ownership_contract="re-verifying the resumed artifact against live state"
 renewal_contract="renew the token on the same beat as the work — immediately before each mutation, and again after any pause the run did not control — and condition that mutation on the renewal succeeding."
 completion_contract="a full survey completes only when every mandatory survey query and the closing exact-head recheck succeed; skipped, failed, incomplete, or query-unknown survey evidence does not advance the timestamp, and a missing or malformed timestamp is stale."
 closing_recheck_contract="at completion, re-read mutable pentad, control, activity, and review-coordination state for every surveyed pr and compare each recorded head oid with its live head; for each changed head, discard the stale checkpoint, repeat those reads at the new oid, and then compare all heads once more."
 deferred_survey_contract="after completing a higher-rung result, re-evaluate the dispatch table before descending; when no higher-rung result remains and this run has not completed a still-fresh full survey, dispatch the deferred survey before selecting lower-rung work."
-expected_preemption_labels=$'breakage\npentad\ncontrol channel\nlive ownership'
+expected_preemption_labels=$'breakage\npentad\ncontrol channel\nupstream follow-up\nlive ownership'
 
 # ONE registry of the operative preemption checks, in `label|contract` form.
 # Validation, fixture construction and mutation-case generation all read this
-# list, so a fifth check cannot be added to one site and silently omitted from
+# list, so another check cannot be added to one site and silently omitted from
 # another — which would leave the fixture suite passing over a check nothing
 # asserts. (Repo principle: never hand-maintain a parallel list.)
 preemption_checks=(
   "breakage|$breakage_contract"
   "pentad|$pentad_contract"
   "control channel|$control_contract"
+  "upstream follow-up|$upstream_followup_contract"
   "live ownership|$ownership_contract"
 )
 expected_table='fresh:higher-rung result=full survey
 yes:yes=skip
 yes:no=dispatch
 no:either=dispatch'
-
-normalize() {
-  LC_ALL=C awk '{
-    line=tolower($0)
-    gsub(/\*/, "", line)
-    gsub(/[[:space:]]+/, " ", line)
-    gsub(/^[[:space:]]+|[[:space:]]+$/, "", line)
-    if (line != "") printf "%s ", line
-  }' "$1"
-}
 
 bounded_block() { # file, begin pattern, end pattern
   local file="$1" begin="$2" end="$3"
@@ -207,24 +201,6 @@ check_gate_contract() { # skill
 # references/survey.md. Check the text an agent reads by following that link: the skill with the
 # reference inserted after the first line that links it. A dropped link or an emptied reference
 # leaves the procedure's markers out, so the gate fails closed.
-linked_skill() { # skill-dir output reference...
-  local dir="$1" out="$2"
-  shift 2
-  LC_ALL=C awk -v dir="$dir" -v refs="$*" '
-    BEGIN { n = split(refs, ref, " ") }
-    {
-      print
-      for (i = 1; i <= n; i++) {
-        if (!done[i] && index($0, "](" ref[i] ")")) {
-          while ((getline line < (dir "/" ref[i])) > 0) print line
-          close(dir "/" ref[i])
-          done[i] = 1
-        }
-      }
-    }
-  ' "$dir/SKILL.md" >"$out"
-}
-
 fail=0
 skill_file="$tmp/linked-skill.md"
 linked_skill "$repo_root/portfolio-maintenance" "$skill_file" references/survey.md
@@ -255,7 +231,7 @@ else
 fi
 
 saved_preemption_checks=("${preemption_checks[@]}")
-preemption_checks=("${preemption_checks[0]}" "${preemption_checks[2]}" "${preemption_checks[3]}")
+preemption_checks=("${preemption_checks[0]}" "${preemption_checks[@]:2}")
 if check_gate_contract "$complete_fixture"; then
   printf '  ❌ reduced preemption registry unexpectedly passes\n' >&2
   fail=1

@@ -42,7 +42,7 @@
           "executable": true
         }
       ],
-      "entrypointSha256": "69998bdaaa2e6595a27539fee04445774b35af0c5c7bbec9b4d4ca0e84475254",
+      "entrypointSha256": "356b0ac338e899f6241ff158f67e1d674d5690ab0befd1938351aca3d6f0e1f4",
       "updatePolicy": "latest-reviewed-default-branch",
       "providerPolicy": "neutral",
       "refreshTiming": "before-starting-each-run",
@@ -74,12 +74,12 @@
       "portfolio-surveyor": {
         "enabled": true,
         "mode": "delegated-read-only",
-        "definitionSha256": "42c195546faf40dfe8e050a6e9c2c579d1cd1c30a07f1a8c50a6636278ddf5b8"
+        "definitionSha256": "a798a4b2821948e0b3e4e3793c038e874854b54a0debab54242001e524c81735"
       },
       "agent-improver": {
         "enabledWhen": "Both optional consumer contract sections are present",
         "mode": "separate-schedule-or-on-demand",
-        "definitionSha256": "0eb7c8489929c37d97e5ef4e0662dbd0fdd40bd5eaaea2621a9604efad32ac09",
+        "definitionSha256": "73206fc4fc0d1d2e44afd267c76c4b2a951ab02a215fb58555d50e424a823196",
         "skillSha256": "82b8669eb2a3cb0bdf330c83318c56f47fd2acf1643604631434053a8e1fe06f"
       }
     },

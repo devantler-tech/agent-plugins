@@ -886,7 +886,15 @@ SOFTWARE.
 
 ## anthropics/knowledge-work-plugins
 
-Skills: `accessibility-review`, `architecture`, `audit-support`, `brand-review`, `campaign-plan`, `close-management`, `competitive-brief`, `content-creation`, `debug`, `deploy-checklist`, `design-critique`, `design-handoff`, `design-system`, `documentation`, `draft-content`, `email-sequence`, `financial-statements`, `incident-response`, `journal-entry`, `journal-entry-prep`, `memory-management`, `metrics-review`, `performance-report`, `product-brainstorming`, `reconciliation`, `research-synthesis`, `roadmap-update`, `seo-audit`, `sox-testing`, `sprint-planning`, `stakeholder-update`, `standup`, `start`, `synthesize-research`, `system-design`, `task-management`, `tech-debt`, `testing-strategy`, `update`, `user-research`, `ux-copy`, `variance-analysis`, `write-spec`. Source: <https://github.com/anthropics/knowledge-work-plugins>.
+Skills: `accessibility-review`, `architecture`, `audit-support`, `brand-review`, `campaign-plan`,
+`close-management`, `competitive-brief`, `content-creation`, `debug`, `deploy-checklist`, `design-critique`,
+`design-handoff`, `design-system`, `documentation`, `draft-content`, `email-sequence`, `financial-statements`,
+`incident-response`, `journal-entry`, `journal-entry-prep`, `memory-management`, `metrics-review`,
+`performance-report`, `product-brainstorming`, `reconciliation`, `research-synthesis`, `roadmap-update`,
+`seo-audit`, `sox-testing`, `sprint-planning`, `stakeholder-update`, `standup`, `start`,
+`synthesize-research`, `system-design`, `task-management`, `tech-debt`, `testing-strategy`, `update`,
+`user-research`, `ux-copy`, `variance-analysis`, `write-spec`. Source:
+<https://github.com/anthropics/knowledge-work-plugins>.
 
 The upstream publishes no copyright line or `NOTICE` file for these skills. The productivity, marketing, finance and product-management skills ship beside a `LICENSE` with the Apache-2.0 terms below. The engineering and design skills are covered by the repository root `LICENSE`, which carries the same terms followed by a stray trailing line that is not part of them.
 

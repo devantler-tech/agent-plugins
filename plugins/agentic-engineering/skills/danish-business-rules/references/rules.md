@@ -53,14 +53,28 @@ Ombudsman.
 | Rule | Who | Law |
 | --- | --- | --- |
 | A contract is a consumer contract when the customer acts mainly outside their trade. The trader has to prove that it is not | C | section 2 |
-| Before a distance contract, the consumer is told clearly: the main characteristics; who the trader is, with address, phone and email; the total price including taxes and delivery costs; for subscriptions and open-ended contracts the total cost per billing period; payment and delivery terms; whether there is a right to withdraw and how to use it, or that there is none; the contract's length, how to end it and any minimum period | C | section 8(1) |
-| From 27 September 2026 the list is longer: environmentally friendly delivery options where there are any, the main elements of the legal guarantee, and a producer's durability guarantee of more than two years where one is offered, among others. The consolidated text read here predates this, so read the amending act for the full list and for what is shown just before the order | C | act 558 of 2025, amending sections 8 and 12 |
+| See [pre-contract information](#pre-contract-information) | C | section 8(1) |
+| See [additional disclosures from september 2026](#additional-disclosures-from-september-2026) | C | act 558 of 2025, amending sections 8 and 12 |
 | Where the order is placed, it is stated clearly that it obliges the consumer to pay. The main characteristics, total price, cost per period, length and minimum period are shown prominently just before the order | C | section 12(1) |
 | A button that places the order is labelled "ordre med betalingsforpligtelse" or similar, in an easily legible way | C | section 12(2) |
 | If those two rules are not met, the consumer is not bound by the order | C | section 12(3) |
 | After the order the consumer gets a confirmation of the contract on a durable medium, such as an email: within a reasonable time, and at the latest when the goods are delivered or before the service starts. It holds the pre-contract information unless that was already given on a durable medium | C | section 13(1) and (2) |
 | An invitation to purchase gives the product's main characteristics, the trader's name and address, unusual payment or delivery terms, and any right to withdraw | C | Marketing Practices Act, section 6(2) |
 | Prices to consumers are stated clearly, by rules set under the act | C | Marketing Practices Act, section 14 |
+
+### Pre-contract information
+
+Before a distance contract, the consumer is told clearly: the main characteristics; who the trader is, with
+address, phone and email; the total price including taxes and delivery costs; for subscriptions and open-ended
+contracts the total cost per billing period; payment and delivery terms; whether there is a right to withdraw
+and how to use it, or that there is none; the contract's length, how to end it and any minimum period
+
+### Additional disclosures from September 2026
+
+From 27 September 2026 the list is longer: environmentally friendly delivery options where there are any, the
+main elements of the legal guarantee, and a producer's durability guarantee of more than two years where one
+is offered, among others. The consolidated text read here predates this, so read the amending act for the full
+list and for what is shown just before the order
 
 **Practice.** Show the full price early, not only at the last step. Put the trader's
 identity on every page, not only in the terms.
@@ -75,7 +89,16 @@ identity on every page, not only in the terms.
 | There are exceptions, among them a service fully performed with the consumer's prior express consent and acknowledgement that the right is lost, and goods made to the consumer's specification | C | section 18(2) |
 | Where there is no right to withdraw, the consumer is told so before ordering | C | section 8(1) |
 | A consumer who withdraws from a service that was started at their express request within the 14 days can be charged for the part delivered, in reasonable proportion to the whole, and only if they were told of the right to withdraw and of the amount | C | section 25(1) and (2) |
-| For distance contracts made through an online interface, the consumer can also withdraw with a withdrawal function. It is labelled "Fortryd aftale" or equally clear, is available throughout the period, and is prominent and easy to reach. It lets the consumer send a statement with their name, the contract and where the confirmation is to go, through a confirmation step labelled "Bekræft fortrydelse" or equally clear. The trader then sends a receipt on a durable medium without undue delay, with the content and the time. The function and where to find it are part of the pre-contract information | C | section 20 a and section 8(1), as changed by act 723 of 2025, in force from 19 June 2026 |
+| See [online withdrawal function](#online-withdrawal-function) | C | section 20 a and section 8(1), as changed by act 723 of 2025, in force from 19 June 2026 |
+
+### Online withdrawal function
+
+For distance contracts made through an online interface, the consumer can also withdraw with a withdrawal
+function. It is labelled "Fortryd aftale" or equally clear, is available throughout the period, and is
+prominent and easy to reach. It lets the consumer send a statement with their name, the contract and where the
+confirmation is to go, through a confirmation step labelled "Bekræft fortrydelse" or equally clear. The trader
+then sends a receipt on a durable medium without undue delay, with the content and the time. The function and
+where to find it are part of the pre-contract information
 
 **Practice.** Relying on an exception is a decision for the business: escalate it, and
 collect the consumer's express consent in the flow when the exception needs it.
@@ -96,10 +119,16 @@ buying it took. State the renewal date and price before each renewal.
 
 | Rule | Who | Label and source |
 | --- | --- | --- |
-| An invoice to another business shows: its date; a sequential number; the seller's VAT registration number; the seller's and the buyer's name and address; the quantity and nature of what was supplied; the delivery date if it differs; the price per unit without VAT and any discount; the VAT rate; and the VAT amount | B | **Authority practice**: the tax authority's legal guide, section A.B.3.3.1.4, which cites section 58(1) of the VAT order |
+| See [business invoice contents](#business-invoice-contents) | B | **Authority practice**: the tax authority's legal guide, section A.B.3.3.1.4, which cites section 58(1) of the VAT order |
 | Simplified invoices exist for some sales. When one is allowed, and what a private customer must be given, is not covered here | not read | not read: escalate |
 | Accounting records are kept safely for five years from the end of the financial year they belong to | All | **Law**: Bookkeeping Act, section 12 |
 | A consumer who is billed for a service on account gets a specified bill | C | **Law**: Marketing Practices Act, section 15 |
+
+### Business invoice contents
+
+An invoice to another business shows: its date; a sequential number; the seller's VAT registration number; the
+seller's and the buyer's name and address; the quantity and nature of what was supplied; the delivery date if
+it differs; the price per unit without VAT and any discount; the VAT rate; and the VAT amount
 
 **Practice.** Number invoices in the system, never by hand. Do not delete an invoice: credit
 it. The five years is a minimum that the privacy rules do not shorten: say so in the

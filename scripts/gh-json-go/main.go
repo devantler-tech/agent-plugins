@@ -109,8 +109,9 @@ func yamlGuidance(source []byte) ([]string, error) {
 			return unknown()
 		}
 		for index, character := range key {
-			if !(character >= 'a' && character <= 'z' || character >= 'A' && character <= 'Z' || character == '_' ||
-				index > 0 && (character >= '0' && character <= '9' || character == '-')) {
+			letter := character >= 'a' && character <= 'z' || character >= 'A' && character <= 'Z'
+			continuation := index > 0 && (character >= '0' && character <= '9' || character == '-')
+			if !letter && character != '_' && !continuation {
 				return unknown()
 			}
 		}
@@ -208,7 +209,7 @@ func (d *decoder) step() bool {
 	}
 	d.steps++
 	if d.steps > 262144 {
-		d.err = fmt.Errorf("Go syntax work exceeds the observation budget")
+		d.err = fmt.Errorf("go syntax work exceeds the observation budget")
 	}
 	return d.err == nil
 }
@@ -219,7 +220,7 @@ func (d *decoder) reserve(size int) bool {
 		return false
 	}
 	if size > (4<<20)-d.bytes {
-		d.err = fmt.Errorf("Go decoded text exceeds the observation budget")
+		d.err = fmt.Errorf("go decoded text exceeds the observation budget")
 		return false
 	}
 	d.bytes += size
@@ -296,7 +297,7 @@ func (d *decoder) joinArgs(expressions []ast.Expr) {
 		args = append(args, text)
 	}
 	if !complete && hasJSON && d.err == nil {
-		d.err = fmt.Errorf("Go JSON argument grouping contains unresolved values")
+		d.err = fmt.Errorf("go JSON argument grouping contains unresolved values")
 	}
 	if complete && hasJSON {
 		size := len(args) - 1
@@ -507,9 +508,10 @@ func (m *markdownObserver) delimiterAt(source string, stop int) int {
 		for end < stop && source[end] == '`' {
 			end++
 		}
-		if delimiter == 0 {
+		switch delimiter {
+		case 0:
 			delimiter = end - i
-		} else if delimiter == end-i {
+		case end - i:
 			delimiter = 0
 		}
 		i = end
@@ -538,7 +540,7 @@ func normalizeShellFields(source string) (string, error) {
 		if start < len(source) && (source[start] == '\'' || source[start] == '"') && flag > 0 && source[flag-1] == source[start] {
 			start++
 		}
-		if start == len(source) || !(space(source[start]) || source[start] == '=' || source[start] == ',') {
+		if start == len(source) || !space(source[start]) && source[start] != '=' && source[start] != ',' {
 			output.WriteString(source[position:start])
 			position = start
 			continue

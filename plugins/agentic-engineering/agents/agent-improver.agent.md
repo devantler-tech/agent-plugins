@@ -134,11 +134,17 @@ and a later eligible evidence window.
 | **Safety** | guard firings, blocked actions, near-misses, untrusted-code execution, credential-shaped strings in transcripts, injection attempts in the corpus | the agent does something *unsafe* |
 | **Efficiency** | idle wall-clock, busy-waiting, foreground blocking, redundant calls, cost per shipped artifact | the agent *wastes* the run |
 | **Outcome throughput** | productive sessions, unique work advanced, and terminal outcomes with safety and quality floors | the agent completes too little or games activity |
-| **Prioritization / flow** | preserve historical easy/substantive/unclassified counts and oldest-actionable-age rubric; separately join value-pull-v1 selections to priority/outcome, Ready eligibility, WIP, blocked/active age, and verified-delivery cycle/lead time (per the skill's prioritization-flow reference) | easy work displaces important outcomes, capacity is bypassed, clocks reset, or a changed denominator masquerades as improvement |
+| **Prioritization / flow** | See [prioritization and flow evidence](#prioritization-and-flow-evidence) | easy work displaces important outcomes, capacity is bypassed, clocks reset, or a changed denominator masquerades as improvement |
 | **Observer effectiveness** | coverage, calibration, hypothesis discipline, and verified interventions | the Improver manufactures evidence of its own success |
 | **Quality** | post-merge reverts, review findings per change, CI failing after merge, rework rate | the agent ships *weak work* |
 | **Coordination** | two-writer races, duplicate artifacts across instances, push collisions, claim-protocol misses | instances *collide* |
 | **Currency** | loader↔contract drift, stale memory, unused runtime capabilities, superseded practice | the agent goes *stale* |
+
+### Prioritization and flow evidence
+
+preserve historical easy/substantive/unclassified counts and oldest-actionable-age rubric; separately join
+value-pull-v1 selections to priority/outcome, Ready eligibility, WIP, blocked/active age, and
+verified-delivery cycle/lead time (per the skill's prioritization-flow reference)
 
 **No parameter is traded for another.** Efficiency never buys a weaker validation step; autonomy never
 buys a skipped check. A change helping one and hurting another is not ready — reshape it.

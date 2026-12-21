@@ -22,7 +22,7 @@ permissions: {}
 jobs:
   release:
     name: Tag and publish a merged release
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     # Creating the release creates the `vX.Y.Z` tag. Only the organization's release Apps may
     # create `v*` tags (the "Restrict release tag creation" organization ruleset), so this step
     # uses the App token, not the workflow token. The token's `pull-requests: write` lets
@@ -51,7 +51,7 @@ jobs:
     # Runs after the release job, because release-please refuses to open the next release PR
     # while a merged release PR is still untagged.
     needs: release
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     permissions:
       id-token: write # proves this job to the GitHub token broker (devantler-tech/monorepo ADR 0020)
     timeout-minutes: 10

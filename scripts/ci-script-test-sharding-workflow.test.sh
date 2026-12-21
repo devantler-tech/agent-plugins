@@ -21,11 +21,8 @@ job_block() {
 
 # Verify that every script-test command is assigned once to an independent required shard.
 check_workflow() {
-  local workflow=$1 lint packages required combined failures=0
-  lint=$(job_block lint-scripts "$workflow")
-  packages=$(job_block test-packages "$workflow")
+  local workflow=$1 job shard required combined='' failures=0
   required=$(job_block ci-required-checks "$workflow")
-  combined="$lint"$'\n'"$packages"
 
   # Record a failure when a fixed string occurs a different number of times than required.
   require_count() {
@@ -45,15 +42,18 @@ check_workflow() {
     fi
   }
 
-  require_count 'static/core job exists once' '  lint-scripts:' 1 "$lint"
-  require_count 'package job exists once' '  test-packages:' 1 "$packages"
-  require_count 'each shard checks out independently' 'uses: actions/checkout@' 2 "$combined"
-  require_count 'each shard installs the locked parser independently' \
-    'run: npm ci --ignore-scripts --no-audit --no-fund' 2 "$combined"
-  require_count 'each shard provisions Node independently' 'uses: actions/setup-node@' 2 "$combined"
-  require_count 'each shard provisions Go independently' 'uses: actions/setup-go@' 2 "$combined"
-  require_count 'each shard has read-only repository permission' 'contents: read' 2 "$combined"
-  require_count 'package shard is required and aggregated' 'test-packages' 2 "$required"
+  for job in lint-scripts test-manifest-guard test-packages test-bundled-helpers; do
+    shard=$(job_block "$job" "$workflow")
+    combined+="$shard"$'\n'
+    require_count "$job exists" "  $job:" 1 "$shard"
+    require_count "$job checks out independently" 'uses: actions/checkout@' 1 "$shard"
+    require_count "$job installs the locked parser" \
+      'run: npm ci --ignore-scripts --no-audit --no-fund' 1 "$shard"
+    require_count "$job provisions Node independently" 'uses: actions/setup-node@' 1 "$shard"
+    require_count "$job provisions Go independently" 'uses: actions/setup-go@' 1 "$shard"
+    require_count "$job has read-only repository permission" 'contents: read' 1 "$shard"
+    require_count "$job is required and aggregated" "$job" 2 "$required"
+  done
 
   local expected_commands=(
     'shellcheck "${files[@]}"'
@@ -87,6 +87,7 @@ check_workflow() {
     'bash scripts/digest-declarations.test.sh || result=1'
     'bash scripts/generated-write-safety.test.sh'
     './scripts/guard-bundled-skill-edits.test.sh'
+    'bash scripts/local-skill-ownership.test.sh'
     './scripts/guard-gh-json-fields.test.sh'
     './scripts/guard-gh-json-fields.sh'
     'bash "$t"'
@@ -97,6 +98,7 @@ check_workflow() {
   done
 
   reject 'test shards must not serialize behind each other' '    needs:' "$combined"
+  reject 'test shards must not be conditional' '    if:' "$combined"
   reject 'test failures must not be tolerated' '|| true' "$combined"
   reject 'test failures must not use continue-on-error' 'continue-on-error:' "$combined"
 
@@ -131,7 +133,13 @@ sed 's/bash scripts\/plugin-changelog.test.sh/bash scripts\/plugin-changelog.tes
   "$WORKFLOW" >"$WORK/tolerated-failure.yaml"
 expect_rejected tolerated-failure "$WORK/tolerated-failure.yaml"
 
-sed '/needs.test-packages.result/d' "$WORKFLOW" >"$WORK/missing-aggregate.yaml"
-expect_rejected missing-aggregate "$WORK/missing-aggregate.yaml"
+for job in lint-scripts test-manifest-guard test-packages test-bundled-helpers; do
+  sed "/needs\.$job\.result/d" "$WORKFLOW" >"$WORK/missing-aggregate.yaml"
+  expect_rejected "missing-aggregate-$job" "$WORK/missing-aggregate.yaml"
+done
+
+awk '{ print } /^  test-bundled-helpers:$/ { print "    if: false" }' \
+  "$WORKFLOW" >"$WORK/skipped-shard.yaml"
+expect_rejected skipped-shard "$WORK/skipped-shard.yaml"
 
 echo 'PASS: script-test shards are complete, independent, and required'

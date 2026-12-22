@@ -1,5 +1,10 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.26 — 2026-12-23
+
+**Fixed** — point the setup guide to the current Flux MCP installation instructions, and the Improvement
+Kata guide to the handbook page that shows its four steps.
+
 ## 7.10.25 — 2026-12-22
 
 **Changed** — `conventional-release` explains how to stop dependency updates that never reach users from

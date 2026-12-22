@@ -6,6 +6,8 @@
 set -Eeuo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../skills" && pwd)"
+# shellcheck source=plugins/agentic-engineering/scripts/contract-test.shlib
+source "$repo_root/../scripts/contract-test.shlib"
 tmp="$(mktemp -d)"
 # Bash 3.2 must not turn an early errexit abort into a successful cleanup.
 completed=0
@@ -43,16 +45,6 @@ expected_table='fresh:higher-rung result=full survey
 yes:yes=skip
 yes:no=dispatch
 no:either=dispatch'
-
-normalize() {
-  LC_ALL=C awk '{
-    line=tolower($0)
-    gsub(/\*/, "", line)
-    gsub(/[[:space:]]+/, " ", line)
-    gsub(/^[[:space:]]+|[[:space:]]+$/, "", line)
-    if (line != "") printf "%s ", line
-  }' "$1"
-}
 
 bounded_block() { # file, begin pattern, end pattern
   local file="$1" begin="$2" end="$3"
@@ -209,24 +201,6 @@ check_gate_contract() { # skill
 # references/survey.md. Check the text an agent reads by following that link: the skill with the
 # reference inserted after the first line that links it. A dropped link or an emptied reference
 # leaves the procedure's markers out, so the gate fails closed.
-linked_skill() { # skill-dir output reference...
-  local dir="$1" out="$2"
-  shift 2
-  LC_ALL=C awk -v dir="$dir" -v refs="$*" '
-    BEGIN { n = split(refs, ref, " ") }
-    {
-      print
-      for (i = 1; i <= n; i++) {
-        if (!done[i] && index($0, "](" ref[i] ")")) {
-          while ((getline line < (dir "/" ref[i])) > 0) print line
-          close(dir "/" ref[i])
-          done[i] = 1
-        }
-      }
-    }
-  ' "$dir/SKILL.md" >"$out"
-}
-
 fail=0
 skill_file="$tmp/linked-skill.md"
 linked_skill "$repo_root/portfolio-maintenance" "$skill_file" references/survey.md

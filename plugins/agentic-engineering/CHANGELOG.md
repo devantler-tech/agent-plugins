@@ -1,8 +1,51 @@
 # Changelog — `agentic-engineering`
 
-## 7.10.15 — 2026-12-15
+## 7.10.25 — 2026-12-22
 
-**Fixed** — point the setup guide to the current Flux MCP installation instructions.
+**Changed** — `conventional-release` explains how to stop dependency updates that never reach users from
+publishing a release.
+
+## 7.10.24 — 2026-12-22
+
+**Changed** — sync `stripe-best-practices` from `https://github.com/stripe/ai` at `refs/heads/main`.
+
+## 7.10.23 — 2026-12-21
+
+**Fixed** — keep plugin manifest JSON formatted when versions advance.
+
+## 7.10.22 — 2026-12-21
+
+**Changed** — sync `find-skills` from `https://github.com/vercel-labs/skills` at `refs/tags/v1.12.1`.
+
+## 7.10.21 — 2026-12-21
+
+**Fixed** — share fixture setup across the tests for assessment evidence timing and authority.
+
+## 7.10.20 — 2026-12-21
+
+**Changed** — reuse the same test helpers to read linked guidance in the survey and promotion checks.
+
+## 7.10.19 — 2026-12-21
+
+**Fixed** — restore repository-wide Go linting for the standalone tools and close offline
+contract inputs before reporting validation errors.
+
+## 7.10.18 — 2026-12-20
+
+**Fixed** — format authored reference tables and agent examples. Package validation now checks
+the documented survey filters even when the examples span multiple lines.
+
+## 7.10.17 — 2026-12-19
+
+**Changed** — sync `stripe-best-practices` from `https://github.com/stripe/ai` at `refs/heads/main`.
+
+## 7.10.16 — 2026-12-18
+
+**Changed** — sync `stripe-best-practices` from `https://github.com/stripe/ai` at `refs/heads/main`.
+
+## 7.10.15 — 2026-12-17
+
+**Changed** — sync `stripe-best-practices` from `https://github.com/stripe/ai` at `refs/heads/main`.
 
 ## 7.10.14 — 2026-12-15
 

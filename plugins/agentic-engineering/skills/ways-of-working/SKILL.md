@@ -29,7 +29,7 @@ Development is agent-first — every change starts as a structured issue and flo
 
 Follow the [test-driven-development](https://github.com/obra/superpowers/tree/main/skills/test-driven-development) skill rigorously — write the test first, watch it fail, write minimal code to pass.
 
-### Application / Library Repositories
+### Application and library CI/CD
 
 | Type | Tooling | When to run |
 | ------ | --------- | ------------- |
@@ -40,7 +40,7 @@ Follow the [test-driven-development](https://github.com/obra/superpowers/tree/ma
 | **E2E / system tests** | GitHub Actions workflows that exercise the app/binary/service as an end user would | CI on every PR; move to `merge_group` if the suite becomes too heavy |
 | **Benchmark tests** | SDK benchmark frameworks (e.g. `BenchmarkDotNet`, `go test -bench`) | CI on every PR |
 
-### Platform / Kubernetes Repositories
+### Platform and Kubernetes CI/CD
 
 For platform engineering work, [ksail](https://github.com/devantler-tech/ksail) provides the build → run → publish loop and [Testkube](https://testkube.io/) runs the actual test suites inside the cluster:
 
@@ -121,7 +121,13 @@ Split manageable step-level units into local GitHub Actions under `.github/actio
 
 ### Releases
 
-Repositories using the shared release job invoke [`devantler-tech/.github/.github/workflows/create-release.yaml`](https://github.com/devantler-tech/.github/blob/main/.github/workflows/create-release.yaml) from a repository-owned caller that handles `push` to `main`. The shared workflow runs [semantic-release](https://semantic-release.gitbook.io/), calculates the next semver from [conventional commit](https://www.conventionalcommits.org/) history, and creates the tag and GitHub release, which can trigger the repository's CD pipeline. Preserve a repository-owned release implementation when its requirements differ; a release entrypoint does not by itself justify a new reusable workflow.
+Repositories using the shared release job invoke
+[`devantler-tech/.github/.github/workflows/create-release.yaml`](https://github.com/devantler-tech/.github/blob/main/.github/workflows/create-release.yaml)
+from a repository-owned caller that handles `push` to `main`. The shared workflow runs
+[semantic-release](https://semantic-release.gitbook.io/), calculates the next semver from [conventional
+commit](https://www.conventionalcommits.org/) history, and creates the tag and GitHub release, which can
+trigger the repository's CD pipeline. Preserve a repository-owned release implementation when its requirements
+differ; a release entrypoint does not by itself justify a new reusable workflow.
 
 For application publishing, always use upstream releasers — e.g. [GoReleaser](https://goreleaser.com/) for Go or [dotnet-releaser](https://github.com/xoofx/dotnet-releaser) for .NET — rather than hand-rolling publish scripts.
 

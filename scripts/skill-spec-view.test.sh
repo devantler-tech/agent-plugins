@@ -97,13 +97,13 @@ src=$(skill twice '---' 'name: twice' 'description: Fixture.' 'user-invocable: t
 expect_refused 'a repeated field is refused' 1 "$src"
 
 # A dropped value must not leave part of itself behind for the validator to read as something else.
-src=$(skill blankcont '---' 'name: blankcont' 'description:' 'argument-hint: one' '' '  Text.' '---' '# blankcont')
+src=$(skill blank-continuation '---' 'name: blank-continuation' 'description:' 'argument-hint: one' '' '  Text.' '---' '# blank-continuation')
 expect_refused 'a continuation after a blank line is refused' 1 "$src"
 
-src=$(skill commentcont '---' 'name: commentcont' 'description: Fixture.' 'argument-hint: one' '# note' '  more' '---' '# commentcont')
+src=$(skill comment-continuation '---' 'name: comment-continuation' 'description: Fixture.' 'argument-hint: one' '# note' '  more' '---' '# comment-continuation')
 expect_refused 'a continuation after a comment line is refused' 1 "$src"
 
-src=$(skill openquote '---' 'name: openquote' 'argument-hint: "a' 'description: only in view' '---' '# openquote')
+src=$(skill open-quote '---' 'name: open-quote' 'argument-hint: "a' 'description: only in view' '---' '# open-quote')
 expect_refused 'a quoted value that runs onto the next line is refused' 1 "$src"
 
 src=$(skill unclosed1 '---' 'name: unclosed1' 'description: Fixture.' 'argument-hint: "<file>' '---' '# unclosed1')
@@ -115,7 +115,7 @@ expect_refused 'a flow value is refused' 1 "$src"
 src=$(skill anchor '---' 'name: anchor' 'description: Fixture.' 'argument-hint: &x y' '---' '# anchor')
 expect_refused 'an anchored value is refused' 1 "$src"
 
-src=$(skill commentonly '---' 'name: commentonly' 'description: Fixture.' 'argument-hint: # c' '---' '# commentonly')
+src=$(skill comment-only '---' 'name: comment-only' 'description: Fixture.' 'argument-hint: # c' '---' '# comment-only')
 expect_refused 'a value that is only a comment is refused' 1 "$src"
 
 src=$(skill quoted '---' 'name: quoted' 'description: Fixture.' "argument-hint: 'it''s <file>' # hint" 'user-invocable: "false"' '---' '# quoted')
@@ -128,7 +128,7 @@ expect_view 'a key without a space after its colon is not a field to drop' "$src
 src=$(skill unclosed '---' 'name: unclosed' 'description: Fixture.' 'argument-hint: x')
 expect_refused 'unterminated frontmatter is refused' 1 "$src"
 
-src=$(skill nofront 'name: nofront' 'argument-hint: x')
+src=$(skill no-front-matter 'name: no-front-matter' 'argument-hint: x')
 expect_refused 'a file without frontmatter is refused' 1 "$src"
 
 mkdir -p "$work/src/missing"

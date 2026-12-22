@@ -7,6 +7,18 @@ BASH_SHFMT_FILE_EXTENSIONS: [".sh", ".bash", ".dash", ".ksh", ".shlib"]
 BASH_SHFMT_ARGUMENTS: [-i, "2"]
 COPYPASTE_JSCPD_ARGUMENTS: --formats-exts bash:shlib
 
+# The transport checker verifies MCP endpoints and forwards the ordinary Lychee rules below.
+SPELL_LYCHEE_CLI_EXECUTABLE:
+  ["bash", "/github/workspace/scripts/check-mcp-links.sh"]
+
+# Upstream CRD descriptions retain the proposal's original location. Check the
+# identical document at a fixed revision of the official Kubernetes archive.
+SPELL_LYCHEE_ARGUMENTS:
+  - --remap
+  - >-
+    ^https://github\.com/kubernetes/community/blob/(?:master|main)/contributors/design-proposals/api-machinery/api-group\.md$
+    https://github.com/kubernetes/design-proposals-archive/blob/acc25e14ca83dfda4f66d8cb1f1b491f26e78ffe/api-machinery/api-group.md
+
 # The full v8r pass tolerates JSON files with no catalog entry. Fail closed for Codex manifests,
 # which have a known local schema and must all be validated.
 JSON_V8R_PRE_COMMANDS:

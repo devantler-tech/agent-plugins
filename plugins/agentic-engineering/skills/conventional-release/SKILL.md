@@ -142,6 +142,15 @@ Keep wrap at ~72 columns; the first body line must be blank (separating it from 
   rollback rather than a silent gap.
 - **Scope sprawl.** Inconsistent scopes (`api`, `API`, `apis`) fragment the changelog; reuse the scopes
   already present in the history.
+- **Update bots that release nothing new.** Dependabot copies the prefix style it finds in the history.
+  In a repository full of `fix:` titles, a bump of a workflow action, a docs-site package or a
+  development tool therefore becomes a `fix` and publishes the same product again. Set the prefix for
+  every ecosystem and directory whose updates never reach users, with `commit-message` in
+  `dependabot.yml`: `prefix: ci`, `docs` or `chore`, and `prefix-development` where one manifest holds
+  both runtime and development packages. If the repository's workflows pin its own released actions,
+  this also breaks a loop in which every release opens the update that causes the next one. To see
+  whether you have the problem, list the releases of the last month and count those whose commits
+  changed only pipelines, docs, tests or tooling.
 
 ## Verify before merging
 

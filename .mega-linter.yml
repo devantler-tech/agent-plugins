@@ -10,6 +10,11 @@ COPYPASTE_JSCPD_ARGUMENTS: --formats-exts bash:shlib
 # The transport checker verifies MCP endpoints and forwards the ordinary Lychee rules below.
 SPELL_LYCHEE_CLI_EXECUTABLE:
   ["bash", "/github/workspace/scripts/check-mcp-links.sh"]
+# The Go flavor has no jq, which the checker needs to read each server's reply.
+SPELL_LYCHEE_PRE_COMMANDS:
+  - command: apk add --no-cache jq
+    cwd: root
+    continue_if_failed: false
 
 SPELL_LYCHEE_ARGUMENTS:
   # GitHub serves the Actions issuer metadata at its discovery endpoint.

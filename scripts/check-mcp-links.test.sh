@@ -125,4 +125,17 @@ fi
 test ! -s "$TRACE"
 grep -qxF example.md "$work/final-arguments"
 test "$(wc -l <"$work/final-arguments" | tr -d '[:space:]')" = 1
+
+# The scan container once lacked jq, and the check blamed a working link (#791).
+mkdir "$work/without-jq"
+cp "$work/lychee" "$work/curl" "$work/without-jq/"
+printf '%s\n' https://docs.mcp.cloudflare.com/mcp >"$work/links"
+: >"$TRACE"
+if PATH="$work/without-jq" "$BASH" "$check" example.md >"$work/output" 2>&1; then
+  exit 1
+else
+  test "$?" = 2
+fi
+grep -qx 'MCP link check needs jq, which is not installed' "$work/output"
+test ! -s "$TRACE"
 printf '%s\n' 'PASS: MCP transport checks preserve ordinary links and fail closed'

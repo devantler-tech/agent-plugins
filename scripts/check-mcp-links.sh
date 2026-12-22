@@ -7,6 +7,14 @@ for argument in "$@"; do
   esac
 done
 
+# Without this, a missing tool reads as a broken link.
+for tool in lychee curl jq; do
+  command -v "$tool" >/dev/null || {
+    printf 'MCP link check needs %s, which is not installed\n' "$tool" >&2
+    exit 2
+  }
+done
+
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 

@@ -63,6 +63,8 @@ bash scripts/check-skill-authoring.test.sh
 # Remote MCP URL syntax uses the repository-local Go helper (Go ≥1.22, standard library only).
 GOENV=off GOWORK=off GO111MODULE=off GOTOOLCHAIN=local GOFLAGS='' CGO_ENABLED=0 \
   go test scripts/mcp-url-go/main.go scripts/mcp-url-go/main_test.go
+# The link checker verifies the configured MCP transports and passes the other links to Lychee.
+bash scripts/check-mcp-links.test.sh
 
 bash plugins/agentic-engineering/scripts/assess-autonomy.test.sh # optional copied consumer; always assessment-only
 GOENV=off GOWORK=off GO111MODULE=off GOTOOLCHAIN=local go test ./plugins/agentic-engineering/scripts/autonomy-contract-go

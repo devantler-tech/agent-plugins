@@ -5,7 +5,7 @@ metadata:
     github-ref: refs/heads/main
     github-repo: https://github.com/stripe/ai
     github-repo-id: "886826524"
-    github-tree-sha: c6e0d694e8adeddb1d4c5f8fa0b685ed8fccc2c3
+    github-tree-sha: 82a268268b54c3352dc2d0eb7f85064b65a436b6
 name: stripe-best-practices
 ---
 Latest Stripe API version: **2026-12-16.endive**. Always use the latest API version and SDK unless the user specifies otherwise.

@@ -1,5 +1,9 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.24 — 2026-12-22
+
+**Changed** — sync `stripe-best-practices` from `https://github.com/stripe/ai` at `refs/heads/main`.
+
 ## 7.10.23 — 2026-12-21
 
 **Fixed** — keep plugin manifest JSON formatted when versions advance.

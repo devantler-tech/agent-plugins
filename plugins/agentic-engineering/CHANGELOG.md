@@ -1,5 +1,10 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.25 — 2026-12-22
+
+**Changed** — `conventional-release` explains how to stop dependency updates that never reach users from
+publishing a release.
+
 ## 7.10.24 — 2026-12-22
 
 **Changed** — sync `stripe-best-practices` from `https://github.com/stripe/ai` at `refs/heads/main`.

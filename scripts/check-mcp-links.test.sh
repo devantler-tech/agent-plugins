@@ -46,7 +46,7 @@ printf '%s\n' "$url" >>"$TRACE"
 : >"$headers"
 : >"$body"
 case "${RESPONSE:-$url}" in
-  https://api.githubcopilot.com/mcp/)
+  https://api.githubcopilot.com/mcp/ | https://api.numina.app/mcp)
     printf 'WWW-Authenticate: Bearer\r\n' >"$headers"
     printf '%s' '401 application/json'
     ;;
@@ -77,6 +77,7 @@ chmod +x "$work/lychee" "$work/curl"
 
 links=(
   https://example.com/
+  https://api.numina.app/mcp
   https://docs.mcp.cloudflare.com/mcp
   https://api.githubcopilot.com/mcp/
   https://mcp.context7.com/mcp
@@ -86,8 +87,8 @@ links=(
 printf '%s\n' "${links[@]}" >"$work/links"
 remap='^https://example\.com/$ https://example.net/'
 bash "$check" --format detailed --remap "$remap" example.md >"$work/output"
-grep -qx 'Verified 3 MCP transports.' "$work/output"
-test "$(wc -l <"$TRACE" | tr -d '[:space:]')" = 3
+grep -qx 'Verified 4 MCP transports.' "$work/output"
+test "$(wc -l <"$TRACE" | tr -d '[:space:]')" = 4
 grep -qxF 'example.md' "$work/final-arguments"
 for arguments in "$work/discovery-arguments" "$work/final-arguments"; do
   grep -qxF -- --remap "$arguments"

@@ -1,7 +1,7 @@
 ---
 name: write-docs-introduction
 description: Write or tighten the home page or introduction of a product documentation site so a newcomer learns what the product does, whether it fits, and where to start in one short read. Use when a documentation landing page is long, repetitive or out of date. Use write-readme for a repository README and product-documentation for the structure of a whole site.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # Write a documentation introduction

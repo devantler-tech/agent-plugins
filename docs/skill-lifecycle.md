@@ -79,7 +79,7 @@ has one (Anthropic's `skill-creator` in Claude); the rules it must meet are the 
 Then, in this repository:
 
 1. Create `plugins/<plugin>/skills/<skill>/SKILL.md` with `name`, `description` and
-   `license: Apache-2.0`, and no `metadata.github-*` fields.
+   `license: PolyForm-Shield-1.0.0`, and no `metadata.github-*` fields.
 2. Add its row and catalogue entry in [`plugins.md`](plugins.md) with this repository as the
    source, and list it in the plugin's README.
 3. Bump the version and write the changelog entry, as for an adoption.

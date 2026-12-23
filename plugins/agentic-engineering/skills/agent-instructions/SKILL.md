@@ -9,7 +9,7 @@ description: >-
   coding tools (Claude, Copilot, Cursor, Codex, Gemini) at once, deciding what
   belongs in AGENTS.md vs a tool-specific file, or stopping instruction files
   from going stale.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # Agent Instructions

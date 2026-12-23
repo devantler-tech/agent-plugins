@@ -1,7 +1,7 @@
 ---
 name: connector-setup
 description: Which official connector to ask the user to enable when a task needs mail, calendar, LinkedIn or a cloud security scan that the bundled MCP servers do not cover, and how to request it in Claude and in Codex instead of improvising with unofficial servers, scraping or passwords. Use when such a tool is missing or fails to sign in, or when the user asks to connect one of these services.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # Connector setup

@@ -1,7 +1,7 @@
 ---
 name: write-contributing
 description: Write or review CONTRIBUTING.md or a contribution guide so a first-time contributor can choose a task, set up safely, make a small change, validate it, and submit it under the repository's actual policies. Use for contributor onboarding and contribution-guide audits, not to change those policies.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # Write a first-contribution guide

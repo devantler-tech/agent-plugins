@@ -1,7 +1,7 @@
 ---
 name: privacy-engineering
 description: Handle personal data under the GDPR and Danish data protection law - purpose, legal basis, retention, people's rights, processors, transfers, impact assessments and breach reporting, with law kept apart from recommendation. Use when a change collects, stores, shares or logs data about people, such as a contact form, analytics, customer accounts or new hosting. Not legal advice, and not for cookie banners.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # Privacy engineering

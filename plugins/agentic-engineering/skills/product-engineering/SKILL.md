@@ -9,13 +9,13 @@ description: >-
   review of moved dependencies, all shipped as evidence-backed draft PRs
   self-promoted on genuine readiness. Use once operate work is satisfied and
   you are picking proactive enhancement work.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # Product engineering — moving products forward
 
 This is the *advance* half of an autonomous engineer's role: once nothing is on fire, proactively
-improve each product's direction, quality, and performance — not just its uptime. Every kind of work
+improve each product's direction, quality, and performance — not just its uptime. All work
 below ships under the **same discipline**: an isolated per-run working copy, validate (build + tests)
 before any PR, fix at the root cause, a **draft PR** with an AI-disclosure line (the checkpoint),
 **self-promoted only on genuine readiness** then driven to merge per the **Trust gate**, one concern

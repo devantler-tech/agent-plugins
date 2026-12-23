@@ -693,3 +693,13 @@ it never claimed:
 Tools that implement this marketplace's plugin layout auto-discover the `agents/` and `skills/`
 directories. On surfaces without full plugin support, load the same canonical agent and skill files
 from this repository; do not fork or paste copies into the consumer repository.
+
+## License
+
+This plugin is source-available under
+[PolyForm Shield 1.0.0](https://polyformproject.org/licenses/shield/1.0.0). You may use, change and share it,
+including at work, but not to provide a product that competes with it. Versions published under Apache-2.0
+keep that license. The third-party skills keep their own licenses, listed in
+[`THIRD-PARTY-NOTICES.md`](resources/THIRD-PARTY-NOTICES.md).
+
+> Required Notice: Copyright (c) 2026 Nikolai Emil Damm, Devantler Tech (https://github.com/devantler-tech/agent-plugins)

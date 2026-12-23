@@ -9,7 +9,7 @@ description: >-
   conventions without discussing them, and hands the boundary decision to the
   allowed-stack-guardrail skill. Use when assisting a vibe coder — someone
   building a product conversationally with no technical prerequisite.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # Needs → stack mapping

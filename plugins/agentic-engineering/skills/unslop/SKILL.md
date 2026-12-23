@@ -1,7 +1,7 @@
 ---
 name: unslop
 description: Improve a rough UI draft or polish an existing screen that looks generic, cluttered, or AI-generated. Audit the rendered interface, find the product's visual direction, and make focused design edits while preserving content, interactions, and accessibility.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # Unslop

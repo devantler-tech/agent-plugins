@@ -1,5 +1,9 @@
 # Changelog — `agentic-engineering`
 
+## 7.10.27 — 2026-12-23
+
+**Changed** — sync `find-skills` from `https://github.com/vercel-labs/skills` at `refs/tags/v1.12.2`.
+
 ## 7.10.26 — 2026-12-23
 
 **Fixed** — point the setup guide to the current Flux MCP installation instructions, and the Improvement

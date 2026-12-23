@@ -168,3 +168,7 @@ one of your licenses.
 ---
 
 Required Notice: Copyright (c) 2026 Nikolai Emil Damm, Devantler Tech (https://github.com/devantler-tech/agent-plugins)
+
+The marketplace versions released before this license, including agentic-engineering before 8.0.0 and vibe-coding
+before 2.0.0, remain available under the Apache License 2.0:
+https://github.com/devantler-tech/agent-plugins/blob/e5ee08bc65d04a5d1cfb0f38b63a12dc3b3f3f35/LICENSE

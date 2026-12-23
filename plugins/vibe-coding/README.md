@@ -38,7 +38,8 @@ npx skills add devantler-tech/agent-plugins --skill needs-stack-mapping \
 
 This plugin is source-available under
 [PolyForm Shield 1.0.0](https://polyformproject.org/licenses/shield/1.0.0). You may use, change and share it,
-including at work, but not to provide a product that competes with it. Versions published under Apache-2.0
+including at work, but not to provide a product that
+competes with it or with a product we provide using it. Versions published under Apache-2.0
 keep that license.
 
 > Required Notice: Copyright (c) 2026 Nikolai Emil Damm, Devantler Tech (https://github.com/devantler-tech/agent-plugins)

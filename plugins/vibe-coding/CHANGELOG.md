@@ -4,7 +4,7 @@
 
 **Changed (breaking)** — the plugin and the skills authored for it move from Apache-2.0 to
 [PolyForm Shield 1.0.0](https://polyformproject.org/licenses/shield/1.0.0). You may still use, change and share
-them, including at work, but not to provide a competing product. Earlier versions keep Apache-2.0.
+them, including at work, but not to provide a product that competes with them or with a product we provide using them. Earlier versions keep Apache-2.0.
 Upgrading needs no other action.
 
 ## 1.1.2 — 2026-12-13

@@ -698,7 +698,8 @@ from this repository; do not fork or paste copies into the consumer repository.
 
 This plugin is source-available under
 [PolyForm Shield 1.0.0](https://polyformproject.org/licenses/shield/1.0.0). You may use, change and share it,
-including at work, but not to provide a product that competes with it. Versions published under Apache-2.0
+including at work, but not to provide a product that
+competes with it or with a product we provide using it. Versions published under Apache-2.0
 keep that license. The third-party skills keep their own licenses, listed in
 [`THIRD-PARTY-NOTICES.md`](resources/THIRD-PARTY-NOTICES.md).
 

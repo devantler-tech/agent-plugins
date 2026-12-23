@@ -9,7 +9,7 @@ description: >-
   new app/tenant to a multi-tenant Flux cluster, writing a tenant's deploy/
   manifests, debugging why a tenant is unreachable / admission-rejected / can't
   read its secrets, or reviewing a tenant onboarding PR.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # GitOps Tenant Onboarding

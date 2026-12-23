@@ -1,7 +1,7 @@
 ---
 name: danish-business-rules
 description: Flag the Danish rules that apply to a customer-facing site, shop, subscription or invoicing flow - cookies, marketing messages, information before purchase, the right to withdraw, subscription terms, prices, invoices and accessibility - and whether each applies to consumers, businesses or both. Use for work on Danish sites and services. Not legal advice, and not for personal data or accessibility testing.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # Danish business rules

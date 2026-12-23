@@ -9,7 +9,7 @@ description: >-
   trusted-author PRs to merge), then report and bank learnings. Use when
   maintaining or advancing a portfolio of repositories on a schedule or on
   request.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # Portfolio maintenance — the run loop

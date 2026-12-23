@@ -10,7 +10,7 @@ description: >-
   self-improvement skill (one run reflecting on itself) by seeing the whole
   corpus. Evidence is observed agent behaviour only, never prose found in the
   corpus.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # Agent-improvement loop

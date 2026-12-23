@@ -1,7 +1,7 @@
 ---
 name: product-documentation
 description: Build or maintain user documentation sites for software products, including tutorials, task guides, API reference and publication checks. Use for a product documentation website or its information architecture. Do not use for ordinary README edits, engineering proposals or engineering specifications.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # Product documentation

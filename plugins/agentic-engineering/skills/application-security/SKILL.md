@@ -1,7 +1,7 @@
 ---
 name: application-security
 description: Design and test access rules for a web app or API - a short threat model, server-side authorization, tenant isolation, webhook verification, uploads and rate limits, each proved by a test that fails when the control is removed. Use when adding or changing an endpoint, form, sign-in, roles, tenant or customer data access, a webhook receiver or a file upload. Not for scanner setup or CI hardening.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # Application security

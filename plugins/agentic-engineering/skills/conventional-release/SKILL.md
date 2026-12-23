@@ -7,7 +7,7 @@ description: >-
   feeds an automated release, choosing the version bump for a change, setting up
   or reasoning about semantic-release / release-please / github-tag-action /
   Changesets, or avoiding a title that corrupts the changelog.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # Conventional Release

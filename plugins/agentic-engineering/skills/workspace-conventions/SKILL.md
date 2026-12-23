@@ -1,7 +1,7 @@
 ---
 name: workspace-conventions
 description: Where working memory, tasks and dashboards belong when the memory-management, start, update or task-management skill names its own files. Keep shared conventions in AGENTS.md, personal working memory in the agent's native memory and tasks in the project's issue tracker; never write CLAUDE.md content, a memory/ folder, TASKS.md or dashboard.html into a repository. Use whenever one of those skills runs, or when deciding where notes, glossaries or to-dos should live.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # Workspace conventions

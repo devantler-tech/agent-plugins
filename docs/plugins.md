@@ -12,12 +12,13 @@ A **skill** teaches an assistant a task. An **agent** gives it a specialized rol
 
 ## Skill licenses
 
-Every bundled skill keeps its own license. The plugin bundles themselves are licensed under the
-repository's [Apache-2.0 license](../LICENSE). A plugin that bundles third-party skills ships each
+Every bundled skill keeps its own license. The plugin bundles themselves, and the skills authored here,
+are licensed under the repository's [PolyForm Shield 1.0.0 license](../LICENSE). Versions published under
+Apache-2.0 keep that license. A plugin that bundles third-party skills ships each
 skill's copyright notice in its `resources/THIRD-PARTY-NOTICES.md`, with the license text or a link to the
 license file the plugin ships; keep both when you copy or redistribute those skills.
 
-The `unslop` entrypoint uses Apache-2.0. Its bundled review-passes reference adapts Damir
+The `unslop` entrypoint uses PolyForm Shield 1.0.0. Its bundled review-passes reference adapts Damir
 Sokolovsky's Unslop under CC BY 4.0. [Bundled reference](../plugins/agentic-engineering/skills/unslop/references/review-passes.md)
 · [Upstream source](https://github.com/heydamir/unslop/tree/620163eedb3529d9cd23a3994ed8d287d06f760d/skills/unslop)
 · [CC BY 4.0 license](../plugins/agentic-engineering/skills/unslop/LICENSE-CC-BY-4.0.txt)
@@ -25,9 +26,9 @@ Sokolovsky's Unslop under CC BY 4.0. [Bundled reference](../plugins/agentic-engi
 | Skill | Plugin | Upstream | License |
 | ------- | -------- | ---------- | --------- |
 | `accessibility-review` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
-| `agent-improvement` | `agentic-engineering` | devantler-tech/agent-plugins | Apache-2.0 |
-| `agent-instructions` | `agentic-engineering` | devantler-tech/agent-plugins | Apache-2.0 |
-| `application-security` | `agentic-engineering` | devantler-tech/agent-plugins | Apache-2.0 |
+| `agent-improvement` | `agentic-engineering` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
+| `agent-instructions` | `agentic-engineering` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
+| `application-security` | `agentic-engineering` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
 | `architecture` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `audit-support` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `autofix` | `agentic-engineering` | coderabbitai/skills | MIT |
@@ -38,11 +39,11 @@ Sokolovsky's Unslop under CC BY 4.0. [Bundled reference](../plugins/agentic-engi
 | `code-review` | `agentic-engineering` | coderabbitai/skills | MIT |
 | `codeql` | `agentic-engineering` | github/awesome-copilot | MIT |
 | `competitive-brief` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
-| `connector-setup` | `agentic-engineering` | devantler-tech/agent-plugins | Apache-2.0 |
+| `connector-setup` | `agentic-engineering` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
 | `content-creation` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `context7-mcp` | `agentic-engineering` | upstash/context7 | MIT |
-| `conventional-release` | `agentic-engineering` | devantler-tech/agent-plugins | Apache-2.0 |
-| `danish-business-rules` | `agentic-engineering` | devantler-tech/agent-plugins | Apache-2.0 |
+| `conventional-release` | `agentic-engineering` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
+| `danish-business-rules` | `agentic-engineering` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
 | `debug` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `dependabot` | `agentic-engineering` | github/awesome-copilot | MIT |
 | `dependency-scanning` | `agentic-engineering` | github/copilot-advanced-security-plugin | MIT |
@@ -65,7 +66,7 @@ Sokolovsky's Unslop under CC BY 4.0. [Bundled reference](../plugins/agentic-engi
 | `github-issues` | `agentic-engineering` | github/awesome-copilot | MIT |
 | `gitops-cluster-debug` | `agentic-engineering` | fluxcd/agent-skills | Apache-2.0 |
 | `gitops-knowledge` | `agentic-engineering` | fluxcd/agent-skills | Apache-2.0 |
-| `gitops-tenant-onboarding` | `agentic-engineering` | devantler-tech/agent-plugins | Apache-2.0 |
+| `gitops-tenant-onboarding` | `agentic-engineering` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
 | `golang-pro` | `agentic-engineering` | Jeffallan/claude-skills | MIT |
 | `grilling` | `agentic-engineering` | mattpocock/skills | MIT |
 | `incident-response` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
@@ -76,11 +77,11 @@ Sokolovsky's Unslop under CC BY 4.0. [Bundled reference](../plugins/agentic-engi
 | `metrics-review` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `numina-stripe` | `agentic-engineering` | Numina-Technologies/mcp | MIT |
 | `performance-report` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
-| `portfolio-maintenance` | `agentic-engineering` | devantler-tech/agent-plugins | Apache-2.0 |
-| `privacy-engineering` | `agentic-engineering` | devantler-tech/agent-plugins | Apache-2.0 |
+| `portfolio-maintenance` | `agentic-engineering` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
+| `privacy-engineering` | `agentic-engineering` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
 | `product-brainstorming` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
-| `product-documentation` | `agentic-engineering` | devantler-tech/agent-plugins | Apache-2.0 |
-| `product-engineering` | `agentic-engineering` | devantler-tech/agent-plugins | Apache-2.0 |
+| `product-documentation` | `agentic-engineering` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
+| `product-engineering` | `agentic-engineering` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
 | `prometheus` | `agentic-engineering` | grafana/skills | Apache-2.0 |
 | `promql` | `agentic-engineering` | grafana/skills | Apache-2.0 |
 | `prototype` | `agentic-engineering` | mattpocock/skills | MIT |
@@ -89,10 +90,10 @@ Sokolovsky's Unslop under CC BY 4.0. [Bundled reference](../plugins/agentic-engi
 | `research-synthesis` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `roadmap-update` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `secret-scanning` | `agentic-engineering` | github/awesome-copilot | MIT |
-| `self-improvement` | `agentic-engineering` | devantler-tech/agent-plugins | Apache-2.0 |
+| `self-improvement` | `agentic-engineering` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
 | `seo-audit` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `siderolabs` | `agentic-engineering` | siderolabs/docs | Apache-2.0 |
-| `skill-lifecycle` | `agentic-engineering` | devantler-tech/agent-plugins | Apache-2.0 |
+| `skill-lifecycle` | `agentic-engineering` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
 | `sox-testing` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `sprint-planning` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `stakeholder-update` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
@@ -107,19 +108,19 @@ Sokolovsky's Unslop under CC BY 4.0. [Bundled reference](../plugins/agentic-engi
 | `tech-debt` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `test-driven-development` | `agentic-engineering` | obra/superpowers | MIT |
 | `testing-strategy` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
-| `unslop` | `agentic-engineering` | devantler-tech/agent-plugins | Apache-2.0 |
+| `unslop` | `agentic-engineering` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
 | `update` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `upgrade-stripe` | `agentic-engineering` | stripe/ai | MIT |
 | `user-research` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `ux-copy` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `variance-analysis` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
-| `ways-of-working` | `agentic-engineering` | devantler-tech/agent-plugins | Apache-2.0 |
+| `ways-of-working` | `agentic-engineering` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
 | `web-design-guidelines` | `agentic-engineering` | vercel-labs/agent-skills | MIT |
-| `workspace-conventions` | `agentic-engineering` | devantler-tech/agent-plugins | Apache-2.0 |
-| `write-contributing` | `agentic-engineering` | devantler-tech/agent-plugins | Apache-2.0 |
-| `write-docs-introduction` | `agentic-engineering` | devantler-tech/agent-plugins | Apache-2.0 |
-| `write-readme` | `agentic-engineering` | devantler-tech/agent-plugins | Apache-2.0 |
+| `workspace-conventions` | `agentic-engineering` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
+| `write-contributing` | `agentic-engineering` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
+| `write-docs-introduction` | `agentic-engineering` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
+| `write-readme` | `agentic-engineering` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
 | `write-spec` | `agentic-engineering` | anthropics/knowledge-work-plugins | Apache-2.0 |
-| `allowed-stack-guardrail` | `vibe-coding` | devantler-tech/agent-plugins | Apache-2.0 |
-| `jargon-free-voice` | `vibe-coding` | devantler-tech/agent-plugins | Apache-2.0 |
-| `needs-stack-mapping` | `vibe-coding` | devantler-tech/agent-plugins | Apache-2.0 |
+| `allowed-stack-guardrail` | `vibe-coding` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
+| `jargon-free-voice` | `vibe-coding` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |
+| `needs-stack-mapping` | `vibe-coding` | devantler-tech/agent-plugins | PolyForm-Shield-1.0.0 |

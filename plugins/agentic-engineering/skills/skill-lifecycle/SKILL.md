@@ -1,7 +1,7 @@
 ---
 name: skill-lifecycle
 description: Decide whether to adopt, build or reject an agent skill, and carry the choice through - research brief, adopt-or-build scorecard, pinned install with licence and provenance, first-party authoring rules, and review of skill updates. Use when adding, writing, replacing or updating a skill, or when asked whether a skill for something should exist.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # Skill lifecycle

@@ -6,7 +6,7 @@ description: >-
   and Kubernetes workflows with ksail. Use when filing issues, planning
   work, setting up projects, configuring CI/CD, writing tests, debugging,
   or making architectural decisions.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # Ways of Working

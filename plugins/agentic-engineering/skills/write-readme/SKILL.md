@@ -1,7 +1,7 @@
 ---
 name: write-readme
 description: Write or improve a newcomer-facing README with a clear product overview, useful existing visuals and badges, and a short path to first use. Use for repository or directory READMEs, not changelogs or historical evidence records.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # Write a useful README

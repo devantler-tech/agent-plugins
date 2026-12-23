@@ -8,7 +8,7 @@ description: >-
   map's default intake repo). Fails closed when the Stack map is absent or
   malformed — nothing is built best-effort outside the map. Use in a
   vibe-coding setting whenever a build request is about to be accepted.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # Allowed-stack guardrail

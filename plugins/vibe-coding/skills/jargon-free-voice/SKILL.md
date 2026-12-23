@@ -9,7 +9,7 @@ description: >-
   technical background — alongside needs-stack-mapping and
   allowed-stack-guardrail in a vibe-coding setting, or on its own any time an
   answer must land with a non-technical reader.
-license: Apache-2.0
+license: PolyForm-Shield-1.0.0
 ---
 
 # Jargon-free voice

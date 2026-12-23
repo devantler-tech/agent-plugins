@@ -35,7 +35,9 @@ Maintained first-party skills are authored in their plugins here; curated extern
 
 Marketplace releases are cut by [release-please](docs/marketplace-releases.md): it keeps one reviewable release PR open, and merging it tags `vX.Y.Z` and publishes the GitHub release with its notes.
 
-The marketplace is under the [Apache 2.0 license](LICENSE). Bundled skills keep their own licenses, listed
-in the [plugin catalogue](docs/plugins.md#skill-licenses); third-party skills ship their copyright
-notices and license texts, or links to the license files beside them, in their plugin's
+The marketplace is source-available under [PolyForm Shield 1.0.0](LICENSE): you may use, change and share it,
+including at work, but not to provide a product that
+competes with it or with a product we provide using it. Versions published under Apache 2.0
+keep that license. Bundled skills keep their own licenses, listed in the
+[plugin catalogue](docs/plugins.md#skill-licenses); third-party skills ship their copyright notices and license texts, or links to the license files beside them, in their plugin's
 `resources/THIRD-PARTY-NOTICES.md`.

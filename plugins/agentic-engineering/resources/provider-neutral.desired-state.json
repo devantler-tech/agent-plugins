@@ -80,7 +80,7 @@
         "enabledWhen": "Both optional consumer contract sections are present",
         "mode": "separate-schedule-or-on-demand",
         "definitionSha256": "73206fc4fc0d1d2e44afd267c76c4b2a951ab02a215fb58555d50e424a823196",
-        "skillSha256": "82b8669eb2a3cb0bdf330c83318c56f47fd2acf1643604631434053a8e1fe06f"
+        "skillSha256": "68216f045ff7267485c77049a53c48658d3aa2d91565631b351cb9756f3cafc6"
       }
     },
     "runtime": {

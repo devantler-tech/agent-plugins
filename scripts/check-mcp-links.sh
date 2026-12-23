@@ -63,7 +63,7 @@ while IFS= read -r endpoint; do
   https://docs.mcp.cloudflare.com/mcp | https://docs.siderolabs.com/mcp | https://mcp.context7.com/mcp)
     expected=initialize
     ;;
-  https://api.githubcopilot.com/mcp/ | https://api.githubcopilot.com/mcp/readonly | https://mcp.stripe.com/)
+  https://api.githubcopilot.com/mcp/ | https://api.githubcopilot.com/mcp/readonly | https://api.numina.app/mcp | https://mcp.stripe.com/)
     expected=challenge
     ;;
   *) continue ;;

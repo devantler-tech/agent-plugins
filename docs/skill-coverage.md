@@ -54,13 +54,13 @@ This is an engineering inventory. It makes no legal or compliance claim.
 The candidate comparison and the adopt-or-build decision for those three gaps happen there: each
 issue's acceptance criteria require a candidate assessment before anything is built.
 
-The matrix maps the 19 domain skills it names. The other 20 bundled skills are about how
+The matrix maps the 19 domain skills it names. The other 19 bundled skills are about how
 engineering work is run, not about a stack, so they have no domain row:
 
 - **run procedures and roles:** `portfolio-maintenance`, `product-engineering`,
   `self-improvement`, `agent-improvement`;
 - **repository workflow:** `ways-of-working`, `git-commit`, `conventional-release`, `github-issues`,
-  `gh-cli`, `gh-stack`, `github-actions-docs`;
+  `gh-stack`, `github-actions-docs`;
 - **writing:** `agent-instructions`, `write-readme`, `write-contributing`;
 - **thinking aids:** `grilling`, `prototype`, `find-skills`;
 - **conversational building (`vibe-coding`):** `needs-stack-mapping`, `allowed-stack-guardrail`,

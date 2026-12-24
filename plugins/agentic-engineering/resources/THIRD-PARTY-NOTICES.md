@@ -10,12 +10,11 @@ license file this plugin ships. Everything else in this plugin is licensed under
 | `accessibility-review` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `architecture` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `audit-support` | anthropics/knowledge-work-plugins | Apache-2.0 |
-| `autofix` | coderabbitai/skills | MIT |
 | `brand-review` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `campaign-plan` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `check-skills` | openai/codex-security | Apache-2.0 |
 | `close-management` | anthropics/knowledge-work-plugins | Apache-2.0 |
-| `code-review` | coderabbitai/skills | MIT |
+| `coderabbit-review` | coderabbitai/skills | MIT |
 | `codeql` | github/awesome-copilot | MIT |
 | `competitive-brief` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `content-creation` | anthropics/knowledge-work-plugins | Apache-2.0 |
@@ -33,7 +32,6 @@ license file this plugin ships. Everything else in this plugin is licensed under
 | `financial-statements` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `find-skills` | vercel-labs/skills | MIT |
 | `frontend-design` | anthropics/skills | Apache-2.0 |
-| `gh-cli` | github/awesome-copilot | MIT |
 | `gh-stack` | github/gh-stack | MIT |
 | `git-commit` | github/awesome-copilot | MIT |
 | `github-actions-docs` | xixu-me/skills | MIT |
@@ -77,7 +75,6 @@ license file this plugin ships. Everything else in this plugin is licensed under
 | `test-driven-development` | obra/superpowers | MIT |
 | `testing-strategy` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `update` | anthropics/knowledge-work-plugins | Apache-2.0 |
-| `upgrade-stripe` | stripe/ai | MIT |
 | `user-research` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `ux-copy` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `variance-analysis` | anthropics/knowledge-work-plugins | Apache-2.0 |
@@ -122,7 +119,7 @@ Copyright (c) 2026 Matt Pocock. The complete license text is [`matt-pocock-LICEN
 
 ## github/awesome-copilot
 
-Skills: `codeql`, `dependabot`, `gh-cli`, `git-commit`, `github-actions-efficiency`, `github-actions-hardening`, `github-issues`, `refactor`, `secret-scanning`. Source: <https://github.com/github/awesome-copilot>.
+Skills: `codeql`, `dependabot`, `git-commit`, `github-actions-efficiency`, `github-actions-hardening`, `github-issues`, `refactor`, `secret-scanning`. Source: <https://github.com/github/awesome-copilot>.
 
 ```text
 MIT License
@@ -774,7 +771,7 @@ SOFTWARE.
 
 ## coderabbitai/skills
 
-Skills: `autofix`, `code-review`. Source: <https://github.com/coderabbitai/skills>.
+Skills: `coderabbit-review`. Source: <https://github.com/coderabbitai/skills>.
 
 ```text
 MIT License
@@ -830,7 +827,7 @@ SOFTWARE.
 
 ## stripe/ai
 
-Skills: `stripe-best-practices`, `stripe-docs`, `upgrade-stripe`. Source: <https://github.com/stripe/ai>.
+Skills: `stripe-best-practices`, `stripe-docs`. Source: <https://github.com/stripe/ai>.
 
 ```text
 The MIT License (MIT)

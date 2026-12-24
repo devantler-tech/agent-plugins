@@ -581,9 +581,9 @@ The verdict helper can also run behind the read guard below. Declare its path in
 
 ## One review request at a time
 
-Several agents can work on the same pull request. `scripts/review-request-lock.sh` lets only one of them ask for
-a review of a commit, so no review is paid for twice. It keeps its lock as a git ref in the repository and needs
-no settings. The token needs write access to the repository's contents.
+Several agents can work on the same pull request. `scripts/review-request-lock.sh` lets one of them at a
+time ask for a review of a commit, so they do not all pay for the same one. The lock is a git ref in the
+repository, lasts 30 minutes unless its owner renews it, and needs no settings. The token needs write access to the repository's contents.
 
 ## Runtime guard note
 

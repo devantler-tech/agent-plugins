@@ -2,8 +2,8 @@
 
 ## 8.2.0 — 2026-12-24
 
-**Added** — `review-request-lock.sh`. When several agents work on the same pull request, only one of them can
-hold the lock for a commit and ask for a review of it.
+**Added** — `review-request-lock.sh`. When several agents work on the same pull request, one of them at a time
+holds the lock for a commit and may ask for a review of it.
 
 ## 8.1.0 — 2026-12-24
 

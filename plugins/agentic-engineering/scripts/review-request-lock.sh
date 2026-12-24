@@ -5,27 +5,31 @@
 #   review-request-lock.sh sweep   --repo OWNER/REPO [--apply]
 #
 # Several agents can pick the same pull request at the same moment. Each one reads the comments,
-# sees no review request and posts one, and every extra request can cost money. Reading first
+# sees no review request and posts one, and every extra request can cost money. Reading alone
 # cannot prevent that, because a request that is not posted yet is invisible. This lock can: it is
-# a git ref, and GitHub refuses to create a ref that already exists, so exactly one agent gets it.
+# a git ref, and GitHub refuses to create a ref that already exists, so only one agent at a time
+# gets it.
 #
-#   acquire  Run it right before you post a review request.
+#   acquire  Run it right before you post a review request. When you hold the lock, look for a
+#            request for this commit that an earlier owner posted, and post only when there is none.
 #            --service  the review service you will ask; it is only recorded. There is one lock for
 #                       a commit, whatever the service, so its owner may go on to the next one.
 #            --owner    a token of your own run, the same on every retry: [A-Za-z0-9._-]{1,100}
-#            --lease-minutes  after this time another agent may take the lock over (default 30)
-#   sweep    List the locks of closed pull requests and of commits that are no longer the newest.
-#            With --apply, delete them.
+#            --lease-minutes  after this time another agent may take the lock over (default 30).
+#                       Give every agent the same number. The owner renews the lock by running
+#                       acquire again, which has an effect from halfway through this time.
+#   sweep    List the locks of closed pull requests. With --apply, delete them. The locks of an
+#            open pull request stay, because one of them may be in use.
 #
 # The lock is refs/agent-review-lock/NUMBER/SHA/GENERATION. It lies outside refs/heads and
 # refs/tags, so it starts no workflow and is no branch. It points at an annotated tag object that
 # records the owner and the time; no commit is made. A lock is never updated, because GitHub has no
-# safe way to do that: an expired one is taken over by creating the next generation. acquire
+# safe way to do that: it is renewed or taken over by creating the next generation. acquire
 # deletes nothing, so an agent that is behind cannot remove a newer lock.
 #
 # Exit status of acquire: 0 you hold the lock (ACQUIRED, or HELD when you already had it), so post
 # the request; 1 another agent holds it (LOCKED), so do not; 2 unknown, so do not.
-# Exit status of sweep: 0 done; 2 a read failed, and the list may be incomplete.
+# Exit status of sweep: 0 done; 2 something could not be read or deleted, or has an unknown name.
 set -euo pipefail
 
 PREFIX=agent-review-lock
@@ -72,25 +76,28 @@ read_lock() {
 }
 
 acquire() {
-  local base="$PREFIX/$pr/$head" last=0 ref generation age=0 key object
+  local base="$PREFIX/$pr/$head" last=0 ref generation age key object lease=$((lease_minutes * 60))
   api --paginate "repos/$repo/git/matching-refs/$base/" --jq '.[].ref' || die "cannot list the locks: $reply"
   while IFS= read -r ref; do
     [ -n "$ref" ] || continue
     generation=${ref#refs/"$base"/}
-    [[ "$generation" =~ ^[1-9][0-9]{0,8}$ ]] || die "unknown lock $ref"
+    [[ "$generation" =~ ^[1-9][0-9]{0,8}$ ]] || die "a lock under $base has an unknown name"
     if [ "$generation" -gt "$last" ]; then last=$generation; fi
   done <<<"$reply"
 
   if [ "$last" -gt 0 ]; then
     read_lock "$base/$last"
-    if [ "$lock_owner" = "$owner" ]; then
-      printf 'HELD %s owner=%s\n' "$base/$last" "$owner"
-      return 0
-    fi
     age=$(($(now) - lock_created))
-    if [ "$age" -lt $((lease_minutes * 60)) ]; then
+    # The clocks of two agents may differ a little, but not by minutes.
+    [ "$age" -gt -300 ] || die "$base/$last was made in the future"
+    if [ "$lock_owner" = "$owner" ]; then
+      if [ $((age * 2)) -lt "$lease" ]; then
+        printf 'HELD %s owner=%s\n' "$base/$last" "$owner"
+        return 0
+      fi
+    elif [ "$age" -lt "$lease" ]; then
       printf 'LOCKED %s owner=%s service=%s age=%ss lease=%ss\n' \
-        "$base/$last" "$lock_owner" "$lock_service" "$age" $((lease_minutes * 60))
+        "$base/$last" "$lock_owner" "$lock_service" "$age" "$lease"
       return 1
     fi
   fi
@@ -112,38 +119,36 @@ acquire() {
 }
 
 sweep() {
-  local refs ref number commit last="" state="" newest="" reason kept=0 old=0
+  local refs ref number last="" state="" kept=0 old=0 unknown=0
   api --paginate "repos/$repo/git/matching-refs/$PREFIX/" --jq '.[].ref' || die "cannot list the locks: $reply"
   refs=$(LC_ALL=C sort <<<"$reply")
   while IFS= read -r ref; do
     [ -n "$ref" ] || continue
-    [[ "$ref" =~ ^refs/$PREFIX/([1-9][0-9]*)/([0-9a-f]{40})/[1-9][0-9]*$ ]] || die "unknown lock $ref"
+    if ! [[ "$ref" =~ ^refs/$PREFIX/([1-9][0-9]*)/[0-9a-f]{40}/[1-9][0-9]*$ ]]; then
+      unknown=$((unknown + 1))
+      continue
+    fi
     number=${BASH_REMATCH[1]}
-    commit=${BASH_REMATCH[2]}
     if [ "$number" != "$last" ]; then
-      api "repos/$repo/pulls/$number" --jq '.state + " " + .head.sha' || die "cannot read pull request $number: $reply"
-      [[ "$reply" =~ ^(open|closed)\ [0-9a-f]{40}$ ]] || die "pull request $number has no valid state"
-      state=${reply% *}
-      newest=${reply#* }
+      api "repos/$repo/pulls/$number" --jq .state || die "cannot read pull request $number: $reply"
+      [[ "$reply" =~ ^(open|closed)$ ]] || die "pull request $number has no valid state"
+      state=$reply
       last=$number
     fi
-    reason=closed
     if [ "$state" = open ]; then
-      if [ "$commit" = "$newest" ]; then
-        kept=$((kept + 1))
-        continue
-      fi
-      reason=superseded
+      kept=$((kept + 1))
+      continue
     fi
     old=$((old + 1))
     if [ "$apply" = true ]; then
       api -X DELETE "repos/$repo/git/$ref" || die "cannot delete $ref: $reply"
-      printf 'deleted (%s) %s\n' "$reason" "$ref"
+      printf 'deleted %s\n' "$ref"
     else
-      printf 'would delete (%s) %s\n' "$reason" "$ref"
+      printf 'would delete %s\n' "$ref"
     fi
   done <<<"$refs"
   printf 'kept %s, %s %s\n' "$kept" "$([ "$apply" = true ] && echo deleted || echo 'would delete')" "$old"
+  [ "$unknown" = 0 ] || die "left $unknown refs with an unknown name"
 }
 
 TOKEN='^[A-Za-z0-9._-]{1,100}$'

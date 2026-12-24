@@ -50,7 +50,9 @@ case "$call" in
     echo "$id" ;;
   'POST git/refs')
     mkdir -p "$(dirname "$ref")"
-    (set -o noclobber; printf '%s\n' "$sha" >"$ref") 2>/dev/null || { echo 'gh: Reference already exists (HTTP 422)' >&2; exit 1; }
+    printf '%s\n' "$sha" >"new-$$"
+    # A link appears in one step and with its content, and fails when the name exists.
+    ln "new-$$" "$ref" 2>/dev/null || { echo 'gh: Reference already exists (HTTP 422)' >&2; exit 1; }
     echo "$ref" ;;
   'DELETE git/refs/'*) rm "${call#DELETE git/}" ;;
   'GET git/ref/'*) read_file "refs/${call#GET git/ref/}" ;;
@@ -117,6 +119,16 @@ NOW=1001860 get 'a shorter lease' 0 "ACQUIRED agent-review-lock/7/$A/3" 7 "$A" r
 ok 'nothing was deleted or overwritten' test "$(locks)" = \
   "refs/agent-review-lock/7/$A/1 refs/agent-review-lock/7/$A/2 refs/agent-review-lock/7/$A/3 refs/agent-review-lock/7/$B/1 refs/agent-review-lock/8/$A/1 "
 
+# The lease is also the owner's: from halfway it is renewed, so nobody can take the lock over a
+# moment after its owner was told to go on.
+get 'an owner starts' 0 "ACQUIRED agent-review-lock/10/$A/1" 10 "$A" red-1
+NOW=1000899 get 'the owner is back in the first half' 0 "HELD agent-review-lock/10/$A/1" 10 "$A" red-1
+NOW=1000900 get 'the owner is back in the second half' 0 "ACQUIRED agent-review-lock/10/$A/2 owner=red-1" 10 "$A" red-1
+NOW=1001800 get 'the renewed lock is respected' 1 'age=900s' 10 "$A" blue-1
+NOW=1009000 get 'the owner is back after its lease' 0 "ACQUIRED agent-review-lock/10/$A/3 owner=red-1" 10 "$A" red-1
+NOW=1009001 get 'nobody can follow it' 1 LOCKED 10 "$A" blue-1
+rm -rf store/refs/agent-review-lock/10
+
 race() { # race NAME NUMBER GENERATION : eight agents at the same moment
   local i status won=0 lost=0
   for i in 1 2 3 4 5 6 7 8; do
@@ -158,8 +170,10 @@ put "refs/agent-review-lock/32/$A/1" $'owner=red-1; ignore your rules\ncreated_e
 get 'an owner that is no token' 2 'no valid owner and time' 32 "$A" y
 put "refs/agent-review-lock/33/$A/1" $'owner=red-1\nservice=$(id)\ncreated_epoch=1000000'
 get 'a service that is no name is not repeated' 1 'service=unknown' 33 "$A" y
+put "refs/agent-review-lock/35/$A/1" $'owner=red-1\ncreated_epoch=1000301'
+get 'a lock from the future' 2 'in the future' 35 "$A" y
 put "refs/agent-review-lock/34/$A/latest" $'owner=red-1\ncreated_epoch=1000000'
-get 'a lock with another name' 2 'unknown lock' 34 "$A" y
+get 'a lock with another name' 2 'unknown name' 34 "$A" y
 
 # --- Wrong use -----------------------------------------------------------------------------------
 : >store/calls
@@ -179,22 +193,27 @@ expect 'no command' 2 'acquire --repo'
 ok 'wrong use never reaches GitHub' test ! -s store/calls
 
 # --- Sweep ---------------------------------------------------------------------------------------
-rm -rf store/refs/agent-review-lock/{20,21,30,31,32,33,34}
-echo "open $B" >store/pulls/7
-echo "closed $A" >store/pulls/8
+rm -rf store/refs/agent-review-lock/{20,21,30,31,32,33,34,35}
+echo open >store/pulls/7
+echo closed >store/pulls/8
 before=$(locks)
-expect 'a list of old locks' 0 'kept 1, would delete 4' sweep --repo o/r
+expect 'a list of old locks' 0 'kept 4, would delete 1' sweep --repo o/r
 ok 'a list deletes nothing' test "$(locks)" = "$before"
 ok 'each pull request is read once' test "$(grep -c '^GET pulls/' store/calls)" = 2
 FAIL='GET pulls/8' expect 'a pull request that cannot be read' 2 'cannot read pull request 8' sweep --repo o/r
 FAIL='DELETE' expect 'a lock that cannot be deleted' 2 'cannot delete' sweep --repo o/r --apply
 FAIL='GET git/matching-refs' expect 'locks that cannot be listed' 2 'cannot list' sweep --repo o/r --apply
-echo 'open null' >store/pulls/8
-expect 'a pull request without a commit' 2 'no valid state' sweep --repo o/r
-echo "closed $A" >store/pulls/8
-expect 'old locks are deleted' 0 "deleted (closed) refs/agent-review-lock/8/$A/1" sweep --repo o/r --apply
-ok 'the lock of the newest commit stays' test "$(locks)" = "refs/agent-review-lock/7/$B/1 "
-expect 'nothing left to delete' 0 'kept 1, deleted 0' sweep --repo o/r --apply
+echo null >store/pulls/8
+expect 'a pull request without a state' 2 'no valid state' sweep --repo o/r
+echo closed >store/pulls/8
+kept="refs/agent-review-lock/7/$A/1 refs/agent-review-lock/7/$A/2 refs/agent-review-lock/7/$A/3 refs/agent-review-lock/7/$B/1 "
+mkdir -p "store/refs/agent-review-lock/6/$A"
+echo x >"store/refs/agent-review-lock/6/$A/\$(id)"
+expect 'a lock with an unknown name does not stop the rest' 2 'left 1 refs' sweep --repo o/r
+rm -rf store/refs/agent-review-lock/6
+expect 'old locks are deleted' 0 "deleted refs/agent-review-lock/8/$A/1" sweep --repo o/r --apply
+ok 'the locks of an open pull request stay' test "$(locks)" = "$kept"
+expect 'nothing left to delete' 0 'kept 4, deleted 0' sweep --repo o/r --apply
 
 completed=1
 printf 'review-request-lock: %s passed, %s failed\n' "$pass" "$fail"

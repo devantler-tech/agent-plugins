@@ -30,7 +30,8 @@ session's work, so the session is not archived when it merges. In Claude desktop
    **every** open own/trusted PR hygienic while it waits: root-cause-fix failing CI, fix-or-refute
    and resolve reviewer findings, clear conflicts, green the pre-merge checks, and **secure a
    current-head green review** — where auto-review is disabled, requesting (and re-requesting after
-   every push) is your duty, one review tool at a time per the deployment's review-tooling state. A
+   every push) is your duty, one review tool at a time per the deployment's review-tooling state. When no
+   review service can review and the deployment allows it, follow [the local review steps](local-review.md). A
    merge-gated or parked PR is not exempt: the gate excuses the merge, never the hygiene. Bot
    dependency PRs are driven green like any trusted PR — rebase stale ones, fix real adaptation
    needs by pushing to the bot branch, and never leave one sitting red as "self-managing". Before

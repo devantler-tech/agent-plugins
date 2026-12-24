@@ -569,6 +569,16 @@ The bundled roles carry this routing themselves: the engineer sends a generic im
 instead of growing its own deployment's files, and the Agent Improver delivers the upstream change
 before the consumer that points at it.
 
+## Local review helpers
+
+When no review service can review a pull request, a deployment may let an agent post the review itself.
+`scripts/local-review-payload.sh` writes that review and `scripts/local-review-verdict.sh` decides whether it
+counts for the current commit. Both read your settings: the account, the disclosure lines and the review
+services. [Local review](skills/portfolio-maintenance/references/local-review.md) has the settings and the steps.
+
+The verdict helper can also run behind the read guard below. Declare its path in
+`SURVEYOR_FORGE_READONLY_CLASSIFIERS` and set `LOCAL_REVIEW_SETTINGS` in the same environment.
+
 ## Runtime guard note
 
 The surveyor's read-only discipline is declared in its definition, but deployments should enforce the

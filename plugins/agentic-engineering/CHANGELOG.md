@@ -1,5 +1,11 @@
 # Changelog — `agentic-engineering`
 
+## 8.1.0 — 2026-12-24
+
+**Added** — `local-review-payload.sh` and `local-review-verdict.sh`. They write and check the review an agent
+posts itself when no review service can review a pull request. Your account, disclosure lines and review
+services are settings. [Local review](skills/portfolio-maintenance/references/local-review.md) has the steps.
+
 ## 8.0.0 — 2026-12-23
 
 **Changed (breaking)** — the plugin and the skills authored for it move from Apache-2.0 to

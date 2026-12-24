@@ -202,8 +202,8 @@ Docs are part of the product.
   state the current behaviour, architecture, constraints, and rationale directly. Do not narrate how
   they arrived there through prior states, migrations, before/after comparisons, or origin stories.
   When history affects a current constraint, document the constraint and its present rationale.
-- **Agent & instruction files are docs too.** When stale, they silently mislead every future agent.
-  Update them in the same PR too, and check them in each docs pass.
+- **Agent & instruction files are docs too.** When stale, they mislead every future agent.
+  Update them, tool shims included, in the same PR, and check them in each docs pass.
 
 ## 8. Security posture
 

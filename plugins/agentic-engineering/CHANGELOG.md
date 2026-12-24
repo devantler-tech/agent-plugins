@@ -2,8 +2,9 @@
 
 ## 8.3.0 — 2026-12-24
 
-**Added** — a first-use walk in `product-engineering`. After a release that changes installation, and at least
-once a quarter, the agent installs the published product by following its own guide and fixes the first step that fails.
+**Added** — a first-use walk in `product-engineering`. After a release that changes installation or first
+use, and at least once a quarter, the agent installs the published product by following its own guide, away from the
+tools you already have, and fixes the first step that fails.
 
 ## 8.2.0 — 2026-12-24
 

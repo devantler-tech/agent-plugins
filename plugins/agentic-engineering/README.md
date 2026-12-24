@@ -579,6 +579,12 @@ services. [Local review](skills/portfolio-maintenance/references/local-review.md
 The verdict helper can also run behind the read guard below. Declare its path in
 `SURVEYOR_FORGE_READONLY_CLASSIFIERS`, and set `LOCAL_REVIEW_SETTINGS` in the shell that runs the command.
 
+## One review request at a time
+
+Several agents can work on the same pull request. `scripts/review-request-lock.sh` lets one of them at a
+time ask for a review of a commit, so they do not all pay for the same one. The lock is a git ref in the
+repository, lasts 30 minutes unless its owner renews it, and needs no settings. The token needs write access to the repository's contents.
+
 ## Runtime guard note
 
 The surveyor's read-only discipline is declared in its definition, but deployments should enforce the

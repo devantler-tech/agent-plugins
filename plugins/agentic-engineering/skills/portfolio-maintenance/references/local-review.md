@@ -67,6 +67,6 @@ request's commits, never from the review.
 ## Behind the read guard
 
 The guard admits the check only as `--input -`, without other arguments. Use the GraphQL query in the
-head of `local-review-verdict.sh`, which carries the current commit, and set `LOCAL_REVIEW_SETTINGS`
-in the environment of the guard. That form cannot name an author lane, so a review by another lane is
+head of `local-review-verdict.sh`, which carries the current commit. Set `LOCAL_REVIEW_SETTINGS`
+in the shell that runs the command: the guard only checks the command and passes nothing on. That form cannot name an author lane, so a review by another lane is
 always `NONE unverified-author-lane` there. The run that merges checks it with `--author-lane`.

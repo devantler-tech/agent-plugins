@@ -82,6 +82,10 @@ for heading in '##  Self-review (fallback' '##\tSelf-review (fallback' '### Self
   changed "a newer review with the heading $heading" 'NONE changed-text' reviews.json \
     '. + [(.[0] | .submitted_at = "2026-01-01T11:00:00Z" | .body |= sub("## Self-review \\(fallback"; "'"$heading"'"))]'
 done
+changed 'a changed heading above a finding' 'NONE changed-text' found-reviews.json \
+  '.[0].body |= sub("Service One and Two unavailable"; "all fine")'
+changed 'a cross-lane review in a session with a person' 'NONE changed-text' lanes-reviews.json \
+  '.[0].body |= (sub("agent\n"; "agent (with a person)\n") + "\n\nMade in a session")' --author-lane red
 changed 'no author lane' 'NONE missing-lane:author' lanes-reviews.json \
   '.[0].body |= sub("- Author lane: red\n"; "")' --author-lane red
 changed 'an unknown reviewer lane' 'NONE missing-lane:reviewer' lanes-reviews.json \

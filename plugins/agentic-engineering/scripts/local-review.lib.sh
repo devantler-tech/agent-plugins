@@ -12,22 +12,26 @@
 #   interactive    optional: {"suffix", "footer"}, added to the disclosure and the end of a review
 #                  written in a session with a person
 #   writerLanes    optional: the names of the agent lanes that may review each other's work
+# A text that could be read as another part of a review is refused.
 local_review_settings() {
   local raw
   if [ ! -f "$1" ] || [ ! -r "$1" ]; then return 2; fi
   raw=$(json_stream_retain_raw <"$1") || return 2
   printf '%s\n' "$raw" | json_stream_unique || return 2
   jq -ces "$LOCAL_REVIEW_JQ"'
-    def line: type == "string" and has_text and (breaks_line or test("\\s\\z") | not);
+    def line: type == "string" and has_text and
+      (breaks_line or test("\\s\\z") or test("^(#|- |Verdict: |Reviewed commit: )") | not);
     def names($pattern): type == "array" and all(.[]; type == "string" and test($pattern)) and (unique | length) == length;
     if length == 1 and (.[0] |
       type == "object"
       and (keys - ["disclosures", "interactive", "reviewAccount", "services", "writerLanes"]) == []
       and (.reviewAccount | type == "string" and test("^[A-Za-z0-9][A-Za-z0-9_-]*(\\[bot\\])?\\z"))
       and (.disclosures | type == "object" and length > 0 and all(.[]; line))
-      and (.services | names("^[A-Za-z0-9]+([ _-][A-Za-z0-9]+)*\\z") and length > 0)
+      and (.services | names("^[A-Za-z0-9]+([ _-][A-Za-z0-9]+)*\\z") and length > 0 and (. - ["Author lane", "Reviewer lane"]) == .)
       and (if has("interactive") then .interactive
         | type == "object" and keys == ["footer", "suffix"] and all(.[]; line) else true end)
+      and (if has("interactive") then .interactive.suffix as $suffix | [.disclosures[]] as $plain
+        | ($plain | map(. + $suffix)) as $session | ($plain - $session) == $plain else true end)
       and (if has("writerLanes") then .writerLanes
         | names("^[a-z0-9]+(-[a-z0-9]+)*\\z") and length > 1 else true end))
     then .[0] else error("invalid settings") end' <<<"$raw" 2>/dev/null || return 2

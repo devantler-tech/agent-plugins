@@ -577,7 +577,7 @@ counts for the current commit. Both read your settings: the account, the disclos
 services. [Local review](skills/portfolio-maintenance/references/local-review.md) has the settings and the steps.
 
 The verdict helper can also run behind the read guard below. Declare its path in
-`SURVEYOR_FORGE_READONLY_CLASSIFIERS` and set `LOCAL_REVIEW_SETTINGS` in the same environment.
+`SURVEYOR_FORGE_READONLY_CLASSIFIERS`, and set `LOCAL_REVIEW_SETTINGS` in the shell that runs the command.
 
 ## Runtime guard note
 

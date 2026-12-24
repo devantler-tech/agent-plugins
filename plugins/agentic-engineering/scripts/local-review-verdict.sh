@@ -115,7 +115,7 @@ fi
 # An error object after a page, or a review that is no object, is a failed read and not an answer.
 # shellcheck disable=SC2016 # jq variables, not shell expansions
 verdict=$(jq -rs --argjson settings "$settings" --arg head "$head" --arg author_lane "$author_lane" "$LOCAL_REVIEW_JQ"'
-  # A line that starts with these words, in any markup, makes it a local review. The newest one
+  # A line that starts with these words, in any Markdown markup, makes it a local review. The newest one
   # decides, so a badly written review never leaves an older one standing.
   def is_local_review: test("(^|\n)[^\\p{L}\n]*(self|cross[^\\p{L}\n]*lane)[^\\p{L}\n]*review"; "i");
   # The value of the one line that starts with $prefix. No such line, or two, is no answer.
@@ -147,9 +147,10 @@ verdict=$(jq -rs --argjson settings "$settings" --arg head "$head" --arg author_
       elif $cross and $author_lane == "" then "NONE unverified-author-lane"
       elif $cross and $lanes[0] != $author_lane then "NONE author-lane-mismatch"
       elif $count == null or $count.p0 + $count.p1 > $count.total then "NONE no-verdict"
-      elif $count.p0 + $count.p1 > 0 then "FINDINGS \($count.p0 + $count.p1)"
+      elif $cross and $disclosure.interactive then "NONE changed-text"
       elif ($settings | review_body($disclosure.text; $disclosure.interactive; $head; $lanes; $reasons;
           $count.total; $count.p0; $count.p1)) != $body then "NONE changed-text"
+      elif $count.p0 + $count.p1 > 0 then "FINDINGS \($count.p0 + $count.p1)"
       else "GREEN self@\($head)" end
     end' <<<"$raw" 2>/dev/null) || die 'the input is not a list of reviews'
 

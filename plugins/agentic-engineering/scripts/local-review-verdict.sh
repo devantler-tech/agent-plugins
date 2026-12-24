@@ -30,7 +30,8 @@
 #   FINDINGS N       it has N P0 or P1 findings
 #   NONE REASON      nothing counts: no-self-review, no-disclosure, reviewed-commit-mismatch,
 #                    missing-service:NAME, missing-lane:ROLE, same-lane, unverified-author-lane,
-#                    author-lane-mismatch, no-verdict
+#                    author-lane-mismatch, no-verdict, or changed-text when any other
+#                    part differs from what local-review-payload.sh writes
 #
 # Exit status: 0 GREEN; 1 FINDINGS or NONE; 2 wrong use, settings or input, and nothing judged.
 set -euo pipefail
@@ -77,14 +78,15 @@ if [ "$input" = '-' ]; then
   raw=$(json_stream_retain_raw) || die 'stdin is empty or not valid text'
 else
   [ -n "$head" ] || die 'a file needs --head'
-  [ -f "$input" ] && [ -r "$input" ] || die "cannot read $input"
+  if [ ! -f "$input" ] || [ ! -r "$input" ]; then die "cannot read $input"; fi
   raw=$(json_stream_retain_raw <"$input") || die "$input is empty or not valid text"
 fi
 printf '%s\n' "$raw" | json_stream_unique || die 'the input is not unambiguous JSON'
 
 if [ -z "$head" ]; then
   # The pipe hides a failed read. Judge only pages that show they are complete: one commit, one
-  # total, as many reviews as that total, and no page after the last.
+  # total, as many reviews as that total, and no page after the last. An app needs its __typename,
+  # because GraphQL gives it the login of a person.
   # shellcheck disable=SC2016 # jq variables, not shell expansions
   read_result=$(jq -ces '
     map(if type == "object" and .errors == null then .data.repository.pullRequest else error("failed read") end)
@@ -92,6 +94,7 @@ if [ -z "$head" ]; then
         and (.reviews | (.totalCount | type == "number") and (.nodes | type == "array")))
         and (map([.headRefOid, .reviews.totalCount]) | unique | length) == 1
         and (map(.reviews.nodes | length) | add) == .[0].reviews.totalCount
+        and all(.[].reviews.nodes[].author; . == null or (.__typename | type == "string"))
         and (.[-1].reviews.pageInfo.hasNextPage == false)
       then {head: .[0].headRefOid, reviews: [.[].reviews.nodes[] | {
         user: {login: ((.author.login // "") + (if .author.__typename == "Bot" then "[bot]" else "" end))},
@@ -109,36 +112,43 @@ fi
 
 # An error object after a page, or a review that is no object, is a failed read and not an answer.
 # shellcheck disable=SC2016 # jq variables, not shell expansions
-verdict=$(jq -rs --argjson settings "$settings" --arg head "$head" --arg author_lane "$author_lane" '
-  def headings: map(select(startswith("## Self-review (fallback") or startswith("## Cross-lane review (fallback")));
+verdict=$(jq -rs --argjson settings "$settings" --arg head "$head" --arg author_lane "$author_lane" "$LOCAL_REVIEW_JQ"'
+  # Anything with a line that starts that way is the agent trying to post a local review, however it is written.
+  # The newest one decides, so a badly written review never leaves an older one standing.
+  def is_local_review: test("(^|\n)[^\\p{L}\n]*(self|cross[^\\p{L}\n]*lane)[^\\p{L}\n]*review"; "i");
   # The value of the one line that starts with $prefix. No such line, or two, is no answer.
   def value($prefix): map(select(startswith($prefix))) | if length == 1 then .[0][($prefix | length):] else "" end;
 
   if length == 0 or any(.[]; type != "array" or any(.[]; type != "object")) then error("not reviews") else add end
-  | map(select(.user.login == $settings.reviewAccount and .commit_id == $head and .state == "COMMENTED"
-      and ((.body // "") | gsub("\r\n"; "\n") | split("\n") | headings | length) > 0))
+  | map(select(.user.login == $settings.reviewAccount and .commit_id == $head and .state == "COMMENTED")
+      | .body = ((.body // "") | gsub("\r\n?"; "\n")) | select(.body | is_local_review))
   | if length == 0 then "NONE no-self-review" else
-    (sort_by(.submitted_at) | last.body | gsub("\r\n"; "\n") | split("\n")) as $lines
-    | [$settings.disclosures[] | ., . + ($settings.interactive.suffix // "")] as $disclosures
-    | ($settings.services | map(. as $name | select($lines | value("- \($name):") | test("[^[:space:]]") | not))) as $missing
-    | ($lines | value("- Author lane: ")) as $author
-    | ($lines | value("- Reviewer lane: ")) as $reviewer
-    | ($settings.writerLanes // []) as $lanes
+    (sort_by(.submitted_at) | last.body | sub("\\s+\\z"; "")) as $body
+    | ($body | split("\n")) as $lines
+    | [$settings.disclosures[] | {text: ., interactive: false},
+        ($settings.interactive.suffix as $suffix | select($suffix) | {text: ., interactive: true, suffix: $suffix})]
+    | map(select(.text + (.suffix // "") == $lines[0])) | .[0] as $disclosure
+    | ($settings.services | map({key: ., value: (. as $name | $lines | value("- \($name): "))}) | from_entries) as $reasons
+    | ($settings.services | map(select($reasons[.] | has_text | not))) as $missing
+    | ($lines | map(select(startswith("## Cross-lane"))) | length > 0) as $cross
+    | (if $cross then [($lines | value("- Author lane: ")), ($lines | value("- Reviewer lane: "))] else [] end) as $lanes
     | ($lines | value("Verdict: ")) as $verdict
-    | ($lines | headings | any(startswith("## Cross-lane"))) as $cross
-    | if ($disclosures | index($lines[0])) == null then "NONE no-disclosure"
+    | (if $verdict == "no P0/P1 findings" then {total: 0, p0: 0, p1: 0} else
+        ($verdict | capture("^(?<total>[0-9]{1,6}) findings? \\(P0: (?<p0>[0-9]{1,6}), P1: (?<p1>[0-9]{1,6})\\)\\z") | map_values(tonumber))
+        // null end) as $count
+    | if $disclosure == null then "NONE no-disclosure"
       elif ($lines | value("Reviewed commit: ")) != $head then "NONE reviewed-commit-mismatch"
       elif $missing != [] then "NONE missing-service:\($missing[0] | gsub(" "; "-"))"
-      elif $cross and ($lanes | index($author)) == null then "NONE missing-lane:author"
-      elif $cross and ($lanes | index($reviewer)) == null then "NONE missing-lane:reviewer"
-      elif $cross and $author == $reviewer then "NONE same-lane"
+      elif $cross and (($settings.writerLanes // []) | index($lanes[0])) == null then "NONE missing-lane:author"
+      elif $cross and (($settings.writerLanes // []) | index($lanes[1])) == null then "NONE missing-lane:reviewer"
+      elif $cross and $lanes[0] == $lanes[1] then "NONE same-lane"
       elif $cross and $author_lane == "" then "NONE unverified-author-lane"
-      elif $cross and $author != $author_lane then "NONE author-lane-mismatch"
-      elif $verdict == "no P0/P1 findings" then "GREEN self@\($head)"
-      else ($verdict | capture("^[0-9]+ findings? \\(P0: (?<p0>[0-9]+), P1: (?<p1>[0-9]+)\\)$")
-          | (.p0 | tonumber) + (.p1 | tonumber)
-          | if . == 0 then "GREEN self@\($head)" else "FINDINGS \(.)" end) // "NONE no-verdict"
-      end
+      elif $cross and $lanes[0] != $author_lane then "NONE author-lane-mismatch"
+      elif $count == null or $count.p0 + $count.p1 > $count.total then "NONE no-verdict"
+      elif $count.p0 + $count.p1 > 0 then "FINDINGS \($count.p0 + $count.p1)"
+      elif ($settings | review_body($disclosure.text; $disclosure.interactive; $head; $lanes; $reasons;
+          $count.total; $count.p0; $count.p1)) != $body then "NONE changed-text"
+      else "GREEN self@\($head)" end
     end' <<<"$raw" 2>/dev/null) || die 'the input is not a list of reviews'
 
 printf '%s\n' "$verdict"

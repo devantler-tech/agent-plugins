@@ -19,7 +19,7 @@
 #   --interactive   written in a session with a person: adds the interactive text of the settings
 #   --writer-lanes  one agent lane reviewed a pull request that another lane wrote
 #
-# Every text is one line, so no input can add a second verdict line.
+# Every text is one line, so no input can add a line of its own to the review.
 #
 # Stdout: the body for `gh api --method POST repos/OWNER/REPO/pulls/NUMBER/reviews --input FILE`.
 # This helper posts nothing, and it does not decide whether a local review is allowed.
@@ -95,12 +95,11 @@ settings=$(local_review_settings "$settings_file") || die "the settings in $sett
 # shellcheck disable=SC2016 # jq variables, not shell expansions
 result=$(jq -cn --argjson settings "$settings" --arg head "$head" --arg role "$role" \
   --argjson interactive "$interactive" --argjson lanes "$lanes" \
-  --argjson unavailable "$unavailable" --argjson findings "$findings" '
+  --argjson unavailable "$unavailable" --argjson findings "$findings" "$LOCAL_REVIEW_JQ"'
   def refuse($why): "refused: \($why)" | halt_error(3);
   def line($what):
-    if test("[\\x00-\\x1f\\x7f\\x{85}\\x{2028}\\x{2029}]") then refuse("\($what) must be a single line")
-    elif test("[^[:space:]]") then . else refuse("\($what) must not be empty") end;
-  def service_list: if length == 1 then .[0] else (.[:-1] | join(", ")) + " and " + .[-1] end;
+    if breaks_line then refuse("\($what) must be a single line")
+    elif has_text then . else refuse("\($what) must not be empty") end;
 
   ($settings.disclosures | keys_unsorted) as $roles
   | (if $role != "" then $role elif ($roles | length) == 1 then $roles[0]
@@ -113,38 +112,29 @@ result=$(jq -cn --argjson settings "$settings" --arg head "$head" --arg role "$r
 
   | (if ($unavailable | map(.[0]) | sort) == ($settings.services | sort) then . else
       refuse("--unavailable is required exactly once for each of: \($settings.services | join(", "))") end)
-  | ($unavailable | map({key: .[0], value: (.[1] | line("the text for \($unavailable[0][0])"))}) | from_entries) as $reasons
+  | ($unavailable | map(.[0] as $service | {key: $service, value: (.[1] | line("the text for \($service)"))}) | from_entries) as $reasons
 
   | ($findings | map(
       .[0] as $severity | .[1] as $path | .[2] as $line | .[3] as $text
       | if (["P0", "P1", "nit"] | index($severity)) == null then refuse("unknown severity \($severity): use P0, P1 or nit") else . end
       | ($path | line("the path of a finding"))
-      | if ($path | startswith("/")) or ($path | split("/") | index("..")) != null
-        then refuse("the path of a finding must be relative to the repository root") else . end
-      | if ($line | test("^[1-9][0-9]{0,8}$")) then . else refuse("the line of a finding must be a positive integer") end
+      | if ($path | split("/") | any(. == "" or . == "." or . == ".."))
+        then refuse("the path of a finding must be relative to the repository root, without . or .. parts") else . end
+      | if ($line | test("^[1-9][0-9]{0,8}\\z")) then . else refuse("the line of a finding must be a positive integer") end
       | {path: $path, line: ($line | tonumber), side: "RIGHT",
          body: "\($first)\n\n\($severity): \($text | line("the text of a finding"))\($footer)"})) as $comments
 
-  | (if $lanes == [] then "Self-review"
+  | (if $lanes == [] then .
      elif ($settings.writerLanes // []) as $known | ($lanes - $known) != []
      then refuse("--writer-lanes takes lanes from writerLanes in the settings")
      elif $lanes[0] == $lanes[1] then refuse("a lane cannot review its own work")
      elif $interactive then refuse("--writer-lanes cannot be combined with --interactive")
-     else "Cross-lane review" end) as $kind
+     else . end)
 
   | ($findings | map(.[0])) as $severities
   | ($severities | map(select(. == "P0")) | length) as $p0
   | ($severities | map(select(. == "P1")) | length) as $p1
-  | (if $findings == [] then "Verdict: no P0/P1 findings"
-     else "Verdict: \($findings | length) finding\(if ($findings | length) == 1 then "" else "s" end) (P0: \($p0), P1: \($p1))"
-     end) as $verdict
-
-  | {commit_id: $head, event: "COMMENT", body: (
-      [$first, "",
-       "## \($kind) (fallback — \($settings.services | service_list) unavailable)", "",
-       "Reviewed commit: \($head)", ""]
-      + (if $lanes == [] then [] else ["- Author lane: \($lanes[0])", "- Reviewer lane: \($lanes[1])"] end)
-      + ($settings.services | map("- \(.): \($reasons[.])"))
-      + ["", $verdict + $footer] | join("\n")), comments: $comments}' 2>&1) ||
+  | {commit_id: $head, event: "COMMENT", comments: $comments, body: ($settings | review_body(
+      $disclosure; $interactive; $head; $lanes; $reasons; $findings | length; $p0; $p1))}' 2>&1) ||
   die "${result#refused: }"
 printf '%s\n' "$result"

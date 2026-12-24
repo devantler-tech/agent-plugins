@@ -10,7 +10,7 @@ allow it for a pull request that somebody else contributed.
 ## Settings
 
 Both helpers read one JSON file. Name it with `--settings FILE` or the `LOCAL_REVIEW_SETTINGS`
-environment variable. Without valid settings they stop with status 2, which never counts as a review.
+environment variable. Keep it where the pull request under review cannot change it. Without valid settings they stop with status 2, which never counts as a review.
 
 ```json
 {
@@ -42,6 +42,7 @@ environment variable. Without valid settings they stop with status 2, which neve
    ```
 
    `P0` and `P1` block the pull request. A `nit` does not.
+   With several `disclosures`, choose one with `--role NAME`.
 4. Post it:
 
    ```bash
@@ -51,8 +52,8 @@ environment variable. Without valid settings they stop with status 2, which neve
 5. Check it before you promote or merge, and again after every push:
 
    ```bash
-   gh api --paginate repos/OWNER/REPO/pulls/NUMBER/reviews >reviews.json
-   <installed plugin>/scripts/local-review-verdict.sh --head <full commit> --input reviews.json
+   gh api --paginate repos/OWNER/REPO/pulls/NUMBER/reviews >reviews.json &&
+     <installed plugin>/scripts/local-review-verdict.sh --head <full commit> --input reviews.json
    ```
 
    Only `GREEN` with status 0 counts. `FINDINGS` and `NONE` (status 1) do not. Status 2 means that
@@ -61,3 +62,10 @@ environment variable. Without valid settings they stop with status 2, which neve
 When one agent lane reviews another's pull request, write the review with
 `--writer-lanes AUTHOR REVIEWER`. Check it with `--author-lane`, and read that lane from the pull
 request's commits, never from the review.
+
+## Behind the read guard
+
+The guard admits the check only as `--input -`, without other arguments. Use the GraphQL query in the
+head of `local-review-verdict.sh`, which carries the current commit, and set `LOCAL_REVIEW_SETTINGS`
+in the environment of the guard. That form cannot name an author lane, so a review by another lane is
+always `NONE unverified-author-lane` there. The run that merges checks it with `--author-lane`.

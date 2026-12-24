@@ -23,7 +23,9 @@
 #     submittedAt commit{oid}} pageInfo{hasNextPage endCursor}}}}}'
 #
 # The caller checks who wrote the pull request: this helper cannot see it, and an agent's own
-# review never replaces a review of somebody else's contribution.
+# review never replaces a review of somebody else's contribution. Two more things are not judged
+# here: inline comments, whose open threads must be resolved as usual, and reviews that approve or
+# request changes, because a local review only comments.
 #
 # Stdout: exactly one line about the newest local review at that commit.
 #   GREEN self@SHA   it is complete and has no P0 or P1 finding
@@ -113,8 +115,8 @@ fi
 # An error object after a page, or a review that is no object, is a failed read and not an answer.
 # shellcheck disable=SC2016 # jq variables, not shell expansions
 verdict=$(jq -rs --argjson settings "$settings" --arg head "$head" --arg author_lane "$author_lane" "$LOCAL_REVIEW_JQ"'
-  # Anything with a line that starts that way is the agent trying to post a local review, however it is written.
-  # The newest one decides, so a badly written review never leaves an older one standing.
+  # A line that starts with these words, in any markup, makes it a local review. The newest one
+  # decides, so a badly written review never leaves an older one standing.
   def is_local_review: test("(^|\n)[^\\p{L}\n]*(self|cross[^\\p{L}\n]*lane)[^\\p{L}\n]*review"; "i");
   # The value of the one line that starts with $prefix. No such line, or two, is no answer.
   def value($prefix): map(select(startswith($prefix))) | if length == 1 then .[0][($prefix | length):] else "" end;
@@ -129,7 +131,7 @@ verdict=$(jq -rs --argjson settings "$settings" --arg head "$head" --arg author_
         ($settings.interactive.suffix as $suffix | select($suffix) | {text: ., interactive: true, suffix: $suffix})]
     | map(select(.text + (.suffix // "") == $lines[0])) | .[0] as $disclosure
     | ($settings.services | map({key: ., value: (. as $name | $lines | value("- \($name): "))}) | from_entries) as $reasons
-    | ($settings.services | map(select($reasons[.] | has_text | not))) as $missing
+    | ($settings.services | map(select($reasons[.] | has_text and (breaks_line | not) | not))) as $missing
     | ($lines | map(select(startswith("## Cross-lane"))) | length > 0) as $cross
     | (if $cross then [($lines | value("- Author lane: ")), ($lines | value("- Reviewer lane: "))] else [] end) as $lanes
     | ($lines | value("Verdict: ")) as $verdict

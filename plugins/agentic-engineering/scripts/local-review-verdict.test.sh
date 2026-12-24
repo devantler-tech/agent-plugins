@@ -65,6 +65,7 @@ changed 'the text names another commit' 'NONE reviewed-commit-mismatch' reviews.
 changed 'one service is missing' 'NONE missing-service:Service-One' reviews.json \
   '.[0].body |= sub("- Service One: [^\n]*\n"; "")'
 changed 'one service has no reason' 'NONE missing-service:Two' reviews.json '.[0].body |= sub("- Two: [^\n]*"; "- Two: ")'
+changed 'a tab in a reason' 'NONE missing-service:Two' reviews.json '.[0].body |= sub("no answer"; "no\tanswer")'
 changed 'a longer service name' 'NONE missing-service:Two' reviews.json '.[0].body |= sub("- Two:"; "- Two Plus:")'
 changed 'no verdict' 'NONE no-verdict' reviews.json '.[0].body |= sub("Verdict: .*"; "")'
 changed 'two verdicts' 'NONE no-verdict' reviews.json '.[0].body |= . + "\nVerdict: 1 finding (P0: 1, P1: 0)"'

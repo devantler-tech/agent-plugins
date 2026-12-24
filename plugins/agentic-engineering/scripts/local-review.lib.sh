@@ -18,7 +18,7 @@ local_review_settings() {
   raw=$(json_stream_retain_raw <"$1") || return 2
   printf '%s\n' "$raw" | json_stream_unique || return 2
   jq -ces "$LOCAL_REVIEW_JQ"'
-    def line: type == "string" and has_text and (breaks_line | not);
+    def line: type == "string" and has_text and (breaks_line or test("\\s\\z") | not);
     def names($pattern): type == "array" and all(.[]; type == "string" and test($pattern)) and (unique | length) == length;
     if length == 1 and (.[0] |
       type == "object"

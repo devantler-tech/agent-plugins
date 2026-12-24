@@ -57,7 +57,8 @@ environment variable. Keep it where the pull request under review cannot change 
    ```
 
    Only `GREEN` with status 0 counts. `FINDINGS` and `NONE` (status 1) do not. Status 2 means that
-   nothing was judged.
+   nothing was judged. Any `NONE` other than `no-self-review` means that a local review exists for
+   this commit. Read it before you post another.
 
 When one agent lane reviews another's pull request, write the review with
 `--writer-lanes AUTHOR REVIEWER`. Check it with `--author-lane`, and read that lane from the pull

@@ -147,7 +147,8 @@ draft is unfinished work to clear first.
    parked is a stall, and a mis-park is unparked and driven. Ownership never moves to the maintainer.
    Never run or auto-merge
    an external contributor's branch. **Read [the PR-driving procedure](references/driving-prs.md)
-   before driving, promoting or merging any PR**; it is the complete rung.
+   before driving, promoting or merging any PR**; it is the complete rung. When no
+   review service can review and the deployment allows it, use [the local review steps](references/local-review.md).
 3. **Contributor-facing** — triage and label new issues and PRs; answer the oldest un-commented item.
 4. **Confident trivial fixes** — a typo, dead link, or one-line misconfig may go straight to a small
    PR (the issue-first carve-out). Any **non-trivial** find is filed as a well-formed issue first.

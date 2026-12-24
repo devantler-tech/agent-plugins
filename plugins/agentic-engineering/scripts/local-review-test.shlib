@@ -1,0 +1,71 @@
+# shellcheck shell=bash
+# shellcheck disable=SC2016,SC2034 # jq filters are data here, and the tests use the variables
+# Shared by the local-review tests. The caller sets HERE to the directory of the helpers.
+
+TEST_TMP=$(mktemp -d "${TMPDIR:-/tmp}/local-review.test.XXXXXX")
+completed=0
+# bash 3.2 can report a set -e abort inside an EXIT trap as exit 0, so require completion.
+on_exit() {
+  local status=$?
+  rm -rf "$TEST_TMP"
+  if [ "$completed" != 1 ] && [ "$status" = 0 ]; then exit 1; fi
+}
+trap on_exit EXIT
+cd "$TEST_TMP" || exit 1
+unset LOCAL_REVIEW_SETTINGS
+
+HEAD=63c61e5a251ef35a83ab21e98ec6b4aaecddf26a
+OTHER=0123456789abcdef0123456789abcdef01234567
+pass=0
+fail=0
+
+cat >settings.json <<'JSON'
+{
+  "reviewAccount": "example-agent",
+  "disclosures": {"writer": "> Written by the example agent", "auditor": "> Written by the example auditor"},
+  "interactive": {"suffix": " (with a person)", "footer": "Made in a session"},
+  "services": ["Service One", "Two"],
+  "writerLanes": ["red", "blue"]
+}
+JSON
+SERVICES=(--unavailable 'Service One' 'limit reached at 06:12Z' --unavailable Two 'no answer since 05:30Z')
+
+ok() { # ok NAME CONDITION...
+  local name=$1
+  shift
+  if "$@"; then pass=$((pass + 1)); else
+    fail=$((fail + 1))
+    printf 'FAIL  %s\n' "$name" >&2
+  fi
+}
+
+payload() { bash "$HERE/local-review-payload.sh" --settings settings.json --head "$HEAD" "$@"; }
+verdict() { bash "$HERE/local-review-verdict.sh" "$@"; }
+
+# Present a payload as the REST API returns the posted review.
+post() { # post FILE
+  jq '[{user: {login: "example-agent"}, commit_id, state: "COMMENTED", body, submitted_at: "2026-01-01T10:00:00Z"}]' "$1"
+}
+
+judge() { # judge NAME WANT-STATUS WANT-LINE REVIEWS [ARGS...]
+  local name=$1 want_status=$2 want=$3 reviews=$4 got status=0
+  shift 4
+  got=$(bash "$HERE/local-review-verdict.sh" --settings settings.json --input "$reviews" "$@" 2>err) || status=$?
+  ok "$name: want $want_status '$want', got $status '$got' $(cat err)" test "$status|$got" = "$want_status|$want"
+}
+
+refuses() { # refuses NAME REASON COMMAND... : status 2, the reason on stderr and nothing printed
+  local name=$1 reason=$2 status=0
+  shift 2
+  "$@" >out 2>err </dev/null || status=$?
+  ok "$name: status $status, $(cat out err)" test "$status" = 2
+  ok "$name: printed something" test ! -s out
+  ok "$name: other reason: $(cat err)" grep -Fq -- "$reason" err
+}
+
+# Ends a test file. A test that stops early never gets here, and on_exit reports it.
+finish() {
+  completed=1
+  printf '%s: %s passed, %s failed\n' "$(basename "$0" .test.sh)" "$pass" "$fail"
+  [ "$fail" = 0 ]
+}

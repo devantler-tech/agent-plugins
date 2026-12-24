@@ -2,20 +2,21 @@
 
 ## 9.0.0 — 2026-12-24
 
-**Changed** — `golang-pro` updates again. Its source had moved the folder, so updates had silently stopped. It now
-covers Go 1.26, from `https://github.com/Jeffallan/claude-skills` at `refs/tags/v0.7.1`.
-
 **Changed (breaking)** — CodeRabbit replaced its `code-review` and `autofix` skills. `coderabbit-review`, from
 `https://github.com/coderabbitai/skills` at `refs/tags/v1.3.0`, covers both: a new local review, and work through the
 comments on a pull request. The new name also no longer hides behind your coding tool's own `code-review`.
 
 **Removed (breaking)** — `gh-cli`, previously from `https://github.com/github/awesome-copilot`, and `upgrade-stripe`,
-previously from `https://github.com/stripe/ai`. Their sources removed them, and our own agents did not use them.
+previously from `https://github.com/stripe/ai`. Their sources removed them.
+
+**Removed (breaking)** — `golang-pro`, previously from `https://github.com/Jeffallan/claude-skills`. Its source moved the
+folder, and our own agents did not load it in their Go work.
 
 ### Upgrading to 9.0.0
 
 Where you name a skill, replace `code-review` and `autofix` from this plugin with `coderabbit-review`. For a `gh`
 command, use `gh <command> --help`. For a Stripe upgrade, use `stripe-docs` and `stripe-best-practices`.
+To keep the Go guidance, install it from its source: `gh skill install Jeffallan/claude-skills plugin/skills/golang-pro`.
 
 ## 8.3.0 — 2026-12-24
 

@@ -187,7 +187,9 @@ Docs are part of the product.
   its docs, backfill in a focused `docs:` PR.
 - **Improve (on the docs Cadence).** Pick an under-served area and make it genuinely better: fix
   inaccuracies and stale examples, fill missing how-tos, tighten onboarding flow, repair dead links.
-  Verify examples actually run. `docs:`-only PRs are real advance work, not filler.
+  Verify examples run. `docs:`-only PRs are real advance work.
+- **Try it as a new user.** After a release that changes installation or first use, and at least once a
+  quarter, do [the first-use walk](references/first-use-walk.md).
 - **Write for the reader.** In introductions and onboarding, explain what the current product does,
   what the reader gets and what to do next. Keep useful tool names and link to deeper explanations.
   Architecture and reference guides retain details needed to understand, diagnose or change the
@@ -200,10 +202,8 @@ Docs are part of the product.
   state the current behaviour, architecture, constraints, and rationale directly. Do not narrate how
   they arrived there through prior states, migrations, before/after comparisons, or origin stories.
   When history affects a current constraint, document the constraint and its present rationale.
-- **Agent & instruction files are docs too.** The files that steer AI tools (the canonical
-  instructions file and any per-tool shims or path-scoped rule files) silently mislead every future
-  agent when stale — hold them to the same same-PR definition of done, and fold a freshness pass
-  into each product's docs pass.
+- **Agent & instruction files are docs too.** When stale, they silently mislead every future agent.
+  Update them in the same PR too, and check them in each docs pass.
 
 ## 8. Security posture
 

@@ -11,7 +11,8 @@
 # gets it.
 #
 #   acquire  Run it right before you post a review request. When you hold the lock, look for a
-#            request for this commit that an earlier owner posted, and post only when there is none.
+#            request for this commit, to any service, that still waits for an answer. Post only
+#            when there is none.
 #            --service  the review service you will ask; it is only recorded. There is one lock for
 #                       a commit, whatever the service, so its owner may go on to the next one.
 #            --owner    a token of your own run, the same on every retry: [A-Za-z0-9._-]{1,100}
@@ -28,8 +29,11 @@
 # deletes nothing, so an agent that is behind cannot remove a newer lock.
 #
 # Exit status of acquire: 0 you hold the lock (ACQUIRED, or HELD when you already had it), so post
-# the request; 1 another agent holds it (LOCKED), so do not; 2 unknown, so do not.
+# the request; 1 another agent, or another call of your own, holds it (LOCKED), so do not;
+# 2 unknown, so do not.
 # Exit status of sweep: 0 done; 2 something could not be read or deleted, or has an unknown name.
+# An unknown name under a commit blocks acquire there until somebody deletes that ref. List them with
+#   gh api --paginate repos/OWNER/REPO/git/matching-refs/agent-review-lock/ --jq '.[].ref'
 set -euo pipefail
 
 PREFIX=agent-review-lock
@@ -119,7 +123,7 @@ acquire() {
 }
 
 sweep() {
-  local refs ref number last="" state="" kept=0 old=0 unknown=0
+  local refs ref number last="" state="" kept=0 old=0 unknown=0 unread=0
   api --paginate "repos/$repo/git/matching-refs/$PREFIX/" --jq '.[].ref' || die "cannot list the locks: $reply"
   refs=$(LC_ALL=C sort <<<"$reply")
   while IFS= read -r ref; do
@@ -130,10 +134,14 @@ sweep() {
     fi
     number=${BASH_REMATCH[1]}
     if [ "$number" != "$last" ]; then
-      api "repos/$repo/pulls/$number" --jq .state || die "cannot read pull request $number: $reply"
-      [[ "$reply" =~ ^(open|closed)$ ]] || die "pull request $number has no valid state"
-      state=$reply
+      # Anybody who can push can make up a number, so one that cannot be read does not stop the rest.
+      state=unread
+      if api "repos/$repo/pulls/$number" --jq .state && [[ "$reply" =~ ^(open|closed)$ ]]; then state=$reply; fi
       last=$number
+    fi
+    if [ "$state" = unread ]; then
+      unread=$((unread + 1))
+      continue
     fi
     if [ "$state" = open ]; then
       kept=$((kept + 1))
@@ -148,7 +156,8 @@ sweep() {
     fi
   done <<<"$refs"
   printf 'kept %s, %s %s\n' "$kept" "$([ "$apply" = true ] && echo deleted || echo 'would delete')" "$old"
-  [ "$unknown" = 0 ] || die "left $unknown refs with an unknown name"
+  [ "$unknown$unread" = 00 ] ||
+    die "left $unknown refs with an unknown name and $unread whose pull request cannot be read"
 }
 
 TOKEN='^[A-Za-z0-9._-]{1,100}$'

@@ -52,7 +52,10 @@ case "$call" in
     mkdir -p "$(dirname "$ref")"
     printf '%s\n' "$sha" >"new-$$"
     # A link appears in one step and with its content, and fails when the name exists.
-    ln "new-$$" "$ref" 2>/dev/null || { echo 'gh: Reference already exists (HTTP 422)' >&2; exit 1; }
+    linked=0
+    ln "new-$$" "$ref" 2>/dev/null || linked=$?
+    rm "new-$$"
+    [ "$linked" = 0 ] || { echo 'gh: Reference already exists (HTTP 422)' >&2; exit 1; }
     echo "$ref" ;;
   'DELETE git/refs/'*) rm "${call#DELETE git/}" ;;
   'GET git/ref/'*) read_file "refs/${call#GET git/ref/}" ;;
@@ -200,11 +203,12 @@ before=$(locks)
 expect 'a list of old locks' 0 'kept 4, would delete 1' sweep --repo o/r
 ok 'a list deletes nothing' test "$(locks)" = "$before"
 ok 'each pull request is read once' test "$(grep -c '^GET pulls/' store/calls)" = 2
-FAIL='GET pulls/8' expect 'a pull request that cannot be read' 2 'cannot read pull request 8' sweep --repo o/r
+FAIL='GET pulls/8' expect 'a pull request that cannot be read' 2 'and 1 whose pull request cannot be read' sweep --repo o/r --apply
+ok 'its lock stays' test "$(locks)" = "$before"
 FAIL='DELETE' expect 'a lock that cannot be deleted' 2 'cannot delete' sweep --repo o/r --apply
 FAIL='GET git/matching-refs' expect 'locks that cannot be listed' 2 'cannot list' sweep --repo o/r --apply
 echo null >store/pulls/8
-expect 'a pull request without a state' 2 'no valid state' sweep --repo o/r
+expect 'a pull request without a state' 2 'and 1 whose pull request' sweep --repo o/r
 echo closed >store/pulls/8
 kept="refs/agent-review-lock/7/$A/1 refs/agent-review-lock/7/$A/2 refs/agent-review-lock/7/$A/3 refs/agent-review-lock/7/$B/1 "
 mkdir -p "store/refs/agent-review-lock/6/$A"

@@ -34,8 +34,8 @@ session's work, so the session is not archived when it merges. In Claude desktop
    several agents work on the same pull requests, run
    `<installed plugin>/scripts/review-request-lock.sh acquire --repo <owner>/<repo> --pr <number>
    --head <full commit> --service <name> --owner <token of this run>` right before each request.
-   On status 0, look for a request for this commit that is already posted, and post only when there
-   is none. On status 1 another agent holds the lock, so take the next item. On status 2 nothing is
+   On status 0, look for a request for this commit, to any service, that still waits for an answer,
+   and post only when there is none. On status 1 another agent holds the lock, so take the next item. On status 2 nothing is
    known, so do not post. The lock covers every service for that commit. Its
    `sweep --repo <owner>/<repo> --apply` deletes the locks of closed pull requests. A
    merge-gated or parked PR is not exempt: the gate excuses the merge, never the hygiene. Bot

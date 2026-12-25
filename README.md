@@ -4,11 +4,10 @@ A plugin marketplace: ready-to-install bundles that teach your AI coding assista
 
 ## Start here
 
-In **Claude Code**, add the marketplace and install the agentic engineering bundle:
+In **Claude Code** (2.1.275 or later), install the agentic engineering bundle with one command:
 
 ```text
-/plugin marketplace add devantler-tech/agent-plugins
-/plugin install agentic-engineering@devantler-plugins
+/plugin install agentic-engineering --marketplace devantler-tech/agent-plugins
 ```
 
 Using another tool? Follow the [VS Code](docs/installation.md#vs-code), [Copilot CLI](docs/installation.md#copilot-cli), [Claude Code](docs/installation.md#claude-code), or [skills-only installation guide](docs/installation.md#any-other-agent--skills-only-via-npx-skills). Every tool reads the same manifests; the guide lists [which file each one reads](docs/installation.md#one-manifest-set-for-every-tool).

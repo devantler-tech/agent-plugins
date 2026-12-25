@@ -1,0 +1,16 @@
+# shellcheck shell=bash
+# shellcheck disable=SC2034 # The tests read WORKFLOW.
+# Shared by the tests that read ci.yaml. An optional first argument names another workflow file.
+WORKFLOW=${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/.github/workflows/ci.yaml}
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+
+# Print one named top-level workflow job without consuming the next job.
+job_block() {
+  local job=$1 workflow=$2
+  awk -v job="$job" '
+    $0 == "  " job ":" { inside=1 }
+    inside && $0 ~ /^  [a-zA-Z0-9_-]+:$/ && $0 != "  " job ":" { exit }
+    inside { print }
+  ' "$workflow"
+}

@@ -217,7 +217,8 @@ authoring identity** (Trust gate) can be a claim — every instance assigns unde
 means *an instance has claimed this*, never "the maintainer took it". An issue assigned to **anyone
 else** (a human collaborator, a coding-agent bot) is **not** a claim even when a matching claim
 branch exists: reporting it as one parks actionable work behind an unrelated person's assignment.
-Report those as ordinary open issues, noting the assignee.
+Report those as ordinary open issues, noting the assignee. An `agent-claim/<issue>` branch (step 2) is the
+exception: it is a claim whoever is assigned.
 
 ### 2. Claim branches (one call per repo that has PR-less open issues)
 
@@ -225,7 +226,9 @@ List branches and keep those under **any writer namespace the deployment's Write
 section records** — not just the lane you happen to be running in. Report a branch that ends in
 `-<issue>`, ends in a **takeover suffix** (`-<issue>-2`, `-3`, …), or whose normalised stem matches
 an open issue's title (strip area prefixes and hyphens, and normalise predictable spelling variants
-such as `our`→`or`) for an open issue with **no** open PR.
+such as `our`→`or`) for an open issue with **no** open PR. When that section records `agent-claim/`, a
+branch named exactly `agent-claim/<issue>` is also a claim on that issue number. The plugin's claim helper
+creates it, whichever lane runs it.
 
 A survey that greps only its own lane's prefix is blind to the others and recreates the
 duplicate-build race the claim protocol exists to prevent. **Do not gate this scan on assignees:**
@@ -1088,7 +1091,8 @@ budget: graphql=<start>→<end>/<limit> · core=<start>→<end>/<limit>[ · EXHA
   an assignment with no branch is not a live claim, so reporting either would let a bare assignee
   park an issue.
   **(2) Lanes that cannot assign:** the branch alone is enough, reported as `assignee=none(<lane>)` —
-  requiring an assignee would make every such claim invisible. A bare
+  requiring an assignee would make every such claim invisible. An `agent-claim/<issue>` branch always
+  takes this shape, reported as `assignee=<login>(agent-claim)`, or `none` when nobody is assigned. A bare
   assignment with no branch remains an ordinary open issue. This row records a claim signal, not a
   verified live lease. Apply the consumer's declared duration and timestamp source from step 2 before
   using it as selection skip evidence; missing policy or timing stays candidate-scoped unknown. An

@@ -1,6 +1,6 @@
 # Changelog — `agentic-engineering`
 
-## 9.0.0 — 2026-12-24
+## 9.0.0 — 2026-12-25
 
 **Changed (breaking)** — CodeRabbit replaced its `code-review` and `autofix` skills. `coderabbit-review`, from
 `https://github.com/coderabbitai/skills` at `refs/tags/v1.3.0`, covers both: a new local review, and work through the
@@ -17,6 +17,12 @@ folder, and our own agents did not load it in their Go work.
 Where you name a skill, replace `code-review` and `autofix` from this plugin with `coderabbit-review`. For a `gh`
 command, use `gh <command> --help`. For a Stripe upgrade, use `stripe-docs` and `stripe-best-practices`.
 To keep the Go guidance, install it from its source: `gh skill install Jeffallan/claude-skills plugin/skills/golang-pro`.
+
+## 8.4.0 — 2026-12-25
+
+**Added** — `agent-claim.sh`. When several agents pick work from the same issue list, one of them at a time holds an
+issue, so no two build the same thing. [Claiming an issue](skills/portfolio-maintenance/references/claiming-issues.md)
+has the steps.
 
 ## 8.3.0 — 2026-12-24
 

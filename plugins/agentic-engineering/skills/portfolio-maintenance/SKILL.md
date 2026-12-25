@@ -172,8 +172,9 @@ non-trivial finds are captured as issues before they are built. In order:
 7. **Pull the most important unblocked Ready issue within downstream capacity** — ship it as tests +
    validate + draft PR, `Fixes #N`, then drive it to verified completion. Finish actionable started
    work, including due post-merge verification, before any new implementation. Full review or
-   verification columns mean help the bottleneck, not start another issue. "Big" is not a skip reason: decompose important work and
-   ship its first increment. A bare assignee does not reserve an issue — only an open PR does. The
+   verification columns mean help the bottleneck, not a new issue. Split a big one and ship
+   its first increment. An assignee reserves nothing: an open PR does, or a
+   [claim](references/claiming-issues.md) when agents share the list. The
    full selection, implementation, and verification discipline is `product-engineering` §3.
 8. **Capture new finds as issues** — coverage holes, perf hotspots, refactor targets, docs gaps,
    security weaknesses, enhancements (`product-engineering` §2 and §4–6).

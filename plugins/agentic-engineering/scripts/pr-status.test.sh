@@ -47,7 +47,16 @@ page() {
     baseRefName:"main",mergeStateStatus:"CLEAN",reviewDecision:null,mergeQueueEntry:null,
     statusCheckRollup:{contexts:{totalCount:length,pageInfo:{hasNextPage:false,endCursor:null},
       nodes:(to_entries | map({id:"\(.value | .name // .context)\(.key)"} + .value))}}}}}}
-    | .data.repository.pullRequest |= ('"${2:-.}"')' <<<"$1"
+    | .data.repository.pullRequest |= (
+        .commits = {nodes:[{commit:{oid:.headRefOid,checkSuites:{nodes:
+          ([.statusCheckRollup.contexts.nodes[] | select(.checkSuite.workflowRun != null)]
+            | group_by(.checkSuite.databaseId) | map(.[0].checkSuite + {
+                status:(if all(.[]; .status == "COMPLETED") then "COMPLETED" else "IN_PROGRESS" end),
+                conclusion:(if any(.[]; .conclusion == "FAILURE") then "FAILURE"
+                  elif any(.[]; .conclusion == "CANCELLED") then "CANCELLED" else "SUCCESS" end)}
+              | .workflowRun.workflow.name = "CI"))}}}]}
+        | .commits.nodes[0].commit.checkSuites.totalCount = (.commits.nodes[0].commit.checkSuites.nodes | length)
+        | ('"${2:-.}"'))' <<<"$1"
 }
 threads() { # resolved flags
   jq -nc --argjson r "$1" '{data:{repository:{nameWithOwner:"o/r",pullRequest:{number:7,reviewThreads:{
@@ -82,7 +91,7 @@ expect_next 'unstable draft' "$passed" '.isDraft=true | .mergeStateStatus="UNSTA
 expect_next 'new merge state' "$passed" '.mergeStateStatus="SOMETHING_NEW"' 'look at it on GitHub, its merge state is SOMETHING_NEW'
 expect_next hooks "$passed" '.mergeStateStatus="HAS_HOOKS"' 'merge it, once'
 expect_next 'unknown draft' "$passed" '.isDraft=true | .mergeStateStatus="UNKNOWN"' 'read it again'
-expect_next 'blocked draft' "$passed" '.isDraft=true | .mergeStateStatus="BLOCKED"' 'mark it ready, once your review rule is met. A required review or check is still missing'
+expect_next 'blocked draft' "$passed" '.isDraft=true | .mergeStateStatus="BLOCKED"' 'find the missing required review or check, then mark it ready'
 expect_next 'other base' "$passed" '.baseRefName="part-one"' 'merge it, once your review rule is met (it goes into part-one, not main)'
 
 # A bot that reports a check has not tested anything.
@@ -126,6 +135,25 @@ expect_next 'cancelled, then skipped' "$passed"$'\n'"$(run_check Lint COMPLETED 
 expect_next 'one of two cancelled, then skipped' "$newer"$'\n'"$(run_check Lint COMPLETED CANCELLED 2)"$'\n'"$not_run" . 'fix the failed checks'
 expect_next 'failed, passed, then skipped' "$failed"$'\n'"$newer"$'\n'"$not_run" . 'merge it'
 expect_next 'failed, cancelled, then skipped' "$passed"$'\n'"$failed"$'\n'"$(run_check Lint COMPLETED CANCELLED 2)"$'\n'"$not_run" . 'fix the failed checks'
+
+# A workflow run that has no check, because it failed before a job started, waits for approval or
+# is between two jobs, is known only from its check suite.
+suite() { # status, conclusion, run, [workflow]: a jq edit that adds the suite
+  printf '.commits.nodes[0].commit.checkSuites |= (.totalCount += 1 | .nodes += [{databaseId:9%s,status:"%s",conclusion:%s,workflowRun:{databaseId:%s,event:"pull_request",workflow:{databaseId:%s,name:"Go"}}}])' \
+    "$3" "$1" "$2" "$3" "${4:-2}"
+}
+expect_next 'never started' "$passed" "$(suite COMPLETED '"STARTUP_FAILURE"' 5)" 'fix the failed checks'
+check 'names the workflow' 0 'failed: "workflow Go"'
+expect_next 'waits for approval' "$passed" "$(suite COMPLETED '"ACTION_REQUIRED"' 5)" 'fix the failed checks'
+expect_next 'skipped workflow' "$passed" "$(suite COMPLETED '"SKIPPED"' 5)" 'merge it'
+expect_next 'started on the second try' "$passed" "$(suite COMPLETED '"STARTUP_FAILURE"' 5) | $(suite COMPLETED '"SUCCESS"' 6)" 'merge it'
+expect_next 'old run stuck in the queue' "$passed" "$(suite QUEUED null 5) | $(suite COMPLETED '"SUCCESS"' 6)" 'merge it'
+expect_next 'app suite stuck in the queue' "$passed" "$(suite QUEUED null 5) | .commits.nodes[0].commit.checkSuites.nodes[-1].workflowRun=null" 'merge it'
+expect_next 'green, newer run between jobs' "$passed" "$(suite IN_PROGRESS null 5 1)" 'wait for the running checks'
+expect_next 'red, newer run between jobs' "$passed"$'\n'"$failed" "$(suite IN_PROGRESS null 5 1)" 'wait for the running checks'
+expect_next 'red, another workflow still going' "$failed" "$(suite IN_PROGRESS null 5)" 'fix the failed checks'
+expect_next 'a failed check counts once' "$passed"$'\n'"$failed" . 'fix the failed checks'
+check 'not again for its run' 0 '1 passed, 1 failed, 0 running'
 
 # A pass elsewhere does not stand in for a required check that was skipped.
 skipped=$(run_check Tests COMPLETED SKIPPED 1 true)
@@ -187,6 +215,10 @@ expect_unknown 'missing field' "$passed" 'del(.mergeStateStatus)' 'incomplete an
 for field in statusCheckRollup reviewDecision mergeQueueEntry; do
   expect_unknown "no $field" "$passed" "del(.$field)" 'incomplete answer'
 done
+expect_unknown 'no commit' "$passed" 'del(.commits)' 'incomplete workflow runs'
+expect_unknown 'another commit' "$passed" '.commits.nodes[0].commit.oid="def"' 'incomplete workflow runs'
+expect_unknown 'more suites than were read' "$passed" '.commits.nodes[0].commit.checkSuites.totalCount=101' 'incomplete workflow runs'
+expect_unknown 'no workflow number' "$passed" "$(suite COMPLETED '"SUCCESS"' 5 null)" 'incomplete workflow runs'
 expect_unknown 'a check twice' "$passed"$'\n'"$running" '.statusCheckRollup.contexts.nodes |= map(.id="same")' 'incomplete checks'
 expect_unknown 'no run number' "$(jq -c '.checkSuite.workflowRun.databaseId=null' <<<"$passed")" . 'incomplete checks'
 expect_unknown 'no suite' "$(jq -c '.checkSuite=null' <<<"$passed")" . 'incomplete checks'

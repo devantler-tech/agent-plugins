@@ -52,6 +52,8 @@ query='query($owner:String!,$name:String!,$number:Int!,$endCursor:String){
   repository(owner:$owner,name:$name){defaultBranchRef{name} pullRequest(number:$number){
     number state isDraft headRefOid baseRefName mergeStateStatus reviewDecision
     mergeQueueEntry{state position}
+    commits(last:1){nodes{commit{oid checkSuites(first:100){totalCount nodes{databaseId status conclusion
+      workflowRun{databaseId event workflow{databaseId name}}}}}}}
     statusCheckRollup{contexts(first:100,after:$endCursor){
       totalCount pageInfo{hasNextPage endCursor}
       nodes{__typename
@@ -107,13 +109,36 @@ program='
   | if any($all[]; .__typename == "CheckRun" and ((.checkSuite.databaseId | type) != "number"
       or (.checkSuite.workflowRun != null and any(.checkSuite.workflowRun | .databaseId, .workflow.databaseId; type != "number"))))
     then fail("incomplete checks") else . end
+  # A workflow that failed before it started a job has no check at all. Only its check suite tells,
+  # so read those as well. Suites without a workflow belong to apps and can stay queued for good.
+  | $p.commits.nodes[-1].commit as $commit
+  | if $commit.oid != $p.headRefOid or ($commit.checkSuites.nodes | type) != "array"
+      or $commit.checkSuites.totalCount != ($commit.checkSuites.nodes | length)
+    then fail("incomplete workflow runs") else . end
+  | [$commit.checkSuites.nodes[] | select(.workflowRun != null)] as $suites
+  | if any($suites[]; any(.workflowRun | .databaseId, .workflow.databaseId; type != "number")
+      or any(.status, .workflowRun.event, .workflowRun.workflow.name; type != "string"))
+    then fail("incomplete workflow runs") else . end
+  | [$suites | group_by([.workflowRun.workflow.databaseId, .workflowRun.event])[]
+      | max_by(.workflowRun.databaseId)
+      | {run: .workflowRun.databaseId, workflow: .workflowRun.workflow.databaseId, event: .workflowRun.event,
+         label: "workflow \(.workflowRun.workflow.name)", isRequired: false,
+         kind: (if .status != "COMPLETED" then "running"
+                elif any(.conclusion == ("SUCCESS", "SKIPPED", "NEUTRAL"); .) then "ok" else "failed" end)}] as $runs
   | def run: .checkSuite.workflowRun.databaseId // .checkSuite.databaseId // 0;
     def newest($runs): ($runs | max) as $run | map(select(run == $run));
     [$all | map(. + {kind: kind, label: (.name // .context)}) | group_by(key)[]
       | map(select(.kind != "skipped" and .conclusion != "CANCELLED") | run) as $told
       | newest(map(run)) as $last
       | if ($last | all(.kind == "skipped")) and $told != [] then newest($told) else $last end
-      | .[]] as $checks
+      | .[]] as $listed
+  # While a newer run of the same workflow is going, an older result no longer counts.
+  | [$listed[] | . as $check | select(any($runs[]; .kind == "running" and .run > ($check | run)
+        and .workflow == $check.checkSuite.workflowRun.workflow.databaseId
+        and .event == $check.checkSuite.workflowRun.event) | not)] as $current
+  # Add a run only when none of its checks says the same.
+  | ($current + [$runs[] | select(.kind != "ok") | . as $r
+        | select(any($current[]; .kind == $r.kind and run == $r.run) | not)]) as $checks
   | def count($k): [$checks[] | select(.kind == $k)] | length;
     # Bots that only comment also report a check. Only a workflow is known to have run anything.
     def tested: any($checks[]; .kind == "passed" and .checkSuite.workflowRun != null);
@@ -137,9 +162,8 @@ program='
      elif count("passed") == 0 then "find out why no check has run"
      elif $p.mergeStateStatus == "UNKNOWN" then "read it again, GitHub is still working out if it can merge"
      elif $p.mergeStateStatus == "UNSTABLE" then "find the check that has not passed, GitHub sees one that this list does not"
-     elif $p.isDraft and $p.mergeStateStatus == "BLOCKED"
-     then finish("mark it ready") + ". A required review or check is still missing"
-     elif $p.mergeStateStatus == "BLOCKED" then "find the missing required review or check"
+     elif $p.mergeStateStatus == "BLOCKED"
+     then "find the missing required review or check" + (if $p.isDraft then ", then mark it ready" else "" end)
      elif $p.mergeStateStatus == "CLEAN" or $p.mergeStateStatus == "HAS_HOOKS"
      then finish(if $p.isDraft then "mark it ready" else "merge it" end)
      else "look at it on GitHub, its merge state is \($p.mergeStateStatus)" end) as $next

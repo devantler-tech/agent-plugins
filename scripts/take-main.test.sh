@@ -50,7 +50,11 @@ set_version() {
 # Put a changelog entry on top.
 add_entry() {
   local log="$1/plugins/$2/CHANGELOG.md"
-  { head -2 "$log"; printf '## %s — 2020-01-01\n\n%s\n\n' "$3" "$4"; tail -n +3 "$log"; } >"$tmp/l"
+  {
+    head -2 "$log"
+    printf '## %s — 2020-01-01\n\n%s\n\n' "$3" "$4"
+    tail -n +3 "$log"
+  } >"$tmp/l"
   cat "$tmp/l" >"$log"
 }
 

@@ -134,6 +134,7 @@ jobs:
           ./scripts/check-plugin-version-bump.test.sh || result=1
           ./scripts/bump-plugin-version.test.sh || result=1
           bash scripts/plugin-version-boundaries.test.sh || result=1
+          bash scripts/take-main.test.sh || result=1
           exit "$result"
 
       - name: 🧪 Keep the always-loaded instructions within one read

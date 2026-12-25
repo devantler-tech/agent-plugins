@@ -6,12 +6,12 @@ The repository ships one marketplace manifest, [`.claude-plugin/marketplace.json
 and one manifest per plugin, `plugins/<name>/.claude-plugin/plugin.json`. Every supported tool reads
 those files:
 
-| Tool | Marketplace manifest it reads | Plugin manifest it reads |
-| --- | --- | --- |
-| VS Code | the first of `marketplace.json`, `.plugin/marketplace.json`, `.github/plugin/marketplace.json` and `.claude-plugin/marketplace.json` | the first of `.plugin/plugin.json`, `.claude-plugin/plugin.json` and `plugin.json` |
-| GitHub Copilot CLI | `.claude-plugin/marketplace.json` | `.claude-plugin/plugin.json` |
-| Claude Code and Claude Desktop | `.claude-plugin/marketplace.json` | `.claude-plugin/plugin.json` |
-| Codex | `.claude-plugin/marketplace.json` | `.codex-plugin/plugin.json` when a plugin ships one, otherwise `.claude-plugin/plugin.json` |
+| Tool                           | Marketplace manifest it reads                                                                                                        | Plugin manifest it reads                                                                    |
+|--------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------|
+| VS Code                        | the first of `marketplace.json`, `.plugin/marketplace.json`, `.github/plugin/marketplace.json` and `.claude-plugin/marketplace.json` | the first of `.plugin/plugin.json`, `.claude-plugin/plugin.json` and `plugin.json`          |
+| GitHub Copilot CLI             | `.claude-plugin/marketplace.json`                                                                                                    | `.claude-plugin/plugin.json`                                                                |
+| Claude Code and Claude Desktop | `.claude-plugin/marketplace.json`                                                                                                    | `.claude-plugin/plugin.json`                                                                |
+| Codex                          | `.claude-plugin/marketplace.json`                                                                                                    | `.codex-plugin/plugin.json` when a plugin ships one, otherwise `.claude-plugin/plugin.json` |
 
 The repository has none of the other paths VS Code checks, so VS Code also reads the
 `.claude-plugin` files. `scripts/validate-manifests.sh` refuses a copy at any of those paths: VS

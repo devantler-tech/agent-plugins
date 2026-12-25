@@ -594,7 +594,7 @@ your-org/your-repo#12 NEXT: fix the failed checks
   state: open draft, merge BLOCKED, into main
   head: 0123456789abcdef0123456789abcdef01234567
   checks: 30 passed, 1 failed, 0 running, 4 skipped
-  failed: Test (required)
+  failed: "Test" (required)
   threads: 0 unresolved of 3
 ```
 

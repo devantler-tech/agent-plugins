@@ -11,7 +11,7 @@
 #     state: open draft, merge BLOCKED, into main
 #     head: 0123456789abcdef0123456789abcdef01234567
 #     checks: 30 passed, 1 failed, 0 running, 4 skipped
-#     failed: Test (required)
+#     failed: "Test" (required)
 #     threads: 0 unresolved of 3
 #
 # NEXT names the first thing in the way. It never says that a review is good enough: that
@@ -44,14 +44,14 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 
 # shellcheck disable=SC2016 # GraphQL variables, not shell expansions
 query='query($owner:String!,$name:String!,$number:Int!,$endCursor:String){
-  repository(owner:$owner,name:$name){pullRequest(number:$number){
+  repository(owner:$owner,name:$name){defaultBranchRef{name} pullRequest(number:$number){
     number state isDraft headRefOid baseRefName mergeStateStatus reviewDecision
     mergeQueueEntry{state position}
     statusCheckRollup{contexts(first:100,after:$endCursor){
       totalCount pageInfo{hasNextPage endCursor}
       nodes{__typename
         ... on CheckRun{name status conclusion startedAt isRequired(pullRequestNumber:$number)
-          checkSuite{workflowRun{event workflow{name}}}}
+          checkSuite{app{slug} workflowRun{event workflow{name}}}}
         ... on StatusContext{context state isRequired(pullRequestNumber:$number)}}}}}}}'
 
 # Turns all pages and the thread count into the printed block. A page that is missing a field, or
@@ -72,8 +72,8 @@ program='
       elif (.conclusion | type) == "string" then "failed"
       else fail("unknown conclusion") end
     else fail("unknown check") end;
-  def key: [.__typename, (.name // .context), .checkSuite.workflowRun.workflow.name,
-            .checkSuite.workflowRun.event];
+  def key: [.__typename, (.name // .context), .checkSuite.app.slug,
+            .checkSuite.workflowRun.workflow.name, .checkSuite.workflowRun.event];
   if length == 0 or any(.[]; (.errors // []) != []) then fail("read failed") else . end
   | [.[].data.repository.pullRequest] as $pages
   | if any($pages[]; type != "object" or .number != $pr) then fail("not found") else . end
@@ -81,20 +81,29 @@ program='
     then fail("it changed while it was read") else . end
   # GitHub works out the merge state after the first request, so the last page knows it best.
   | $pages[-1] as $p
-  | if any($p.state, $p.headRefOid, $p.baseRefName, $p.mergeStateStatus; type != "string")
+  | .[-1].data.repository.defaultBranchRef.name as $default
+  | if any($default, $p.state, $p.headRefOid, $p.baseRefName, $p.mergeStateStatus; type != "string")
       or ($p.isDraft | type) != "boolean" then fail("incomplete answer") else . end
   | [$pages[].statusCheckRollup | select(. != null) | .contexts] as $c
   | [$c[].nodes[]] as $all
   | if ($c | length) > 0 and (($all | length) != $c[0].totalCount or $c[-1].pageInfo.hasNextPage != false)
     then fail("incomplete checks") else . end
-  # A rerun leaves the older run in the list, so only the newest of each check counts.
-  | [$all | group_by(key)[] | max_by(.startedAt // "") | . + {kind: kind, label: (.name // .context)}] as $checks
+  # A rerun leaves the older run in the list, so only the newest of each check counts. One that
+  # has no start time yet is still queued, so it is the newest. Two jobs with the same name look
+  # like a rerun; the merge state below shows when that has hidden one that did not pass.
+  | [$all | group_by(key)[] | max_by(.startedAt // "~") | . + {kind: kind, label: (.name // .context)}] as $checks
   | def count($k): [$checks[] | select(.kind == $k)] | length;
+    # Bots that only comment also report a check. Only a workflow is known to have run anything.
+    def tested: any($checks[]; .kind == "passed" and .checkSuite.workflowRun != null);
     # Required ones first, and at most ten, since a large repository can run dozens at once.
     def names($k): [$checks[] | select(.kind == $k)] | sort_by(.isRequired != true) | map(
-      (.label | gsub("[[:cntrl:]]"; " ")) + (if .isRequired then " (required)" else "" end))
+      ((.label | gsub("[[:cntrl:]]"; " ")) | tojson) + (if .isRequired then " (required)" else "" end))
       | (.[:10] | join(", ")) + (if length > 10 then " and \(length - 10) more" else "" end);
+    def finish($step): $step + ", once your review rule is met"
+      + (if tested then "" else ", but no workflow has passed: make sure the tests have run" end)
+      + (if $p.baseRefName != $default then " (it goes into \($p.baseRefName), not \($default))" else "" end);
     (if $p.state != "OPEN" then "nothing, it is " + ($p.state | ascii_downcase)
+     elif $p.mergeQueueEntry.state == "UNMERGEABLE" then "find out why the merge queue cannot merge it"
      elif $p.mergeQueueEntry != null then "wait for the merge queue"
      elif $p.mergeStateStatus == "DIRTY" then "resolve the merge conflict with " + $p.baseRefName
      elif count("failed") > 0 then "fix the failed checks"
@@ -103,10 +112,14 @@ program='
      elif $p.mergeStateStatus == "BEHIND" then "bring the branch up to date with " + $p.baseRefName
      elif $p.reviewDecision == "CHANGES_REQUESTED" then "answer the requested changes"
      elif count("passed") == 0 then "find out why no check has run"
-     elif $p.isDraft then "mark it ready, once your review rule is met"
      elif $p.mergeStateStatus == "UNKNOWN" then "read it again, GitHub is still working out if it can merge"
+     elif $p.mergeStateStatus == "UNSTABLE" then "find the check that has not passed, GitHub sees one that this list does not"
+     elif $p.isDraft and $p.mergeStateStatus == "BLOCKED"
+     then finish("mark it ready") + ". A required review or check is still missing"
+     elif $p.isDraft then finish("mark it ready")
      elif $p.mergeStateStatus == "BLOCKED" then "find the missing required review or check"
-     else "merge it, once your review rule is met" end) as $next
+     elif $p.mergeStateStatus == "CLEAN" or $p.mergeStateStatus == "HAS_HOOKS" then finish("merge it")
+     else "look at it on GitHub, its merge state is \($p.mergeStateStatus)" end) as $next
   | "\($repo)#\($pr) NEXT: \($next)",
     "  state: \($p.state | ascii_downcase)\(if $p.isDraft then " draft" else "" end), merge \($p.mergeStateStatus), into \($p.baseRefName)"
       + (if $p.mergeQueueEntry != null then ", queue place \($p.mergeQueueEntry.position) (\($p.mergeQueueEntry.state))" else "" end),

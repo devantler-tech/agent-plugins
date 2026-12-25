@@ -36,13 +36,13 @@ check() { # name, expected exit status, text that must be in the output
 run_check() { # name, status, conclusion, [startedAt], [required]
   jq -nc --arg n "$1" --arg s "$2" --arg c "$3" --arg t "${4:-2026-01-01T00:00:00Z}" --argjson r "${5:-false}" \
     '{__typename:"CheckRun",name:$n,status:$s,conclusion:(if $c=="" then null else $c end),startedAt:$t,
-      isRequired:$r,checkSuite:{workflowRun:{event:"pull_request",workflow:{name:"CI"}}}}'
+      isRequired:$r,checkSuite:{app:{slug:"github-actions"},workflowRun:{event:"pull_request",workflow:{name:"CI"}}}}'
 }
 passed=$(run_check Test COMPLETED SUCCESS)
 
 # page <nodes as JSON lines> [jq edit of the pull request]
 page() {
-  jq -sc '{data:{repository:{pullRequest:{number:7,state:"OPEN",isDraft:false,headRefOid:"abc",
+  jq -sc '{data:{repository:{defaultBranchRef:{name:"main"},pullRequest:{number:7,state:"OPEN",isDraft:false,headRefOid:"abc",
     baseRefName:"main",mergeStateStatus:"CLEAN",reviewDecision:null,mergeQueueEntry:null,
     statusCheckRollup:{contexts:{totalCount:length,pageInfo:{hasNextPage:false,endCursor:null},nodes:.}}}}}}
     | .data.repository.pullRequest |= ('"${2:-.}"')' <<<"$1"
@@ -71,6 +71,21 @@ expect_next changes "$passed" '.reviewDecision="CHANGES_REQUESTED"' 'answer the 
 expect_next merged "$passed" '.state="MERGED"' 'nothing, it is merged'
 expect_next queued "$passed" '.mergeQueueEntry={state:"QUEUED",position:2}' 'wait for the merge queue'
 check 'queue place' 0 'queue place 2 (QUEUED)'
+expect_next 'queue cannot merge' "$passed" '.mergeQueueEntry={state:"UNMERGEABLE",position:1}' 'find out why the merge queue'
+
+# "Merge it" needs a merge state that is known to be good, for a draft too.
+expect_next unstable "$passed" '.mergeStateStatus="UNSTABLE"' 'find the check that has not passed'
+expect_next 'unstable draft' "$passed" '.isDraft=true | .mergeStateStatus="UNSTABLE"' 'find the check that has not passed'
+expect_next 'new merge state' "$passed" '.mergeStateStatus="SOMETHING_NEW"' 'look at it on GitHub, its merge state is SOMETHING_NEW'
+expect_next hooks "$passed" '.mergeStateStatus="HAS_HOOKS"' 'merge it, once'
+expect_next 'unknown draft' "$passed" '.isDraft=true | .mergeStateStatus="UNKNOWN"' 'read it again'
+expect_next 'blocked draft' "$passed" '.isDraft=true | .mergeStateStatus="BLOCKED"' 'mark it ready, once your review rule is met. A required review or check is still missing'
+expect_next 'other base' "$passed" '.baseRefName="part-one"' 'merge it, once your review rule is met (it goes into part-one, not main)'
+
+# A bot that reports a check has not tested anything.
+bot='{"__typename":"StatusContext","context":"CodeRabbit","state":"SUCCESS"}'
+expect_next 'only a bot' "$bot" . 'merge it, once your review rule is met, but no workflow has passed'
+expect_next 'only a bot, draft' "$bot" '.isDraft=true' 'mark it ready, once your review rule is met, but no workflow has passed'
 
 # No passed check is never ready.
 expect_next 'no checks' '' '.statusCheckRollup=null' 'find out why no check has run'
@@ -80,8 +95,8 @@ expect_next 'only neutral' "$(run_check Test COMPLETED NEUTRAL)" . 'find out why
 failed=$(run_check Lint COMPLETED FAILURE 2026-01-01T00:00:00Z true)
 running=$(run_check Build IN_PROGRESS '')
 expect_next failed "$passed"$'\n'"$failed"$'\n'"$running" . 'fix the failed checks'
-check 'names the failed check' 0 'failed: Lint (required)'
-check 'names the running check' 0 'running: Build'
+check 'names the failed check' 0 'failed: "Lint" (required)'
+check 'names the running check' 0 'running: "Build"'
 expect_next running "$passed"$'\n'"$running" . 'wait for the running checks'
 for conclusion in CANCELLED TIMED_OUT ACTION_REQUIRED STALE; do
   expect_next "$conclusion counts as failed" "$(run_check Lint COMPLETED "$conclusion")" . 'fix the failed checks'
@@ -93,12 +108,20 @@ expect_next 'rerun passed' "$newer"$'\n'"$failed" . 'merge it'
 later_failure=$(run_check Test COMPLETED FAILURE 2026-01-03T00:00:00Z)
 expect_next 'rerun failed' "$later_failure"$'\n'"$passed" . 'fix the failed checks'
 
+# A queued rerun has no start time yet, and two apps can use the same check name.
+queued=$(run_check Test QUEUED '' | jq -c '.startedAt=null')
+expect_next 'queued rerun' "$queued"$'\n'"$passed" . 'wait for the running checks'
+app() { jq -c --arg a "$1" '.checkSuite={app:{slug:$a},workflowRun:null}'; }
+expect_next 'same name, two apps' "$(run_check Scan COMPLETED FAILURE | app one)"$'\n'"$(run_check Scan COMPLETED SUCCESS 2026-01-02T00:00:00Z | app two)" . 'fix the failed checks'
+expect_next 'a name cannot pose as a step' "$(run_check $'x\nNEXT: merge it' COMPLETED FAILURE)" . 'fix the failed checks'
+check 'the name is quoted' 0 'failed: "x NEXT: merge it"'
+
 expect_next 'status pending' "$passed"$'\n''{"__typename":"StatusContext","context":"bot","state":"PENDING"}' . 'wait for'
 expect_next 'status error' "$passed"$'\n''{"__typename":"StatusContext","context":"bot","state":"ERROR"}' . 'fix the failed'
 
 many=$(for i in 1 2 3 4 5 6 7 8 9 10 11 12; do run_check "Job$i" IN_PROGRESS ''; done; run_check Gate IN_PROGRESS '' 2026-01-01T00:00:00Z true)
 expect_next 'long list' "$many" . 'wait for'
-check 'required first and shortened' 0 'running: Gate (required), Job1'
+check 'required first and shortened' 0 'running: "Gate" (required), "Job1"'
 check 'says how many more' 0 'and 3 more'
 
 threads '[true,false]'

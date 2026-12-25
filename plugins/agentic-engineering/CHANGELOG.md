@@ -1,11 +1,12 @@
 # Changelog — `agentic-engineering`
-- **product-engineering:** the first-use walk now also reads warnings, because a command can end well and still
-  have skipped something.
 
 ## 9.0.1 — 2026-12-25
 
 **Changed** — [Claiming an issue](skills/portfolio-maintenance/references/claiming-issues.md) now says that the two-hour
 claim depends on the clocks of the computers involved, so you know to keep them in sync.
+
+**Changed** — [The first-use walk](skills/product-engineering/references/first-use-walk.md) now also says to read the
+warnings, because a command can end well and still have skipped something.
 
 ## 9.0.0 — 2026-12-25
 

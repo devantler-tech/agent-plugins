@@ -2,7 +2,7 @@
 # Self-test for take-main.sh.
 #
 # Proves the routine update settles versions and the changelog without a hand edit, keeps every
-# other change from both sides, and undoes the merge when a conflict is a real one.
+# other change from both sides, never touches the checkout, and refuses a real conflict.
 #
 # Self-contained: throwaway git repos, the REAL helper, no network.
 set -uo pipefail
@@ -90,7 +90,12 @@ change() {
   save "$root" "$text"
 }
 
-take() { (cd "$1" && "$TAKE" "${2:-main}") >"$tmp/out" 2>&1; }
+# Run the command as documented, and take the result only when it gives one.
+take() {
+  local new
+  new=$(cd "$1" && "$TAKE" --no-sign "${2:-main}" 2>"$tmp/out") || return
+  git -C "$1" merge -q --ff-only "$new" >>"$tmp/out" 2>&1
+}
 version_is() { # every manifest agrees on <version>
   local root=$1 name=$2 want=$3
   [ "$(jq -r .version "$root/plugins/$name/.claude-plugin/plugin.json")" = "$want" ] &&
@@ -99,10 +104,10 @@ version_is() { # every manifest agrees on <version>
 }
 headings() { grep '^## ' "$1/plugins/$2/CHANGELOG.md" | tr '\n' '|'; }
 headings_are() { [ "$(headings "$1" "$2")" = "$3" ]; }
-# Refused: status 1, no merge left behind, and the checkout is exactly as before.
+# Refused: status 1, and the checkout is exactly as before.
 refused() {
   local root=$1 before=$2 status=$3
-  [ "$status" = 1 ] && ! git -C "$root" rev-parse -q --verify MERGE_HEAD &&
+  [ "$status" = 1 ] &&
     [ "$(git -C "$root" rev-parse HEAD)" = "$before" ] &&
     [ -z "$(git -C "$root" status --porcelain)" ]
 }
@@ -123,9 +128,9 @@ check "both entries stay, with this branch's on top and dated today" \
 check "this branch's text stays in its own entry" \
   test "$(sed -n 5p "$r/plugins/alpha/CHANGELOG.md")" = "Mine."
 check "both sides' files are there" test -f "$r/plugins/alpha/mine.md" -a -f "$r/plugins/alpha/theirs.md"
-check "nothing is left in conflict" test -z "$(git -C "$r" diff --name-only --diff-filter=U)"
-check "the merge waits for the author's own commit" git -C "$r" rev-parse -q --verify MERGE_HEAD
-git -C "$r" commit -q --no-edit
+check "the merge has both parents" \
+  test "$(git -C "$r" rev-parse HEAD^2)" = "$(git -C "$r" rev-parse main)"
+check "the checkout is clean" test -z "$(git -C "$r" status --porcelain)"
 gate() { (cd "$1" && "$GATE" main HEAD); }
 check "the version gate accepts the result" gate "$r"
 take "$r"
@@ -288,13 +293,11 @@ git -C "$r" add -f local.env
 change "$r" alpha 1.3.0 theirs.md "Theirs."
 git -C "$r" checkout -q work
 echo precious >"$r/local.env"
-before=$(git -C "$r" rev-parse HEAD)
-take "$r"
-check "an ignored file in the way stops the command" refused "$r" "$before" $?
-check "and it is not overwritten" grep -q precious "$r/local.env"
+(cd "$r" && "$TAKE" --no-sign main) >/dev/null 2>&1
+check "the command leaves an ignored file alone" grep -q precious "$r/local.env"
 
-for setting in "branch.work.mergeoptions=-X theirs" "branch.work.mergeoptions=-X ours"; do
-  r="$tmp/set-${setting##* }"
+for setting in "branch.work.mergeoptions=-X theirs" "pull.twohead=ours"; do
+  r="$tmp/set-${setting%%=*}"
   make_repo "$r"
   change "$r" alpha 1.3.0 guide.md "Mine."
   git -C "$r" checkout -q main
@@ -315,21 +318,33 @@ git -C "$r" checkout -q work
 take "$r/plugins/beta"
 check "it works from a folder inside the repository" version_is "$r" alpha 1.4.0
 
-echo "Unsafe starts are refused"
-r="$tmp/same2"
+echo "Your checkout is never touched"
+r="$tmp/dirty"
 make_repo "$r"
 change "$r" alpha 1.3.0 mine.md "Mine."
 git -C "$r" checkout -q main
 change "$r" alpha 1.3.0 theirs.md "Theirs."
 git -C "$r" checkout -q work
-echo draft >>"$r/plugins/alpha/mine.md"
-take "$r"
-status=$?
-check "uncommitted work stops the command" test "$status" = 1
-check "and the work is still there" grep -q draft "$r/plugins/alpha/mine.md"
-git -C "$r" checkout -q -- plugins/alpha/mine.md
-take "$r" missing/branch
+echo draft >>"$r/plugins/alpha/guide.md"
+echo staged >"$r/new.md"
+git -C "$r" add new.md
+state() { git -C "$1" status --porcelain && git -C "$1" rev-parse HEAD && git -C "$1" diff HEAD; }
+state "$r" >"$tmp/before"
+new=$(cd "$r" && "$TAKE" --no-sign main 2>/dev/null)
+state "$r" >"$tmp/after"
+check "uncommitted and staged work stay as they were" cmp "$tmp/before" "$tmp/after"
+check "only the commit is printed" git -C "$r" rev-parse -q --verify "$new^{commit}"
+check "and uncommitted work is not in it" \
+  test -z "$(git -C "$r" ls-tree "$new" new.md)" -a "$(git -C "$r" show "$new:plugins/alpha/guide.md" | tail -1)" = three
+
+echo "Refusals"
+(cd "$r" && "$TAKE" --no-sign missing/branch) >"$tmp/out" 2>&1
 check "an unknown base branch is an error" test $? = 1
+git -C "$r" config user.signingkey "$tmp/no-such-key"
+git -C "$r" config gpg.format ssh
+out=$(cd "$r" && "$TAKE" main 2>"$tmp/err")
+check "without a working key nothing unsigned is printed" test $? = 1 -a -z "$out"
+check "and the reason is given" grep -q 'needs signed commits' "$tmp/err"
 
 echo
 echo "take-main: $pass passed, $fail failed"

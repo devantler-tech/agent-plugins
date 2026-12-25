@@ -48,7 +48,8 @@ its output, and include the generated changelog in a follow-up commit before ope
 For other plugin-content changes, write the matching version entry in that plugin's changelog;
 the skill-sync writer cannot infer notes for changes outside skill trees.
 When another plugin change merges before yours, both have moved the same version files. Do not edit them by hand:
-run `git fetch origin && bash scripts/take-main.sh`, read the staged result and commit it. It refuses a branch with several new entries for one plugin; merge that one by hand.
+run `git fetch origin`, then `new=$(bash scripts/take-main.sh) && git show "$new"`. When it looks right, take it with
+`git merge --ff-only "$new"`. The command refuses a branch with several new entries for one plugin; merge that one by hand.
 The [repository contract](AGENTS.md) and [script guide](docs/scripts.md) describe the full rules;
 plugin content without a version increase will stay stale in consumers' caches.
 

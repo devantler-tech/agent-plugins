@@ -6,18 +6,19 @@
 # moves each plugin this branch had bumped to the next version after the base branch's, with the
 # same kind of step (patch, minor or major), and puts this branch's changelog entry on top.
 #
-# It settles only versions and the changelog entry. Any other conflict is a real one: the
-# files are named and nothing changes. Everything is worked out before the checkout is touched.
+# It settles only versions and the changelog entry. Any other conflict is a real one, and is
+# refused with the names of the files. So is a branch with several new entries for one plugin.
 #
-# Usage:  ./scripts/take-main.sh [base-ref]        # default: origin/main; fetch it first
+# The command never touches your checkout, index or branch. It writes the finished merge as a
+# signed commit and prints it; you take it with an ordinary fast-forward:
 #
-# On success the merge is staged, not committed, so you can read it and sign it:
-#         git commit -S
+#   git fetch origin
+#   new=$(bash scripts/take-main.sh) && git show "$new" && git merge --ff-only "$new"
 #
-# A branch with several new changelog entries for one plugin is refused; merge that one by hand.
+# Usage:  ./scripts/take-main.sh [--no-sign] [base-ref]        # default: origin/main
 #
-# Exit codes: 0 merge staged, or nothing to merge
-#             1 refused; the checkout is as it was
+# Only committed work is merged. stdout has the commit and nothing else; notes go to stderr.
+# Exit codes: 0 commit printed (your own, when there is nothing to merge); 1 refused
 set -euo pipefail
 
 script_dir=$(cd -- "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -25,6 +26,11 @@ script_dir=$(cd -- "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 . "$script_dir/plugin-version.shlib"
 plugin_version_git_context
 
+sign=-S
+if [ "${1:-}" = --no-sign ]; then
+  sign=--no-gpg-sign
+  shift
+fi
 BASE_REF="${1:-origin/main}"
 MARKETPLACE=".claude-plugin/marketplace.json"
 prettier="$script_dir/../node_modules/.bin/prettier"
@@ -35,35 +41,18 @@ refuse() {
 }
 
 work=$(mktemp -d)
-merging=0
-# shellcheck disable=SC2317,SC2329 # Invoked indirectly by the EXIT trap.
-finish() {
-  local status=$?
-  trap - EXIT
-  if [ "$merging" = 1 ]; then
-    git merge --abort ||
-      echo '::error::The merge could not be undone. Your work is committed; run: git restore --source=HEAD --staged --worktree .' >&2
-  fi
-  rm -rf "$work"
-  exit "$status"
-}
-trap finish EXIT
+trap 'rm -rf "$work"' EXIT
 
 cd "$(git rev-parse --show-toplevel)"
 [ -x "$prettier" ] || refuse 'Locked Prettier is unavailable. Run npm ci in the tool checkout.'
 plugin_version_history || exit 1
-if git rev-parse --quiet --verify MERGE_HEAD >/dev/null; then
-  refuse 'A merge is already in progress. Finish or abort it first.'
-fi
-dirty=$(git status --porcelain --untracked-files=no)
-[ -z "$dirty" ] || refuse 'Commit your changes first. The merge must start from a clean checkout.'
-
 ours=$(git rev-parse --verify 'HEAD^{commit}')
 theirs=$(git rev-parse --verify --quiet "$BASE_REF^{commit}") || refuse "Cannot find '$BASE_REF'. Fetch it first."
 base=$(git merge-base --all "$ours" "$theirs") || refuse "'$BASE_REF' shares no history with this branch."
 [[ "$base" =~ ^[0-9a-f]{40}$ ]] || refuse 'The branches have more than one merge base. Merge by hand.'
 if [ "$base" = "$theirs" ]; then
-  echo "✓ This branch already contains $BASE_REF at ${theirs:0:8}. Fetch if you expected something newer."
+  echo "✓ This branch already contains $BASE_REF at ${theirs:0:8}. Fetch if you expected something newer." >&2
+  echo "$ours"
   exit 0
 fi
 
@@ -163,7 +152,7 @@ while read -r name old own new level; do
       refuse "$path has changes in conflict besides the version. Merge by hand."
     printf '%s\n' "$path" >>"$work/paths"
   done
-  echo "✓ $name $own → $next ($BASE_REF is at $new)"
+  echo "✓ $name $own → $next ($BASE_REF is at $new)" >&2
 done <"$work/moved"
 
 # The marketplace holds every plugin, so its versions are settled together.
@@ -186,55 +175,29 @@ if [ -s "$work/moved" ]; then
 fi
 touch "$work/paths"
 
-# Find the conflicts and the resulting files without touching the checkout.
+# Let git merge everything else, in its object store only.
 status=0
 git merge-tree --write-tree --name-only --no-messages -z "$ours" "$theirs" >"$work/result" || status=$?
 [ "$status" -le 1 ] || refuse 'Git could not work out the merge. Merge by hand.'
 tr '\0' '\n' <"$work/result" >"$work/lines"
 tree=$(sed -n 1p "$work/lines")
-sed 1d "$work/lines" | sort -u >"$work/conflicts"
-real=$(grep -vxFf "$work/paths" "$work/conflicts" || true)
+real=$(sed 1d "$work/lines" | sort -u | grep -vxFf "$work/paths" || true)
 if [ -n "$real" ]; then
   printf '%s\n' "$real" | sed 's/^/  /' >&2
-  refuse 'These files have real conflicts. Nothing was changed; merge by hand.'
+  refuse 'These files have real conflicts. Merge by hand.'
 fi
 
-# Git overwrites an ignored file without a word when the base branch starts to track its path.
-git diff --no-ext-diff --no-renames --no-relative --name-only --diff-filter=A -z "$ours" "$tree" >"$work/added"
-while IFS= read -r -d '' path; do
-  if [ -e "$path" ] || [ -L "$path" ]; then
-    refuse "$BASE_REF adds '$path', and you have a local file there. Move it first."
-  fi
-  parent=$path
-  while [[ "$parent" == */* ]]; do
-    parent=${parent%/*}
-    if [ -L "$parent" ] || { [ -e "$parent" ] && [ ! -d "$parent" ]; }; then
-      refuse "$BASE_REF adds '$path', and '$parent' is a local file. Move it first."
-    fi
-  done
-done <"$work/added"
-
-# From here the checkout changes. It takes a moment, so an interrupt waits until it is whole.
-# The options undo personal settings that would settle a conflict without telling anyone.
-trap '' INT TERM HUP
-merging=1
-branch=$(git symbolic-ref --quiet --short HEAD || true)
-options=(-c rerere.enabled=false)
-[ -z "$branch" ] || options+=(-c "branch.$branch.mergeoptions=")
-git "${options[@]}" merge --no-ff --no-commit --quiet -m "Merge $BASE_REF" "$theirs" >"$work/merge.log" 2>&1 || true
-git rev-parse --quiet --verify MERGE_HEAD >/dev/null || {
-  cat "$work/merge.log" >&2
-  dirty=$(git status --porcelain --untracked-files=no)
-  [ -n "$dirty" ] || merging=0
-  refuse 'Git could not start the merge.'
-}
-git diff --name-only --diff-filter=U | sort -u >"$work/unmerged"
-if grep -vxFf "$work/paths" "$work/unmerged" >/dev/null; then
-  refuse 'The merge gave other conflicts than expected. It is undone; merge by hand.'
-fi
+# Put the settled files into that result, through a private index.
+export GIT_INDEX_FILE="$work/index"
+git read-tree "$tree"
 while IFS= read -r path; do
-  cat "$work/tree/$path" >"$path"
-  git add -- "$path"
+  blob=$(git hash-object -w --no-filters "$work/tree/$path")
+  git update-index --add --cacheinfo "100644,$blob,$path"
 done <"$work/paths"
-merging=0
-echo "✓ Merge of $BASE_REF is staged. Check it with 'git diff --staged', then run: git commit -S"
+tree=$(git write-tree)
+unset GIT_INDEX_FILE
+
+git commit-tree "$sign" -p "$ours" -p "$theirs" -m "Merge $BASE_REF" "$tree" >"$work/commit" ||
+  refuse 'The merge commit could not be made. This repository needs signed commits; set up signing first.'
+echo '✓ The merge is ready. Read it with git show, then take it with git merge --ff-only.' >&2
+cat "$work/commit"

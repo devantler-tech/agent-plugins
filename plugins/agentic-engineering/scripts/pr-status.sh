@@ -120,7 +120,11 @@ program='
       or any(.status, .workflowRun.event, .workflowRun.workflow.name; type != "string"))
     then fail("incomplete workflow runs") else . end
   | [$suites | group_by([.workflowRun.workflow.databaseId, .workflowRun.event])[]
-      | max_by(.workflowRun.databaseId)
+      # As with checks, a newer run that skipped does not undo what an older run found.
+      | max_by(.workflowRun.databaseId) as $last
+      | if $last.conclusion == "SKIPPED"
+        then (map(select(.conclusion != "SKIPPED" and .conclusion != "CANCELLED")) | max_by(.workflowRun.databaseId)) // $last
+        else $last end
       | {run: .workflowRun.databaseId, workflow: .workflowRun.workflow.databaseId, event: .workflowRun.event,
          label: "workflow \(.workflowRun.workflow.name)", isRequired: false,
          kind: (if .status != "COMPLETED" then "running"

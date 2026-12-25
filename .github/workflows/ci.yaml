@@ -518,6 +518,22 @@ jobs:
       contents: read
     uses: devantler-tech/.github/.github/workflows/validate-retired-repo-links.yaml@89080307ad265dd63f46379d532332efe3549144 # v26.16.6
 
+  lint-repository:
+    name: Lint the whole repository
+    # The merge queue only takes pull requests that already passed this scan.
+    if: github.event_name != 'merge_group'
+    permissions:
+      contents: read
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@0534c088eda660fb2efe40e20edae2a5fe5f5d40 # devantler-tech/.github#1404
+    with:
+      flavor: go
+      validate-workflow-queues: true
+      # These still have old findings (#766). Every other linter must be clean. Remove a
+      # name when its findings are gone; the check gives a notice when that is the case.
+      linters-with-open-findings: >-
+        BASH_SHFMT COPYPASTE_JSCPD MARKDOWN_MARKDOWNLINT MARKDOWN_MARKDOWN_TABLE_FORMATTER
+        REPOSITORY_BETTERLEAKS SPELL_LYCHEE
+
   ci-required-checks:
     name: CI - Required Checks
     runs-on: ubuntu-24.04-arm
@@ -535,6 +551,7 @@ jobs:
         check-version-bump,
         check-bundled-skill-edits,
         validate-spec,
+        lint-repository,
       ]
     if: ${{ always() }}
     steps:
@@ -551,3 +568,4 @@ jobs:
             ${{ needs.check-version-bump.result }}
             ${{ needs.check-bundled-skill-edits.result }}
             ${{ needs.validate-spec.result }}
+            ${{ needs.lint-repository.result }}

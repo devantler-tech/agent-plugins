@@ -2,7 +2,7 @@
   "name": "devantler-plugins",
   "metadata": {
     "description": "Maintained and curated skills, MCP servers and custom agents bundled by category",
-    "version": "5.0.0"
+    "version": "5.1.0"
   },
   "owner": {
     "name": "devantler-tech",
@@ -20,7 +20,7 @@
     {
       "name": "agentic-engineering",
       "description": "The autonomous engineering system for repository portfolios and everything its agents need — engineer, read-only surveyor, meta-engineer and Flux troubleshooter agents; portfolio, product, spend and improvement workflows; GitHub, CodeRabbit review, security, library documentation, Kubernetes, Flux, Talos, SvelteKit frontend, Stripe payments, engineering-practice, design, product-management, marketing, finance and productivity skills; and the MCP servers they use; configured by the consumer AGENTS.md",
-      "version": "9.0.1",
+      "version": "9.1.1",
       "source": "./plugins/agentic-engineering"
     },
     {

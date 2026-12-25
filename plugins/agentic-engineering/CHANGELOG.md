@@ -1,8 +1,17 @@
 # Changelog — `agentic-engineering`
 
-## 9.0.1 — 2026-12-25
+## 9.1.1 — 2026-12-25
 
 **Fixed** — three review test scripts can be run directly again, and the licence link in the README is clickable.
+
+## 9.1.0 — 2026-12-25
+
+**Added** — `pr-status.sh`. One command says what a pull request still needs before it can merge: failed or running
+checks, open review threads, a conflict, or a place in the merge queue. In our own work this question was put
+together by hand from several reads more than 2,000 times in three days. ([#867](https://github.com/devantler-tech/agent-plugins/issues/867))
+
+**Changed** — [Claiming an issue](skills/portfolio-maintenance/references/claiming-issues.md) now says that the two-hour
+claim depends on the clocks of the computers involved, so you know to keep them in sync.
 
 ## 9.0.0 — 2026-12-25
 

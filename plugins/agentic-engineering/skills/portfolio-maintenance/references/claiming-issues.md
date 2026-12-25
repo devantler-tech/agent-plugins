@@ -23,6 +23,8 @@ Below, `claim` stands for `<installed plugin>/scripts/agent-claim.sh`. Add `--re
    can be free to claim although the work is done.
 2. **While you work:** a claim is safe for two hours. Renew it before then with `claim renew <issue> <commit>`, and
    again right before you push your branch.
+   The age is measured with each computer's own clock, so keep the clocks in sync: with clocks one hour apart, a claim
+   is only safe for one hour.
    - **Status 0:** it prints a new commit, which replaces the one you kept.
    - **Status 1:** the claim is no longer yours, so stop.
    - **Status 2:** nothing is known. Keep the old commit, and the new one if it printed any. Run

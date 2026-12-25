@@ -583,6 +583,26 @@ Several agents can work on the same pull request. `scripts/review-request-lock.s
 time ask for a review of a commit, so they do not all pay for the same one. The lock is a git ref in the
 repository, lasts 30 minutes unless its owner renews it, and needs no settings. The token needs write access to the repository's contents.
 
+## What a pull request still needs
+
+`scripts/pr-status.sh` reads the checks, the review threads and the merge queue, and names the next step.
+It only reads. Your agents run it from the installed plugin. From a copy of this repository:
+
+```text
+$ plugins/agentic-engineering/scripts/pr-status.sh --repo your-org/your-repo 12
+your-org/your-repo#12 NEXT: fix the failed checks
+  state: open draft, merge BLOCKED, into main
+  head: 0123456789abcdef0123456789abcdef01234567
+  checks: 30 passed, 1 failed, 0 running, 4 skipped
+  failed: "Test" (required)
+  threads: 0 unresolved of 3
+```
+
+A pull request with the label `blocked` is never called ready, and other labels are listed.
+
+An answer that could not be read completely says `UNKNOWN` and exits with status 2. Treat it as not ready. The
+answer holds for the commit on the `head` line, so merge with `gh pr merge --match-head-commit <head>`.
+
 ## One agent per issue
 
 Several agents can also pick the same issue, and you only find out when both have built it.

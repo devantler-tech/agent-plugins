@@ -29,7 +29,9 @@ usage() {
   exit 2
 }
 
-[ "$#" -ge 3 ] && [ "$1" = --repo ] || usage
+if [ "$#" -lt 3 ] || [ "$1" != --repo ]; then
+  usage
+fi
 repo=$2
 shift 2
 [[ "$repo" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || usage

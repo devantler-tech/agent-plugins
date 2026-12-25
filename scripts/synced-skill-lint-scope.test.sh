@@ -4,8 +4,7 @@
 # Nobody may edit such a copy here (guard-bundled-skill-edits.sh), so a style finding in
 # one can never be fixed in this repository. Security, secret, link and schema checks
 # still read every copy. This test compares both lists of left-out skills with the origin
-# each SKILL.md records and refuses any other exclusion, so a skill written here can never
-# slip out of the checks.
+# each SKILL.md records, and refuses any other linter exclusion or .jscpd.json entry.
 set -euo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 # shellcheck source=scripts/frontmatter.shlib

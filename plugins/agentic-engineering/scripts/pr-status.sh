@@ -77,9 +77,10 @@ program='
   if length == 0 or any(.[]; (.errors // []) != []) then fail("read failed") else . end
   | [.[].data.repository.pullRequest] as $pages
   | if any($pages[]; type != "object" or .number != $pr) then fail("not found") else . end
-  | if ([$pages[] | {state, isDraft, headRefOid, mergeStateStatus}] | unique | length) != 1
+  | if ([$pages[] | {state, isDraft, headRefOid}] | unique | length) != 1
     then fail("it changed while it was read") else . end
-  | $pages[0] as $p
+  # GitHub works out the merge state after the first request, so the last page knows it best.
+  | $pages[-1] as $p
   | if any($p.state, $p.headRefOid, $p.baseRefName, $p.mergeStateStatus; type != "string")
       or ($p.isDraft | type) != "boolean" then fail("incomplete answer") else . end
   | [$pages[].statusCheckRollup | select(. != null) | .contexts] as $c

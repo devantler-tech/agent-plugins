@@ -112,6 +112,14 @@ threads '[true]'
 run --repo o/r 7
 check 'second page' 0 'fix the failed checks'
 
+# GitHub can work out the merge state between two pages. That is not a change to the pull request.
+{
+  page "$passed" '.mergeStateStatus="UNKNOWN" | .statusCheckRollup.contexts |= (.totalCount=2 | .pageInfo={hasNextPage:true,endCursor:"a"})'
+  page "$(run_check Build COMPLETED SUCCESS)" '.mergeStateStatus="BEHIND" | .statusCheckRollup.contexts.totalCount=2'
+} >"$tmp/pr.json"
+run --repo o/r 7
+check 'merge state from the last page' 0 'bring the branch up to date with main'
+
 # Anything short of a complete read is UNKNOWN.
 expect_unknown() { # name, nodes, jq edit, reason
   page "$2" "$3" >"$tmp/pr.json"

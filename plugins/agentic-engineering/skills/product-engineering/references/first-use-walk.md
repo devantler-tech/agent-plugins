@@ -14,8 +14,10 @@ the version in your durable memory, so the next run knows when a walk is due.
 3. Skip a step that would replace or remove something that was there before, use existing credentials, or send
    anything to a live service. Report it as not tried.
 4. Use another processor type or operating system than CI does, if you already have one.
-5. Stop at the first step that fails, needs knowledge the page does not give, or shows an empty result. Fix it
-   where it comes from. Walk again from the beginning when the fix is published, in a later run if needed.
+5. Stop at the first step that fails, needs knowledge the page does not give, or shows an empty result. Read the
+   warnings too, also when the command ends well: "skipped" can mean that the product left out the very thing you
+   asked for. Fix a fault where it comes from. Walk again from the beginning when the fix is published, in a later
+   run if needed.
 6. Add an automated check if the same fault could come back, such as a missing image platform.
 7. Remove everything the walk created, and only that. Report what you did not try.
 

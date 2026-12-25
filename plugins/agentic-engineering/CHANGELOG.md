@@ -1,4 +1,6 @@
 # Changelog — `agentic-engineering`
+- **product-engineering:** the first-use walk now also reads warnings, because a command can end well and still
+  have skipped something.
 
 ## 9.0.1 — 2026-12-25
 

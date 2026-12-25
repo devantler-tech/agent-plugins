@@ -287,7 +287,7 @@ check "an entry for another version is refused" refused "$r" "$before" $?
 echo "The upgrade heading follows a major version"
 r="$tmp/upgrade"
 make_repo "$r"
-change "$r" alpha 2.0.0 mine.md $'Mine.\n\n### Upgrading to 2.0.0\n\nLeave 1.2.0.0 alone. See 2.0.0.'
+change "$r" alpha 2.0.0 mine.md $'Mine.\n\n### Upgrading to 2.0.0\n\nLeave 1.2.0.0 alone. See 2.0.0.\nFrom 2.0.0. Then go on.\nFollow [the steps](#upgrading-to-200).'
 git -C "$r" checkout -q main
 change "$r" alpha 2.0.0 theirs.md $'Theirs.\n\n### Upgrading to 2.0.0\n\nSteps.'
 git -C "$r" checkout -q work
@@ -295,6 +295,8 @@ take "$r"
 check "each entry keeps its own upgrade heading" \
   test "$(grep '^### ' "$r/plugins/alpha/CHANGELOG.md" | tr '\n' '|')" = "### Upgrading to 3.0.0|### Upgrading to 2.0.0|"
 check "and another mention of the old version is pointed out" grep -q '  Leave 1.2.0.0 alone. See 2.0.0.' "$tmp/out"
+check "also when it ends a sentence inside a line" grep -q '  From 2.0.0. Then go on.' "$tmp/out"
+check "and so is a link to the old heading" grep -q '(#upgrading-to-200)' "$tmp/out"
 
 echo "Local files and personal settings"
 r="$tmp/ignored"
@@ -326,8 +328,8 @@ for setting in "branch.work.mergeoptions=-X theirs" "pull.twohead=ours"; do
   check "$setting does not hide a real conflict" refused "$r" "$before" $?
 done
 
-echo '*.md merge=union' >"$tmp/personal-attributes"
-for setting in "merge.default=union" "core.attributesFile=$tmp/personal-attributes" info/attributes; do
+echo 'guide.m[#d] merge=union' >"$tmp/personal-attributes"
+for setting in "merge.default=union" "merge.text.driver=true" "core.attributesFile=$tmp/personal-attributes" info/attributes; do
   r="$tmp/join-${setting%%[=/]*}"
   make_repo "$r"
   change "$r" alpha 1.3.0 guide.md "Mine."

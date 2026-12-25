@@ -138,7 +138,7 @@ while read -r name old own new level; do
     refuse "$log also changes older entries in conflict. Merge by hand."
   sed -E "1s/^## [0-9.]+/## $next/; 1s/[0-9]{4}-[0-9]{2}-[0-9]{2}/$(date -u +%Y-%m-%d)/
     s/^(#+ Upgrading to )${own//./\\.}\$/\1$next/" "$work/entry" >"$work/entry.next"
-  if [ "$own" != "$next" ] && grep -E "(^|[^0-9.])${own//./\\.}([^0-9.]|\.?\$)" "$work/entry.next" >"$work/mentions"; then
+  if [ "$own" != "$next" ] && grep -E "(^|[^0-9.])${own//./\\.}\.?([^0-9.]|\$)|#upgrading-to-${own//./}([^0-9]|\$)" "$work/entry.next" >"$work/mentions"; then
     echo "note: the entry in $log still mentions $own. Check whether it should say $next:" >&2
     sed 's/^/  /' "$work/mentions" >&2
   fi
@@ -183,8 +183,11 @@ touch "$work/paths"
 # Let git merge everything else, in its object store only and with committed attributes. Personal
 # settings can join both sides of a conflict without a word, so none of them may apply.
 private=$(git rev-parse --git-path info/attributes)
-if [ -f "$private" ] && grep -E '^[^#]*[[:space:]][^#]*merge' "$private" >/dev/null; then
+if [ -f "$private" ] && grep -E '^[[:space:]]*[^#[:space:]].*[[:space:]].*merge' "$private" >/dev/null; then
   refuse "Your own $private changes how files are merged. Merge by hand."
+fi
+if git config --get-regexp '^merge\.(text|binary|union)\.driver$' >/dev/null; then
+  refuse 'Your own git settings replace a built-in way to merge files. Merge by hand.'
 fi
 status=0
 GIT_ATTR_NOSYSTEM=1 git -c merge.default=text -c core.attributesFile=/dev/null --attr-source="$ours" merge-tree --write-tree --name-only --no-messages -z "$ours" "$theirs" >"$work/result" || status=$?

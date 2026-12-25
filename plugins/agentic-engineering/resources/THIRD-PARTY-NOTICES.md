@@ -10,12 +10,11 @@ license file this plugin ships. Everything else in this plugin is licensed under
 | `accessibility-review` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `architecture` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `audit-support` | anthropics/knowledge-work-plugins | Apache-2.0 |
-| `autofix` | coderabbitai/skills | MIT |
 | `brand-review` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `campaign-plan` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `check-skills` | openai/codex-security | Apache-2.0 |
 | `close-management` | anthropics/knowledge-work-plugins | Apache-2.0 |
-| `code-review` | coderabbitai/skills | MIT |
+| `coderabbit-review` | coderabbitai/skills | MIT |
 | `codeql` | github/awesome-copilot | MIT |
 | `competitive-brief` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `content-creation` | anthropics/knowledge-work-plugins | Apache-2.0 |
@@ -33,7 +32,6 @@ license file this plugin ships. Everything else in this plugin is licensed under
 | `financial-statements` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `find-skills` | vercel-labs/skills | MIT |
 | `frontend-design` | anthropics/skills | Apache-2.0 |
-| `gh-cli` | github/awesome-copilot | MIT |
 | `gh-stack` | github/gh-stack | MIT |
 | `git-commit` | github/awesome-copilot | MIT |
 | `github-actions-docs` | xixu-me/skills | MIT |
@@ -42,7 +40,6 @@ license file this plugin ships. Everything else in this plugin is licensed under
 | `github-issues` | github/awesome-copilot | MIT |
 | `gitops-cluster-debug` | fluxcd/agent-skills | Apache-2.0 |
 | `gitops-knowledge` | fluxcd/agent-skills | Apache-2.0 |
-| `golang-pro` | Jeffallan/claude-skills | MIT |
 | `grilling` | mattpocock/skills | MIT |
 | `incident-response` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `journal-entry-prep` | anthropics/knowledge-work-plugins | Apache-2.0 |
@@ -77,7 +74,6 @@ license file this plugin ships. Everything else in this plugin is licensed under
 | `test-driven-development` | obra/superpowers | MIT |
 | `testing-strategy` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `update` | anthropics/knowledge-work-plugins | Apache-2.0 |
-| `upgrade-stripe` | stripe/ai | MIT |
 | `user-research` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `ux-copy` | anthropics/knowledge-work-plugins | Apache-2.0 |
 | `variance-analysis` | anthropics/knowledge-work-plugins | Apache-2.0 |
@@ -122,7 +118,7 @@ Copyright (c) 2026 Matt Pocock. The complete license text is [`matt-pocock-LICEN
 
 ## github/awesome-copilot
 
-Skills: `codeql`, `dependabot`, `gh-cli`, `git-commit`, `github-actions-efficiency`, `github-actions-hardening`, `github-issues`, `refactor`, `secret-scanning`. Source: <https://github.com/github/awesome-copilot>.
+Skills: `codeql`, `dependabot`, `git-commit`, `github-actions-efficiency`, `github-actions-hardening`, `github-issues`, `refactor`, `secret-scanning`. Source: <https://github.com/github/awesome-copilot>.
 
 ```text
 MIT License
@@ -212,34 +208,6 @@ Skills: `github-actions-docs`. Source: <https://github.com/xixu-me/skills>.
 MIT License
 
 Copyright (c) 2026 Xi Xu
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-## Jeffallan/claude-skills
-
-Skills: `golang-pro`. Source: <https://github.com/Jeffallan/claude-skills>.
-
-```text
-MIT License
-
-Copyright (c) 2025
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -774,7 +742,7 @@ SOFTWARE.
 
 ## coderabbitai/skills
 
-Skills: `autofix`, `code-review`. Source: <https://github.com/coderabbitai/skills>.
+Skills: `coderabbit-review`. Source: <https://github.com/coderabbitai/skills>.
 
 ```text
 MIT License
@@ -830,7 +798,7 @@ SOFTWARE.
 
 ## stripe/ai
 
-Skills: `stripe-best-practices`, `stripe-docs`, `upgrade-stripe`. Source: <https://github.com/stripe/ai>.
+Skills: `stripe-best-practices`, `stripe-docs`. Source: <https://github.com/stripe/ai>.
 
 ```text
 The MIT License (MIT)

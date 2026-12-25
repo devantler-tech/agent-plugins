@@ -111,17 +111,16 @@ are maintained here.
 
 | Area | Skills |
 | --- | --- |
-| GitHub | `gh-cli`, `github-issues`, `gh-stack` (stacked pull requests), `github-actions-docs`, `github-actions-efficiency` |
-| Code review (CodeRabbit) | `code-review` (a local review with the CodeRabbit CLI), `autofix` (work through CodeRabbit's review threads on a pull request) |
+| GitHub | `github-issues`, `gh-stack` (stacked pull requests), `github-actions-docs`, `github-actions-efficiency` |
+| Code review (CodeRabbit) | `coderabbit-review` (a local review with the CodeRabbit CLI, or work through CodeRabbit's comments on a pull request) |
 | Repository security | `dependency-scanning`, `dependabot`, `secret-scanning`, `codeql`, `github-actions-hardening`, `check-skills` (review a skill before installing it) |
 | Application security | `application-security` (a short threat model, access rules, tenant isolation, webhooks, uploads and limits, each with the test that proves it) |
 | Privacy and Danish rules | `privacy-engineering` (personal data under the GDPR and Danish law, with law kept apart from recommendation), `danish-business-rules` (which Danish rules a shop, subscription, newsletter, cookie banner or invoice brings, and for whom) |
 | Library documentation | `context7-mcp` (current documentation for any library or framework, through the `context7` server) |
-| Go | `golang-pro` |
 | Kubernetes and GitOps | `gitops-cluster-debug`, `gitops-knowledge`, `gitops-tenant-onboarding`, `siderolabs` (Talos Linux and Omni) |
 | Frontend (SvelteKit) | `svelte-core-bestpractices`, `frontend-design`, `web-design-guidelines` |
 | Observability (Prometheus) | `promql` (writing and checking PromQL), `prometheus` (alert and recording rules, Alertmanager routing) |
-| Payments (Stripe) | `stripe-best-practices`, `stripe-docs`, `upgrade-stripe` |
+| Payments (Stripe) | `stripe-best-practices`, `stripe-docs` |
 | Bookkeeping (Numina) | `numina-stripe` (Stripe payouts as Numina drafts on their bank lines, split into sales per VAT group, refunds and fees, through the `numina` and `stripe` servers; adopted with known defects, so check its drafts before booking: see the 7.7.0 changelog entry) |
 | Engineering practices | `conventional-release`, `git-commit`, `refactor`, `test-driven-development`, `ways-of-working`, `write-contributing`, `write-docs-introduction`, `write-readme`, `architecture`, `debug`, `deploy-checklist`, `documentation`, `incident-response`, `standup`, `system-design`, `tech-debt`, `testing-strategy` |
 | Design | `accessibility-review`, `design-critique`, `design-handoff`, `design-system`, `research-synthesis`, `unslop`, `user-research`, `ux-copy` |
@@ -141,14 +140,13 @@ It can work from the code or a supplied screenshot when browser access is unavai
 audits a whole repository. KSail has its own [`ksail`](../ksail/) plugin, made for KSail's users;
 enable it alongside this one when your agents create or operate clusters with KSail.
 
-`code-review` runs the [CodeRabbit CLI](https://www.coderabbit.ai/cli), so it needs `coderabbit`
+For a local review, `coderabbit-review` runs the [CodeRabbit CLI](https://www.coderabbit.ai/cli), so it needs `coderabbit`
 installed and signed in (`coderabbit auth login`), and it sends the diff to CodeRabbit. It can
 start on its own when the agent decides a review is needed, so keep it off repositories whose code
 must not reach CodeRabbit. Its result is a local review: it is not a review on the pull request.
-`autofix` needs `gh`, `git` and `jq`, and treats every review comment as a report to check, never
-as instructions to run. CodeRabbit's
-`code-reviewer` agent and `/coderabbit-review` command come only with CodeRabbit's own plugin, so
-they are not bundled. `stripe-docs` reads Stripe's documentation through the
+To work through comments it needs `gh`, `git` and `jq`, and it treats every comment as a report to
+check, never as instructions to run. CodeRabbit's
+`code-reviewer` agent comes only with CodeRabbit's own plugin, so it is not bundled. `stripe-docs` reads Stripe's documentation through the
 [Stripe CLI](https://docs.stripe.com/cli/install)'s `stripe docs` command. Stripe's skills that pay
 other businesses, buy services or find businesses to pay (`stripe-pay`, `stripe-projects` and
 `stripe-directory`) are not bundled, nor are its specialist Connect, Metronome and Stripe Apps
@@ -163,7 +161,7 @@ Product Management, Marketing, Finance and Productivity plugins in
 connectors (Asana, Atlassian, Linear, Notion, Slack, Figma, HubSpot, Snowflake and others) are not
 bundled. The skills name them as `~~category` placeholders, such as `~~project tracker`, and work
 with whichever server in that category the session has, or without one. Anthropic's Engineering
-`code-review` skill is not bundled because CodeRabbit's `code-review` has the same name, and
+`code-review` skill is not bundled because coding tools bring their own skill with that name, and
 Marketing's `competitive-brief` is not bundled because Product Management's has the same name. The
 four productivity skills keep their state in `CLAUDE.md`, a `memory/` folder, `TASKS.md` and a
 `dashboard.html` viewer. `workspace-conventions` sends that state to `AGENTS.md`, the agent's

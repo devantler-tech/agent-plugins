@@ -1,0 +1,16 @@
+---
+# Throwaway: one full scan of this branch. Never merge.
+name: Full scan trial (throwaway)
+on:
+  push:
+    branches: [claude/full-scan-trial-766]
+permissions: {}
+jobs:
+  scan:
+    permissions:
+      contents: read
+    uses: devantler-tech/.github/.github/workflows/validate-megalinter.yaml@522cfa68494b1276acaf866f38f285ca1ead4e02 # v26.12.16
+    with:
+      catalogue-fixture: false
+      flavor: go
+      validate-workflow-queues: true

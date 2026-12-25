@@ -16,6 +16,10 @@ here.
   provenance and are never edited here; the base-tree edit guard enforces it. A defect is fixed
   upstream and arrives through the updater. This repository owns only the decision to carry the
   skill, its pin and its licence record.
+  Because no style finding in a copy can be fixed here, the full scan's Markdown, table, JSON
+  format, spelling and duplication checks leave copies out. Security, secret, link and schema
+  checks still read them. `scripts/synced-skill-lint-scope.test.sh` keeps both lists exact: update
+  `.mega-linter.yml` and `.jscpd.json` when a copied skill is added or removed.
 - **First-party skills are owned here**, at `plugins/<plugin>/skills/<skill>/`, and carry no
   install provenance. [ADR 0006](adr/0006-maintained-skill-ownership.md) records that boundary.
 - **Replacing a skill removes the old one in the same change**, with the reason in the

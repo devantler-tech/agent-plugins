@@ -275,6 +275,7 @@ jobs:
         run: |
           ./scripts/guard-bundled-skill-edits.test.sh
           bash scripts/local-skill-ownership.test.sh
+          bash scripts/synced-skill-lint-scope.test.sh
 
       - name: 🧪 Self-test the gh JSON field guard
         # Proves every known formatting of an invalid `--json …merged…` request is caught

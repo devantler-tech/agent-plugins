@@ -89,6 +89,7 @@ check_workflow() {
     'bash scripts/generated-write-safety.test.sh'
     './scripts/guard-bundled-skill-edits.test.sh'
     'bash scripts/local-skill-ownership.test.sh'
+    'bash scripts/synced-skill-lint-scope.test.sh'
     './scripts/guard-gh-json-fields.test.sh'
     './scripts/guard-gh-json-fields.sh'
     'bash "$t"'

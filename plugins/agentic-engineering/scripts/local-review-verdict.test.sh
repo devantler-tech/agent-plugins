@@ -151,5 +151,4 @@ refuses 'a file without a commit' 'needs --head' verdict --settings settings.jso
 refuses 'an unknown author lane' 'writerLanes' verdict --settings settings.json --head "$HEAD" \
   --input reviews.json --author-lane green
 
-
 finish

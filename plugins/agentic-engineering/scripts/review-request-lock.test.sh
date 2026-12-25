@@ -144,8 +144,8 @@ race() { # race NAME NUMBER GENERATION : eight agents at the same moment
   wait
   for i in 1 2 3 4 5 6 7 8; do
     case "$(cat "status-$i") $(cat "race-$i")" in
-      "0 ACQUIRED agent-review-lock/$2/$A/$3 "*) won=$((won + 1)) ;;
-      "1 LOCKED agent-review-lock/$2/$A/$3 "*) lost=$((lost + 1)) ;;
+    "0 ACQUIRED agent-review-lock/$2/$A/$3 "*) won=$((won + 1)) ;;
+    "1 LOCKED agent-review-lock/$2/$A/$3 "*) lost=$((lost + 1)) ;;
     esac
   done
   ok "$1: $won won, $lost lost" test "$won $lost" = '1 7'

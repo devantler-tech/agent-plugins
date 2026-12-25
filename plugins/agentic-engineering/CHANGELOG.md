@@ -6,6 +6,9 @@
 checks, open review threads, a conflict, or a place in the merge queue. In our own work this question was put
 together by hand from several reads more than 2,000 times in three days. ([#867](https://github.com/devantler-tech/agent-plugins/issues/867))
 
+**Changed** — [Claiming an issue](skills/portfolio-maintenance/references/claiming-issues.md) now says that the two-hour
+claim depends on the clocks of the computers involved, so you know to keep them in sync.
+
 ## 9.0.0 — 2026-12-25
 
 **Changed (breaking)** — CodeRabbit replaced its `code-review` and `autofix` skills. `coderabbit-review`, from

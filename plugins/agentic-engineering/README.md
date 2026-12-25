@@ -585,6 +585,26 @@ Several agents can work on the same pull request. `scripts/review-request-lock.s
 time ask for a review of a commit, so they do not all pay for the same one. The lock is a git ref in the
 repository, lasts 30 minutes unless its owner renews it, and needs no settings. The token needs write access to the repository's contents.
 
+## One agent per issue
+
+Several agents can also pick the same issue, and you only find out when both have built it.
+`scripts/agent-claim.sh` lets one of them hold it. Run it from the installed plugin, in a clone of your repository:
+
+```bash
+# Prints the commit that proves the claim is yours, or fails with status 1 when another agent has the issue.
+claim=$(agent-claim.sh acquire 42 --unsigned)
+
+# When your pull request is open, or you give up:
+agent-claim.sh retire 42 "$claim"
+```
+
+Leave out `--unsigned` if your repository uses signed commits. The claim is then signed as well.
+
+The claim is a branch named `agent-claim/42` with one empty commit, so you can see who holds what. It lasts
+two hours unless its owner renews it. If your workflows run on every branch, leave out `agent-claim/**`.
+[Claiming an issue](skills/portfolio-maintenance/references/claiming-issues.md) has the full steps. For the
+surveyor, declare a lease of two hours, counted from the date of the newest commit on that branch.
+
 ## Runtime guard note
 
 The surveyor's read-only discipline is declared in its definition, but deployments should enforce the

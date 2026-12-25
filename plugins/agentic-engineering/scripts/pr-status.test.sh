@@ -44,7 +44,7 @@ passed=$(run_check Test COMPLETED SUCCESS)
 # page <nodes as JSON lines> [jq edit of the pull request]
 page() {
   jq -sc '{data:{repository:{defaultBranchRef:{name:"main"},pullRequest:{number:7,state:"OPEN",isDraft:false,headRefOid:"abc",
-    baseRefName:"main",mergeStateStatus:"CLEAN",reviewDecision:null,mergeQueueEntry:null,
+    baseRefName:"main",mergeStateStatus:"CLEAN",labels:{totalCount:0,nodes:[]},reviewDecision:null,mergeQueueEntry:null,
     statusCheckRollup:{contexts:{totalCount:length,pageInfo:{hasNextPage:false,endCursor:null},
       nodes:(to_entries | map({id:"\(.value | .name // .context)\(.key)"} + .value))}}}}}}
     | .data.repository.pullRequest |= (
@@ -98,6 +98,17 @@ expect_next 'other base' "$passed" '.baseRefName="part-one"' 'merge it, once you
 bot='{"__typename":"StatusContext","context":"CodeRabbit","state":"SUCCESS"}'
 expect_next 'only a bot' "$bot" . 'merge it, once your review rule is met, but no workflow has passed'
 expect_next 'only a bot, draft' "$bot" '.isDraft=true' 'mark it ready, once your review rule is met, but no workflow has passed'
+
+# A pull request that is parked with a label is not ready, however green it is.
+labels() { printf '.labels={totalCount:1,nodes:[{name:"%s"}]}' "$1"; }
+expect_next 'parked' "$passed" "$(labels blocked)" 'find out what blocks it, it has the label "blocked"'
+expect_next 'parked draft' "$passed" "$(labels Blocked) | .isDraft=true" 'find out what blocks it'
+expect_next 'parked and red' "$(run_check Lint COMPLETED FAILURE)" "$(labels blocked)" 'fix the failed checks'
+expect_next 'another label' "$passed" "$(labels 'needs docs')" 'merge it'
+check 'lists it' 0 'labels: "needs docs"'
+expect_next 'no label' "$passed" . 'merge it'
+[[ "$out" != *labels:* ]] && rc=0 || rc=1
+check 'no empty line for labels' 0 'NEXT: merge it'
 
 # No passed check is never ready.
 expect_next 'no checks' '' '.statusCheckRollup=null' 'find out why no check has run'
@@ -224,6 +235,8 @@ expect_unknown 'no commit' "$passed" 'del(.commits)' 'incomplete workflow runs'
 expect_unknown 'another commit' "$passed" '.commits.nodes[0].commit.oid="def"' 'incomplete workflow runs'
 expect_unknown 'more suites than were read' "$passed" '.commits.nodes[0].commit.checkSuites.totalCount=101' 'incomplete workflow runs'
 expect_unknown 'no workflow number' "$passed" "$(suite COMPLETED '"SUCCESS"' 5 null)" 'incomplete workflow runs'
+expect_unknown 'more labels than were read' "$passed" '.labels.totalCount=1' 'incomplete labels'
+expect_unknown 'no labels' "$passed" 'del(.labels)' 'incomplete labels'
 expect_unknown 'a check twice' "$passed"$'\n'"$running" '.statusCheckRollup.contexts.nodes |= map(.id="same")' 'incomplete checks'
 expect_unknown 'no run number' "$(jq -c '.checkSuite.workflowRun.databaseId=null' <<<"$passed")" . 'incomplete checks'
 expect_unknown 'no suite' "$(jq -c '.checkSuite=null' <<<"$passed")" . 'incomplete checks'

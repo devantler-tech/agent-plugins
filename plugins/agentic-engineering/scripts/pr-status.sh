@@ -14,7 +14,8 @@
 #     failed: "Test" (required)
 #     threads: 0 unresolved of 3
 #
-# NEXT names the first thing in the way. It never says that a review is good enough: that
+# NEXT names the first thing in the way. A pull request with the label "blocked" is never called
+# ready. Other labels are only listed, so check what they mean in the repository. NEXT never says that a review is good enough: that
 # depends on your own review rule, so "ready" always means "once your review rule is met".
 # The answer is about the commit in the head line, so merge only that one, with
 # gh pr merge --match-head-commit.
@@ -51,7 +52,7 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 query='query($owner:String!,$name:String!,$number:Int!,$endCursor:String){
   repository(owner:$owner,name:$name){defaultBranchRef{name} pullRequest(number:$number){
     number state isDraft headRefOid baseRefName mergeStateStatus reviewDecision
-    mergeQueueEntry{state position}
+    mergeQueueEntry{state position} labels(first:100){totalCount nodes{name}}
     commits(last:1){nodes{commit{oid checkSuites(first:100){totalCount nodes{databaseId status conclusion
       workflowRun{databaseId event workflow{databaseId name}}}}}}}
     statusCheckRollup{contexts(first:100,after:$endCursor){
@@ -96,6 +97,9 @@ program='
   | .[-1].data.repository.defaultBranchRef.name as $default
   | if any($default, $p.state, $p.headRefOid, $p.baseRefName, $p.mergeStateStatus; type != "string")
       or ($p.isDraft | type) != "boolean" then fail("incomplete answer") else . end
+  | if ($p.labels.nodes | type) != "array" or $p.labels.totalCount != ($p.labels.nodes | length)
+      or any($p.labels.nodes[]; (.name | type) != "string") then fail("incomplete labels") else . end
+  | [$p.labels.nodes[].name | clean] as $labels
   | ($p.baseRefName | clean) as $base | ($default | clean) as $default
   | [$pages[].statusCheckRollup | select(. != null) | .contexts] as $c
   | [$c[].nodes[]] as $all
@@ -163,6 +167,7 @@ program='
      elif count("running") > 0 then "wait for the running checks"
      elif $p.mergeStateStatus == "BEHIND" then "bring the branch up to date with " + $base
      elif $p.reviewDecision == "CHANGES_REQUESTED" then "answer the requested changes"
+     elif any($labels[]; ascii_downcase == "blocked") then "find out what blocks it, it has the label \"blocked\""
      elif count("passed") == 0 then "find out why no check has run"
      elif $p.mergeStateStatus == "UNKNOWN" then "read it again, GitHub is still working out if it can merge"
      elif $p.mergeStateStatus == "UNSTABLE" then "find the check that has not passed, GitHub sees one that this list does not"
@@ -179,6 +184,7 @@ program='
     (if count("failed") > 0 then "  failed: " + names("failed") else empty end),
     (if count("running") > 0 then "  running: " + names("running") else empty end),
     (if names("skipped") != "" then "  skipped: " + names("skipped") else empty end),
+    (if $labels != [] then "  labels: " + ($labels | map(tojson) | join(", ")) else empty end),
     "  threads: \($unresolved) unresolved of \($total)"'
 
 status=0

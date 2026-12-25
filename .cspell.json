@@ -75,7 +75,6 @@
     "deprioritized",
     "devantler",
     "diataxis",
-    "dismissable",
     "dispositioned",
     "distroless",
     "dockerconfigjson",
@@ -253,7 +252,6 @@
     "omnictl",
     "opencode",
     "opencontainers",
-    "ordre",
     "outaged",
     "overscroll",
     "partialclonefilter",
@@ -476,10 +474,7 @@
       "words": [
         "codexes",
         "derged",
-        "enginer",
-        "ersion",
         "frobnicate",
-        "lugins",
         "mdplugins",
         "webpvp",
         "évil"
@@ -496,6 +491,20 @@
     {
       "filename": [".cspell.json"],
       "ignoreRegExpList": ["/\"(ignoreRegExpList|overrides)\"[^]*$/g"]
+    },
+    {
+      "filename": [
+        "plugins/agentic-engineering/skills/danish-business-rules/references/*.md"
+      ],
+      "words": ["ordre"]
+    },
+    {
+      "filename": ["scripts/plugin-changelog-release-boundaries.test.sh"],
+      "words": ["ersion", "lugins"]
+    },
+    {
+      "filename": ["scripts/validate-manifests.test.sh"],
+      "words": ["enginer"]
     }
   ],
   "ignoreRegExpList": [

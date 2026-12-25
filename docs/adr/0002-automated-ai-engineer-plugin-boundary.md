@@ -59,24 +59,24 @@ local.
 
 **Generic — the role (→ plugin: the agents + skills; two agents + three skills at authoring time, three + four today):**
 
-| Constitution element | Plugin home |
-| --- | --- |
-| Run loop: survey → select → act → report; the operate-before-advance ladder; the "ship ≥1 concrete artifact, aim higher" floor | `portfolio-maintenance` skill |
-| Issue-driven engineering: capture-before-build, drain-oldest-actionable-first, decompose-and-start; strategy/roadmap & triage; coverage/perf/refactor/docs levers | `product-engineering` skill |
-| Self-improvement procedure: evidence-from-own-runs, guard-railed, one-concern-per-PR, **never weaken a guardrail** | `self-improvement` skill |
-| Draft-PR checkpoint model (self-promote on genuine readiness; draft remains the checkpoint); "stop starting, start finishing" WIP discipline | across the skills (shared engineering contract) |
-| PR hygiene triad — CI **+** review threads **and review-body findings** **+** conflicts; bot-reviewer engagement | `portfolio-maintenance` skill |
-| Untrusted-input discipline & the trust-gate **pattern** (exact-login matching; external-PR static-review-only; never run untrusted branch code) — the *pattern*, not the concrete logins | shared contract |
-| Per-run worktree execution model + git safety | shared contract |
-| The actor and the read-only surveyor | `daily-maintainer`-equivalent + `portfolio-surveyor` **agent** definitions |
+| Constitution element                                                                                                                                                                     | Plugin home                                                                |
+|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|
+| Run loop: survey → select → act → report; the operate-before-advance ladder; the "ship ≥1 concrete artifact, aim higher" floor                                                           | `portfolio-maintenance` skill                                              |
+| Issue-driven engineering: capture-before-build, drain-oldest-actionable-first, decompose-and-start; strategy/roadmap & triage; coverage/perf/refactor/docs levers                        | `product-engineering` skill                                                |
+| Self-improvement procedure: evidence-from-own-runs, guard-railed, one-concern-per-PR, **never weaken a guardrail**                                                                       | `self-improvement` skill                                                   |
+| Draft-PR checkpoint model (self-promote on genuine readiness; draft remains the checkpoint); "stop starting, start finishing" WIP discipline                                             | across the skills (shared engineering contract)                            |
+| PR hygiene triad — CI **+** review threads **and review-body findings** **+** conflicts; bot-reviewer engagement                                                                         | `portfolio-maintenance` skill                                              |
+| Untrusted-input discipline & the trust-gate **pattern** (exact-login matching; external-PR static-review-only; never run untrusted branch code) — the *pattern*, not the concrete logins | shared contract                                                            |
+| Per-run worktree execution model + git safety                                                                                                                                            | shared contract                                                            |
+| The actor and the read-only surveyor                                                                                                                                                     | `daily-maintainer`-equivalent + `portfolio-surveyor` **agent** definitions |
 
 **Deployment-specific — the configuration (→ stays in the consuming repo's `AGENTS.md`):**
 
-| Configuration element | Why it stays local |
-| --- | --- |
+| Configuration element                                                                                                                | Why it stays local                                        |
+|--------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------|
 | The **portfolio map** + per-product cards + each submodule's `AGENTS.md ## Maintenance` (validate commands, protected files, labels) | Repo-specific by definition; the fastest-churning surface |
-| Concrete **trust-gate logins**, merge-queue / per-repo merge mechanics, prod-access facts | Facts about *this* org's accounts and infra |
-| **Memory** location & schema; **cadence** numbers; **maintainer channels** (the ask tool, draft-PR steering) | Deployment wiring, not role logic |
+| Concrete **trust-gate logins**, merge-queue / per-repo merge mechanics, prod-access facts                                            | Facts about *this* org's accounts and infra               |
+| **Memory** location & schema; **cadence** numbers; **maintainer channels** (the ask tool, draft-PR steering)                         | Deployment wiring, not role logic                         |
 
 The rule for a disputed section: **a section is configuration (stays local) only if it is a
 *deployment-owned fact* — one that identifies *this* org's repos, accounts, infrastructure, or wiring and

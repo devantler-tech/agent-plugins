@@ -1,21 +1,8 @@
 #!/usr/bin/env bash
 # Exercise the actual package gate with complete fixtures and declared resource paths.
 set -euo pipefail
-here=${PACKAGE_SOURCE:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}
-work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
-fail=0
-# Build matching manifests, a sourced skill, and a complete catalogue.
-fixture() {
-  local root=$1
-  mkdir -p "$root/.claude-plugin" "$root/scripts" "$root/docs" "$root/plugins/alpha/.claude-plugin" "$root/plugins/alpha/skills/example"
-  printf '%s\n' '{"name":"fixture","renames":{"old-alpha":"alpha"},"plugins":[{"name":"alpha","description":"Alpha","version":"1.0.0","source":"./plugins/alpha"}]}' >"$root/.claude-plugin/marketplace.json"
-  printf '%s\n' '{"old-alpha":"alpha"}' >"$root/scripts/marketplace-rename-history.json"
-  printf '%s\n' '{"name":"alpha","description":"Alpha","version":"1.0.0"}' >"$root/plugins/alpha/.claude-plugin/plugin.json"
-  printf '%s\n' '---' 'name: example' 'description: Example.' 'metadata:' '  github-repo: https://github.com/example/fixture-skills' '---' >"$root/plugins/alpha/skills/example/SKILL.md"
-  # shellcheck disable=SC2016 # Literal catalogue markup.
-  printf '| Plugin | Resources | Description |\n|---|---|---|\n| [`alpha`](plugins/alpha/) | `example` | Alpha |\n' >"$root/docs/plugins.md"
-}
+# shellcheck source=scripts/package-fixture.shlib
+source "$(dirname "${BASH_SOURCE[0]}")/package-fixture.shlib"
 # Preserve the gate result and require a rejection to carry the diagnostic of the tested boundary.
 gate() {
   local name=$1 expected=$2 root=$3 diagnostic=${4:-} rc=0

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1 — 2026-12-25
+
+**Fixed** — the licence link in the README is clickable.
+
 ## 2.0.0 — 2026-12-23
 
 **Changed (breaking)** — the plugin and the skills authored for it move from Apache-2.0 to

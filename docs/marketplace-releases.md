@@ -21,12 +21,12 @@ Commit titles that squash merges leave on `main`. The
 
 The version follows the commits merged since the last release:
 
-| Commit title | Result |
-| --- | --- |
-| A breaking `!` header or a `BREAKING CHANGE:` footer | Major |
-| `feat:` | Minor |
-| `fix:`, `perf:` or `revert:` | Patch |
-| Other types, such as `chore:`, `docs:` or `ci:` | No release on their own |
+| Commit title                                         | Result                  |
+|------------------------------------------------------|-------------------------|
+| A breaking `!` header or a `BREAKING CHANGE:` footer | Major                   |
+| `feat:`                                              | Minor                   |
+| `fix:`, `perf:` or `revert:`                         | Patch                   |
+| Other types, such as `chore:`, `docs:` or `ci:`      | No release on their own |
 
 The configuration is in [`release-please-config.json`](../release-please-config.json): a single root
 package with the `simple` release type, tags without a component, and no root changelog. The last

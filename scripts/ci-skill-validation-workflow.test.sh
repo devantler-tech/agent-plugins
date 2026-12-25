@@ -4,19 +4,8 @@
 # shellcheck disable=SC2016
 set -euo pipefail
 
-HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-WORKFLOW=${1:-$HERE/../.github/workflows/ci.yaml}
-WORK=$(mktemp -d)
-trap 'rm -rf "$WORK"' EXIT
-
-job_block() {
-  local job=$1 workflow=$2
-  awk -v job="$job" '
-    $0 == "  " job ":" { inside=1 }
-    inside && $0 ~ /^  [a-zA-Z0-9_-]+:$/ && $0 != "  " job ":" { exit }
-    inside { print }
-  ' "$workflow"
-}
+# shellcheck source=scripts/ci-workflow-test.shlib
+source "$(dirname "${BASH_SOURCE[0]}")/ci-workflow-test.shlib"
 
 aggregate_dependencies() {
   job_block ci-required-checks "$1" | awk '

@@ -20,13 +20,13 @@ it lists the catalogue with unknown usage and no quality results. Missing eviden
 The version supplied with `--benchmark` is the evaluator's declaration, not a source attestation.
 Keep that declaration and the exact evaluated revision in the private evaluation record.
 
-| Signal | Meaning |
-| --- | --- |
-| `usage.activations`, `sessions` | Native skill activations explicitly identifying this marketplace and plugin, plus the distinct producer/session count. Replayed observations are deduplicated. No preceding load is required. |
-| `usage.configured_sessions`, `loaded_versions` | Inventory from this marketplace's load events in the window, separate from use and the catalogue version. Only stable semantic versions are listed; missing or unusable versions remain unknown. |
-| `with_skill.percent`, `passed`, `total`, `runs` | Percentage of graded expectations met, alongside its evidence volume. This scores the evaluated skill scenarios, not every resource in the plugin. |
-| `baseline_delta_pp` | Difference in percentage points from a no-skill baseline with matching case/run identifiers and assertion texts. Otherwise unknown. |
-| `coverage` | Observed export scope, unattributed activations and unmeasured surfaces. Never a claim of fleet-wide completeness. |
+| Signal                                          | Meaning                                                                                                                                                                                          |
+|-------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `usage.activations`, `sessions`                 | Native skill activations explicitly identifying this marketplace and plugin, plus the distinct producer/session count. Replayed observations are deduplicated. No preceding load is required.    |
+| `usage.configured_sessions`, `loaded_versions`  | Inventory from this marketplace's load events in the window, separate from use and the catalogue version. Only stable semantic versions are listed; missing or unusable versions remain unknown. |
+| `with_skill.percent`, `passed`, `total`, `runs` | Percentage of graded expectations met, alongside its evidence volume. This scores the evaluated skill scenarios, not every resource in the plugin.                                               |
+| `baseline_delta_pp`                             | Difference in percentage points from a no-skill baseline with matching case/run identifiers and assertion texts. Otherwise unknown.                                                              |
+| `coverage`                                      | Observed export scope, unattributed activations and unmeasured surfaces. Never a claim of fleet-wide completeness.                                                                               |
 
 Do not combine benchmark versions or skills into one opaque plugin rating. Read the individual
 results, failure evidence and sample counts. A high pass rate on easy tests is not proof of value;

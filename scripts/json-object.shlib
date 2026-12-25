@@ -52,18 +52,26 @@ json_source_retain() {
   printf '%s' "$data"
 }
 
+# Pass when the JSON on stdin declares no decoded key twice. Completed streaming paths catch
+# repeated values and containers before normal object decoding can collapse their declarations. The
+# added newline ends the document: without one, jq can report on only its last part.
+json_keys_unique() (
+  set -o pipefail
+  { cat && printf '\n'; } | jq --stream -es '
+    reduce .[] as $event ({complete:{}, valid:true};
+      if ($event|length)==2 then
+        .complete as $complete | $event[0] as $path |
+        .valid = (.valid and (any(range(0;($path|length)+1);
+          $complete[($path[0:.]|tojson)]==true)|not)) |
+        .complete[($path|tojson)] = true
+      else .complete[($event[0][0:-1]|tojson)] = true end) | .valid
+  ' >/dev/null
+)
+
 json_unique_data() {
   local data=$1
   printf '%s\n' "$data" | jq -es 'length == 1' >/dev/null 2>&1 &&
-    printf '%s\n' "$data" | jq --stream -es '
-      reduce .[] as $event ({complete:{}, valid:true};
-        if ($event|length)==2 then
-          .complete as $complete | $event[0] as $path |
-          .valid = (.valid and (any(range(0;($path|length)+1);
-            $complete[($path[0:.]|tojson)]==true)|not)) |
-          .complete[($path|tojson)] = true
-        else .complete[($event[0][0:-1]|tojson)] = true end) | .valid
-    ' >/dev/null 2>&1
+    printf '%s\n' "$data" | json_keys_unique 2>/dev/null
 }
 
 json_value_unique() {

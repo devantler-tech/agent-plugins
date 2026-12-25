@@ -252,15 +252,7 @@ validate_mcp_json() {
     return 1
   fi
   # Streaming paths preserve repeated keys that an ordinary JSON decode discards.
-  if ! jq --stream -es '
-    reduce .[] as $event ({complete:{}, valid:true};
-      if ($event|length)==2 then
-        .complete as $complete | $event[0] as $path |
-        .valid = (.valid and (any(range(0;($path|length)+1);
-          $complete[($path[0:.]|tojson)]==true)|not)) |
-        .complete[($path|tojson)] = true
-      else .complete[($event[0][0:-1]|tojson)] = true end) | .valid
-  ' <<<"$document" >/dev/null; then
+  if ! json_keys_unique <<<"$document"; then
     echo "::error::$mcp: repeated JSON declarations are ambiguous"
     return 1
   fi
@@ -844,6 +836,14 @@ validate_desired_state_resources() {
     find plugins -path '*/resources/*.desired-state.json' -print0 || return 1
   local canonical_resource="plugins/agentic-engineering/resources/provider-neutral.desired-state.json"
   local canonical_seen=0
+  # Two checks below ask for the same onboarding text and report it differently.
+  # shellcheck disable=SC2016 # A jq program, never shell expansions.
+  local onboarding_text_defs='
+      def nonempty_string: type == "string" and length > 0;
+      def has_onboarding_text:
+        (.spec.onboarding.copyPasteInstruction | nonempty_string)
+        and (.spec.onboarding.steps | type == "array" and length > 0 and all(.[]; nonempty_string));
+  '
   local delivery_guardrail="Write-capable roles own selected engineering work from claim through exact-head review and merge; issue-only handoff is allowed only for a named external blocker or missing authority."
   local version_controlled_delivery="Version-controlled definition surfaces are delivered by draft pull request and owned through exact-head review and merge."
   local runtime_local_delivery="Runtime-local definition surfaces are delivered in place: back up the current state, apply the change, validate it, and record the reversible before/after evidence."
@@ -1130,16 +1130,13 @@ validate_desired_state_resources() {
       resource_failed=1
     fi
 
-    if ! jq -e '
-      def nonempty_string: type == "string" and length > 0;
+    if ! jq -e "$onboarding_text_defs"'
       (.metadata.description | nonempty_string)
       and (.spec.source.marketplace | nonempty_string)
       and (.spec.source.entrypoint | nonempty_string)
       and (.spec.source.updatePolicy | nonempty_string)
       and (.spec.runtime.execution.branchNamespace | nonempty_string)
-      and (.spec.onboarding.copyPasteInstruction | nonempty_string)
-      and (.spec.onboarding.steps | type == "array" and length > 0
-        and all(.[]; nonempty_string))
+      and has_onboarding_text
     ' "$resource" >/dev/null; then
       echo "::error::$resource: text fields must be non-empty strings"
       failed=1
@@ -1200,8 +1197,7 @@ validate_desired_state_resources() {
       resource_failed=1
     fi
 
-    if ! jq -e --arg name "$plugin_name" '
-      def nonempty_string: type == "string" and length > 0;
+    if ! jq -e --arg name "$plugin_name" "$onboarding_text_defs"'
       .apiVersion == "agent-plugins.devantler.tech/v1alpha1"
       and .kind == "AgenticEngineeringDesiredState"
       and .metadata.name == $name
@@ -1215,9 +1211,7 @@ validate_desired_state_resources() {
       and .spec.runtime.scheduler.cadenceFrom == "AGENTS.md#Cadence"
       and .spec.runtime.execution.isolation == "fresh-per-run-worktree"
       and (.spec.runtime.execution.branchNamespace | nonempty_string)
-      and (.spec.onboarding.copyPasteInstruction | nonempty_string)
-      and (.spec.onboarding.steps | type == "array" and length > 0
-        and all(.[]; nonempty_string))
+      and has_onboarding_text
     ' "$resource" >/dev/null; then
       echo "::error::$resource: incomplete AgenticEngineeringDesiredState schema"
       failed=1

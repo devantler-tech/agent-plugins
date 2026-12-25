@@ -110,6 +110,11 @@ sed -i.bak '/^| `ours` | `alpha`/d' "$root/docs/plugins.md"
 expect 'a first-party skill missing from the catalogue fails' 1 "$root" \
   'needs exactly one skill-license row for ours'
 
+root=$(fixture padded-catalogue-row)
+sed -i.bak 's/^| `ours` | `alpha` |/| `ours`     | `alpha`   |/' "$root/docs/plugins.md"
+grep -q '^| `ours`     |' "$root/docs/plugins.md"
+expect 'a catalogue row padded to align its columns is read' 0 "$root"
+
 root=$(fixture stale-catalogue-row)
 printf '| `gone` | `alpha` | example/skills | MIT |\n' >>"$root/docs/plugins.md"
 expect 'a catalogue row for a skill that is not bundled fails' 1 "$root" 'bundles no such skill'

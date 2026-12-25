@@ -70,11 +70,11 @@ Three skills map directly onto #49's acceptance criteria. Their canonical home i
 [`plugins/vibe-coding/skills/`](../../plugins/vibe-coding/skills/) under the maintained-source rule
 in ADR 0006. The original separate-source packaging plan is retired.
 
-| Skill | What it does | ACs |
-| --- | --- | --- |
-| **`needs-stack-mapping`** | Translate plain-language product needs (an outcome, an audience, a workflow) into the deployment's building blocks behind the scenes; the conversation stays in the user's vocabulary | AC2, AC4 |
-| **`allowed-stack-guardrail`** | Before agreeing to build anything, check the need against the consumer-supplied **Stack map** (D3); in-stack → proceed; out-of-stack → friendly decline + offer to file an issue on the owning repo | AC5 |
-| **`jargon-free-voice`** | The conversational register: common language, glossary indirection, outcome-first reporting (D4) | AC3 |
+| Skill                         | What it does                                                                                                                                                                                        | ACs      |
+|-------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------|
+| **`needs-stack-mapping`**     | Translate plain-language product needs (an outcome, an audience, a workflow) into the deployment's building blocks behind the scenes; the conversation stays in the user's vocabulary               | AC2, AC4 |
+| **`allowed-stack-guardrail`** | Before agreeing to build anything, check the need against the consumer-supplied **Stack map** (D3); in-stack → proceed; out-of-stack → friendly decline + offer to file an issue on the owning repo | AC5      |
+| **`jargon-free-voice`**       | The conversational register: common language, glossary indirection, outcome-first reporting (D4)                                                                                                    | AC3      |
 
 The Skill column values are the **installable slugs** (the `SKILL.md` `name` and directory), already
 constrained to the [Agent Skills spec](https://agentskills.io/specification)'s lowercase-letters/

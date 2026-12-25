@@ -1,5 +1,9 @@
 # Changelog — `agentic-engineering`
 
+## 9.1.1 — 2026-12-25
+
+**Fixed** — three review test scripts can be run directly again, and the licence link in the README is clickable.
+
 ## 9.1.0 — 2026-12-25
 
 **Added** — `pr-status.sh`. One command says what a pull request still needs before it can merge: failed or running

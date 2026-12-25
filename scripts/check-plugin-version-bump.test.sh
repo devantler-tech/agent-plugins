@@ -13,9 +13,8 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GUARD="$SCRIPT_DIR/check-plugin-version-bump.sh"
-
-pass=0
-fail=0
+# shellcheck source=scripts/guard-test.shlib
+source "$SCRIPT_DIR/guard-test.shlib"
 
 # Write plugins/<name> with its .claude-plugin/plugin.json manifest and a skill.
 make_plugin() {
@@ -57,28 +56,14 @@ check_pass() {
   local desc="$1" dir="$2" out rc
   out=$(run_guard "$dir")
   rc=$?
-  if [ "$rc" -eq 0 ]; then
-    echo "  ✓ $desc"
-    pass=$((pass + 1))
-  else
-    echo "  ✗ $desc — expected exit 0, got $rc"
-    printf '%s\n' "$out" | sed 's/^/      /'
-    fail=$((fail + 1))
-  fi
+  expect_accepted "$desc" "$rc" "$out"
 }
 
 check_fail() {
   local desc="$1" pat="$2" dir="$3" base="${4:-main}" out rc
   out=$(run_guard "$dir" "$base")
   rc=$?
-  if [ "$rc" -ne 0 ] && [[ $out == *"$pat"* ]]; then
-    echo "  ✓ $desc"
-    pass=$((pass + 1))
-  else
-    echo "  ✗ $desc — expected non-zero exit + message containing '$pat'; got exit $rc"
-    printf '%s\n' "$out" | sed 's/^/      /'
-    fail=$((fail + 1))
-  fi
+  expect_refused "$desc" "$pat" "$rc" "$out"
 }
 
 commit_all() { git -C "$1" add -A && git -C "$1" commit --quiet -m "${2:-change}"; }

@@ -20,13 +20,13 @@
     {
       "name": "agentic-engineering",
       "description": "The autonomous engineering system for repository portfolios and everything its agents need — engineer, read-only surveyor, meta-engineer and Flux troubleshooter agents; portfolio, product, spend and improvement workflows; GitHub, CodeRabbit review, security, library documentation, Kubernetes, Flux, Talos, SvelteKit frontend, Stripe payments, engineering-practice, design, product-management, marketing, finance and productivity skills; and the MCP servers they use; configured by the consumer AGENTS.md",
-      "version": "9.1.0",
+      "version": "9.1.1",
       "source": "./plugins/agentic-engineering"
     },
     {
       "name": "vibe-coding",
       "description": "Build a product by conversation alone — a plain-language build companion agent plus skills for needs-to-stack translation, an allowed-stack guardrail, and a jargon-free voice; for people with no technical background",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "source": "./plugins/vibe-coding"
     },
     {

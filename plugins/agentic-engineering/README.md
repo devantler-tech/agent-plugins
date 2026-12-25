@@ -764,4 +764,4 @@ competes with it or with a product we provide using it. Versions published under
 keep that license. The third-party skills keep their own licenses, listed in
 [`THIRD-PARTY-NOTICES.md`](resources/THIRD-PARTY-NOTICES.md).
 
-> Required Notice: Copyright (c) 2026 Nikolai Emil Damm, Devantler Tech (https://github.com/devantler-tech/agent-plugins)
+> Required Notice: Copyright (c) 2026 Nikolai Emil Damm, Devantler Tech (<https://github.com/devantler-tech/agent-plugins>)

@@ -13,11 +13,11 @@ Below, `claim` stands for `<installed plugin>/scripts/agent-claim.sh`. Add `--re
 1. **Before you start:** run `claim acquire <issue>`. It prints a commit, which is the proof that the claim is
    yours. Keep it.
 
-   | Status | Meaning | Do this |
-   |---|---|---|
-   | 0 | The issue is yours | Look once more for an open pull request for the issue. If there is one, retire the claim and take the next issue. If not, start |
-   | 1 | Another agent has it | Take the next issue |
-   | 2 | Nothing is known | Do not start. If it printed a commit, check it with `claim verify <issue> <commit>`, and treat status 0 there as status 0 here |
+   | Status | Meaning              | Do this                                                                                                                         |
+   |--------|----------------------|---------------------------------------------------------------------------------------------------------------------------------|
+   | 0      | The issue is yours   | Look once more for an open pull request for the issue. If there is one, retire the claim and take the next issue. If not, start |
+   | 1      | Another agent has it | Take the next issue                                                                                                             |
+   | 2      | Nothing is known     | Do not start. If it printed a commit, check it with `claim verify <issue> <commit>`, and treat status 0 there as status 0 here  |
 
    The second look matters: an agent that has just opened its pull request also retires its claim, so the issue
    can be free to claim although the work is done.

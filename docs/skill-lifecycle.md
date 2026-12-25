@@ -16,6 +16,10 @@ here.
   provenance and are never edited here; the base-tree edit guard enforces it. A defect is fixed
   upstream and arrives through the updater. This repository owns only the decision to carry the
   skill, its pin and its licence record.
+  Because no style finding in a copy can be fixed here, the full scan's Markdown, table, JSON
+  format, spelling and duplication checks leave copies out. Security, secret, link and schema
+  checks still read them. `scripts/synced-skill-lint-scope.test.sh` keeps both lists exact: update
+  `.mega-linter.yml` and `.jscpd.json` when a copied skill is added or removed.
 - **First-party skills are owned here**, at `plugins/<plugin>/skills/<skill>/`, and carry no
   install provenance. [ADR 0006](adr/0006-maintained-skill-ownership.md) records that boundary.
 - **Replacing a skill removes the old one in the same change**, with the reason in the
@@ -46,12 +50,12 @@ here.
 
 **Worked examples.**
 
-| Outcome | Where | What it shows |
-| --- | --- | --- |
-| Adopted | #654, merged in #675 | Two skills taken from a larger collection and two rejected, with the scorecard reasons; the pin and licence record; an install-and-compare trial |
-| Adopted with known defects | #675, follow-up #676 | Review found two wrong examples. They fail loudly and sit outside what the portfolio relies on, so the changelog and the coverage page name them and the upstream fix is tracked |
-| Rejected after review | #653, merged in #673, follow-up #674 | A vendor-maintained skill whose examples were wrong where it mattered (access rules). The first decision was made on fit alone and had to be reversed: read for correctness before deciding |
-| Not bundled | the 7.0.0 changelog entry | A skill removed from the bundle, with the one command that installs it from upstream where it is needed |
+| Outcome                    | Where                                | What it shows                                                                                                                                                                               |
+|----------------------------|--------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Adopted                    | #654, merged in #675                 | Two skills taken from a larger collection and two rejected, with the scorecard reasons; the pin and licence record; an install-and-compare trial                                            |
+| Adopted with known defects | #675, follow-up #676                 | Review found two wrong examples. They fail loudly and sit outside what the portfolio relies on, so the changelog and the coverage page name them and the upstream fix is tracked            |
+| Rejected after review      | #653, merged in #673, follow-up #674 | A vendor-maintained skill whose examples were wrong where it mattered (access rules). The first decision was made on fit alone and had to be reversed: read for correctness before deciding |
+| Not bundled                | the 7.0.0 changelog entry            | A skill removed from the bundle, with the one command that installs it from upstream where it is needed                                                                                     |
 
 ## Reviewing an updater pull request
 

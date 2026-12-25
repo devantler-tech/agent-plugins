@@ -42,7 +42,7 @@ preserved() { cmp -s "$resource" "$root/alpha-before" && cmp -s "$root/plugins/b
 for mode in write check; do
   args=()
   [[ $mode != check ]] || args=(--check)
-  for fault in prefix linked-root repeated-leaf repeated-container shape later-invalid repeated-asset executable; do
+  for fault in prefix linked-root repeated-leaf repeated-leaf-unterminated repeated-container shape later-invalid repeated-asset executable; do
     fixture
     case $fault in
     prefix)
@@ -58,6 +58,10 @@ EOF
       ;;
     repeated-leaf)
       printf '%s\n' '{"spec":{"source":{"entrypoint":"missing","entrypoint":"alpha","entrypointSha256":"stale"},"roles":{}}}' >"$resource"
+      ;;
+    repeated-leaf-unterminated)
+      # Without a final newline, jq can report on only the last part of the document.
+      printf '%s' '{"spec":{"source":{"entrypoint":"alpha","entrypointSha256":"stale"},"roles":{}},"kind":"a","kind":"b"}' >"$resource"
       ;;
     repeated-container)
       printf '%s\n' '{"spec":{"source":{"requiredRuntimeAssets":[{"path":"missing","sha256":"stale","executable":true}]},"source":{"entrypoint":"alpha","entrypointSha256":"stale"},"roles":{}}}' >"$resource"

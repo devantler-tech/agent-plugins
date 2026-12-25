@@ -45,6 +45,20 @@ refuse() {
   fi
   passed=$((passed + 1))
 }
+# Put $work/template above the history: the gate must still ask for a real entry, and writing
+# that entry must keep every byte of the template and the history.
+template_is_not_an_entry() {
+  cat "$work/template" "$dir/plugins/alpha/CHANGELOG.md" >"$work/log"
+  cp "$work/log" "$dir/plugins/alpha/CHANGELOG.md"
+  commit
+  refuse check "$base" HEAD
+  (cd "$dir" && bash "$script" write "$base" 2026-09-24)
+  sed '/^## 1.2.4 — 2026-09-24/,/^## 1.2.3/{ /^## 1.2.3/!d; }' "$dir/plugins/alpha/CHANGELOG.md" >"$work/preserved"
+  cmp "$work/log" "$work/preserved"
+  commit
+  (cd "$dir" && bash "$script" check "$base" HEAD)
+  passed=$((passed + 1))
+}
 fixture
 bump
 commit
@@ -175,16 +189,7 @@ for kind in comment comment-fence comment-indented-close; do
     ;;
   comment-indented-close) printf '<!--\n## 1.2.4 — YYYY-MM-DD\n    -->\n' >"$work/template" ;;
   esac
-  cat "$work/template" "$dir/plugins/alpha/CHANGELOG.md" >"$work/log"
-  cp "$work/log" "$dir/plugins/alpha/CHANGELOG.md"
-  commit
-  refuse check "$base" HEAD
-  (cd "$dir" && bash "$script" write "$base" 2026-09-24)
-  sed '/^## 1.2.4 — 2026-09-24/,/^## 1.2.3/{ /^## 1.2.3/!d; }' "$dir/plugins/alpha/CHANGELOG.md" >"$work/preserved"
-  cmp "$work/log" "$work/preserved"
-  commit
-  (cd "$dir" && bash "$script" check "$base" HEAD)
-  passed=$((passed + 1))
+  template_is_not_an_entry
 done
 
 # GitHub renders these headings: a heading interrupts a paragraph, so its preceding inline
@@ -332,16 +337,7 @@ for kind in bullet ordered nested quote html; do
     ;;
   esac
   printf '\n' >>"$work/template"
-  cat "$work/template" "$dir/plugins/alpha/CHANGELOG.md" >"$work/log"
-  cp "$work/log" "$dir/plugins/alpha/CHANGELOG.md"
-  commit
-  refuse check "$base" HEAD
-  (cd "$dir" && bash "$script" write "$base" 2026-09-24)
-  sed '/^## 1.2.4 — 2026-09-24/,/^## 1.2.3/{ /^## 1.2.3/!d; }' "$dir/plugins/alpha/CHANGELOG.md" >"$work/preserved"
-  cmp "$work/log" "$work/preserved"
-  commit
-  (cd "$dir" && bash "$script" check "$base" HEAD)
-  passed=$((passed + 1))
+  template_is_not_an_entry
 done
 # The manifest is listed in the retained base tree, but its unique blob is missing.
 fixture

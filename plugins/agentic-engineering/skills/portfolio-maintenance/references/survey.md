@@ -127,7 +127,8 @@ execution* section are the complete form.
   has one, under every writer namespace the deployment's Writer namespaces section records, not
   only your own lane's. A branch claims an open issue that has no open PR when it ends in `-<issue>`
   or a takeover suffix (`-<issue>-2`, `-3`, …), or when its normalised stem matches the issue's
-  title. To normalise, strip area prefixes and hyphens and fold predictable spelling variants (such
+  title. When Writer namespaces records `agent-claim/`, a branch named
+  `agent-claim/<issue>` is a [claim](claiming-issues.md) by itself and never needs an assignment. To normalise, strip area prefixes and hyphens and fold predictable spelling variants (such
   as `our` to `or`) on both sides. Never gate this scan on assignees. The branch writer's lane, not
   yours, decides which claim shape applies. When that lane can assign, a claim needs both an
   assignment to your authoring identity, which every instance assigns under, and the branch: an

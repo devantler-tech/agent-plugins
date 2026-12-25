@@ -1,5 +1,11 @@
 # Changelog — `agentic-engineering`
 
+## 8.4.0 — 2026-12-25
+
+**Added** — `agent-claim.sh`. When several agents pick work from the same issue list, one of them at a time holds an
+issue, so no two build the same thing. [Claiming an issue](skills/portfolio-maintenance/references/claiming-issues.md)
+has the steps.
+
 ## 8.3.0 — 2026-12-24
 
 **Added** — a first-use walk in `product-engineering`. After a release that changes installation or first

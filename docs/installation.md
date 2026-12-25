@@ -48,7 +48,13 @@ copilot plugin install agentic-engineering@devantler-plugins
 
 ## Claude Code
 
-Add the marketplace, then install a plugin — run these inside Claude Code ([official guide](https://code.claude.com/docs/en/discover-plugins)):
+Run this inside Claude Code 2.1.275 or later. It adds the marketplace and installs the plugin ([official guide](https://code.claude.com/docs/en/discover-plugins)):
+
+```text
+/plugin install agentic-engineering --marketplace devantler-tech/agent-plugins
+```
+
+In an older version, use two commands:
 
 ```text
 /plugin marketplace add devantler-tech/agent-plugins

@@ -15,30 +15,23 @@ GUARD="$SCRIPT_DIR/validate-manifests.sh"
 # ADR 0017 folds five category plugins into agentic-engineering; ksail and vibe-coding stay.
 PUBLISHED_RENAMES='{"automated-ai-engineer":"agentic-engineering","github":"agentic-engineering","go":"agentic-engineering","gitops-kubernetes":"agentic-engineering","engineering-practices":"agentic-engineering","frontend-design":"agentic-engineering"}'
 
-pass=0
-fail=0
+# shellcheck source=scripts/guard-test.shlib
+source "$SCRIPT_DIR/guard-test.shlib"
+
+# The fixtures hash their own files instead of sourcing the guard's sha256.shlib, so a
+# hashing fault in the guard cannot agree with itself here.
+sha256_stdin() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum; else shasum -a 256; fi | awk '{ print $1 }'
+}
 
 # Hash fixture entrypoint bytes with the same byte-preserving CRLF semantics as the guard.
 sha256_file() {
-  if command -v sha256sum >/dev/null 2>&1; then
-    LC_ALL=C PERL5OPT='' PERL_UNICODE='' PERLIO='' perl -C0 -pe \
-      'BEGIN { binmode STDIN, ":raw"; binmode STDOUT, ":raw" } s/\r\n/\n/g' \
-      <"$1" | sha256sum | awk '{ print $1 }'
-  else
-    LC_ALL=C PERL5OPT='' PERL_UNICODE='' PERLIO='' perl -C0 -pe \
-      'BEGIN { binmode STDIN, ":raw"; binmode STDOUT, ":raw" } s/\r\n/\n/g' \
-      <"$1" | shasum -a 256 | awk '{ print $1 }'
-  fi
+  LC_ALL=C PERL5OPT='' PERL_UNICODE='' PERLIO='' perl -C0 -pe \
+    'BEGIN { binmode STDIN, ":raw"; binmode STDOUT, ":raw" } s/\r\n/\n/g' <"$1" | sha256_stdin
 }
 
 # Hash fixture runtime assets byte-for-byte, matching the executable integrity gate.
-sha256_bytes() {
-  if command -v sha256sum >/dev/null 2>&1; then
-    sha256sum "$1" | awk '{ print $1 }'
-  else
-    shasum -a 256 "$1" | awk '{ print $1 }'
-  fi
-}
+sha256_bytes() { sha256_stdin <"$1"; }
 
 # Refresh a fixture's declared digest after intentionally changing its canonical contract.
 sync_entrypoint_digest() {
@@ -48,6 +41,23 @@ sync_entrypoint_digest() {
   jq --arg digest "$digest" '.spec.source.entrypointSha256 = $digest' \
     "$resource" >"$root/entrypoint-digest.tmp" &&
     mv "$root/entrypoint-digest.tmp" "$resource"
+}
+
+# Take one marker out of the fixture engineer definition and declare the result's digest, so only
+# the missing text can fail the guard. A marker that is not on one line leaves the fixture valid.
+remove_engineer_marker() {
+  local root="$1" marker="$2"
+  local definition="$root/plugins/alpha/agents/agentic-engineer.agent.md"
+  awk -v marker="$marker" '
+    {
+      position = index($0, marker)
+      if (position > 0) {
+        $0 = substr($0, 1, position - 1) substr($0, position + length(marker))
+      }
+      print
+    }
+  ' "$definition" >"$root/tmp" && mv "$root/tmp" "$definition"
+  sync_entrypoint_digest "$root" alpha
 }
 
 # Build a complete, valid fixture repo (two plugins) at $1.
@@ -135,14 +145,7 @@ check_pass() {
   local desc="$1" dir="$2" out rc
   out=$(run_guard "$dir")
   rc=$?
-  if [ "$rc" -eq 0 ]; then
-    echo "  ✓ $desc"
-    pass=$((pass + 1))
-  else
-    echo "  ✗ $desc — expected exit 0, got $rc"
-    printf '%s\n' "$out" | sed 's/^/      /'
-    fail=$((fail + 1))
-  fi
+  expect_accepted "$desc" "$rc" "$out"
 }
 
 # check_fail <description> <expected-substring> <fixture-dir>
@@ -150,42 +153,21 @@ check_fail() {
   local desc="$1" pat="$2" dir="$3" out rc
   out=$(run_guard "$dir")
   rc=$?
-  if [ "$rc" -ne 0 ] && [[ $out == *"$pat"* ]]; then
-    echo "  ✓ $desc"
-    pass=$((pass + 1))
-  else
-    echo "  ✗ $desc — expected non-zero exit + message containing '$pat'; got exit $rc"
-    printf '%s\n' "$out" | sed 's/^/      /'
-    fail=$((fail + 1))
-  fi
+  expect_refused "$desc" "$pat" "$rc" "$out"
 }
 
 check_published_contract_pass() {
   local desc="$1" dir="$2" out rc
   out=$(validate_published_rename_contract "$dir")
   rc=$?
-  if [ "$rc" -eq 0 ]; then
-    echo "  ✓ $desc"
-    pass=$((pass + 1))
-  else
-    echo "  ✗ $desc — expected exit 0, got $rc"
-    printf '%s\n' "$out" | sed 's/^/      /'
-    fail=$((fail + 1))
-  fi
+  expect_accepted "$desc" "$rc" "$out"
 }
 
 check_published_contract_fail() {
   local desc="$1" dir="$2" out rc
   out=$(validate_published_rename_contract "$dir")
   rc=$?
-  if [ "$rc" -ne 0 ] && [[ $out == *"must preserve every published plugin rename"* ]]; then
-    echo "  ✓ $desc"
-    pass=$((pass + 1))
-  else
-    echo "  ✗ $desc — expected coordinated history rewrite to fail; got exit $rc"
-    printf '%s\n' "$out" | sed 's/^/      /'
-    fail=$((fail + 1))
-  fi
+  expect_refused "$desc" "must preserve every published plugin rename" "$rc" "$out"
 }
 
 WORK=$(mktemp -d)
@@ -1649,17 +1631,7 @@ for remote_wait_marker in \
   'next invocation—scheduled or on demand—collect it with a bounded one-shot query'; do
   d=$(fresh)
   make_desired_state "$d" alpha
-  awk -v marker="$remote_wait_marker" '
-    {
-      position = index($0, marker)
-      if (position > 0) {
-        $0 = substr($0, 1, position - 1) substr($0, position + length(marker))
-      }
-      print
-    }
-  ' "$d/plugins/alpha/agents/agentic-engineer.agent.md" >"$d/tmp" &&
-    mv "$d/tmp" "$d/plugins/alpha/agents/agentic-engineer.agent.md"
-  sync_entrypoint_digest "$d" alpha
+  remove_engineer_marker "$d" "$remote_wait_marker"
   check_fail "Agentic Engineer requires remote wait marker: $remote_wait_marker" \
     "canonical contiguous contract" "$d"
 done
@@ -1684,17 +1656,7 @@ for busy_wait_marker in \
   "the target to the next invocation's bounded one-shot query."; do
   d=$(fresh)
   make_desired_state "$d" alpha
-  awk -v marker="$busy_wait_marker" '
-    {
-      position = index($0, marker)
-      if (position > 0) {
-        $0 = substr($0, 1, position - 1) substr($0, position + length(marker))
-      }
-      print
-    }
-  ' "$d/plugins/alpha/agents/agentic-engineer.agent.md" >"$d/tmp" &&
-    mv "$d/tmp" "$d/plugins/alpha/agents/agentic-engineer.agent.md"
-  sync_entrypoint_digest "$d" alpha
+  remove_engineer_marker "$d" "$busy_wait_marker"
   check_fail "Agentic Engineer requires watcher-lifecycle marker: $busy_wait_marker" \
     "canonical contiguous watcher-lifecycle contract" "$d"
 done
@@ -1738,17 +1700,7 @@ for driving_marker in \
   'never infer a grant from other prose.'; do
   d=$(fresh)
   make_desired_state "$d" alpha
-  awk -v marker="$driving_marker" '
-    {
-      position = index($0, marker)
-      if (position > 0) {
-        $0 = substr($0, 1, position - 1) substr($0, position + length(marker))
-      }
-      print
-    }
-  ' "$d/plugins/alpha/agents/agentic-engineer.agent.md" >"$d/tmp" &&
-    mv "$d/tmp" "$d/plugins/alpha/agents/agentic-engineer.agent.md"
-  sync_entrypoint_digest "$d" alpha
+  remove_engineer_marker "$d" "$driving_marker"
   check_fail "Agentic Engineer requires maintainer-PR driving marker: $driving_marker" \
     "must resolve maintainer-PR driving from the Trust gate" "$d"
 done
@@ -1792,17 +1744,7 @@ for secret_inspection_marker in \
   'never pass it into a later command'; do
   d=$(fresh)
   make_desired_state "$d" alpha
-  awk -v marker="$secret_inspection_marker" '
-    {
-      position = index($0, marker)
-      if (position > 0) {
-        $0 = substr($0, 1, position - 1) substr($0, position + length(marker))
-      }
-      print
-    }
-  ' "$d/plugins/alpha/agents/agentic-engineer.agent.md" >"$d/tmp" &&
-    mv "$d/tmp" "$d/plugins/alpha/agents/agentic-engineer.agent.md"
-  sync_entrypoint_digest "$d" alpha
+  remove_engineer_marker "$d" "$secret_inspection_marker"
   check_fail "Agentic Engineer requires secret-inspection marker: $secret_inspection_marker" \
     "credential reaching tool output" "$d"
 done

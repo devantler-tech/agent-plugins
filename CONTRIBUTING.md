@@ -47,6 +47,8 @@ source revisions and external provenance, not unstaged files. Then run `bash scr
 its output, and include the generated changelog in a follow-up commit before opening the PR.
 For other plugin-content changes, write the matching version entry in that plugin's changelog;
 the skill-sync writer cannot infer notes for changes outside skill trees.
+When another plugin change merges before yours, both have moved the same version files. Do not edit them by hand:
+run `git fetch origin && bash scripts/take-main.sh`, read the staged result and commit it.
 The [repository contract](AGENTS.md) and [script guide](docs/scripts.md) describe the full rules;
 plugin content without a version increase will stay stale in consumers' caches.
 

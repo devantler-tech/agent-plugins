@@ -1,0 +1,249 @@
+#!/usr/bin/env bash
+# Self-test for take-main.sh.
+#
+# Proves the routine update settles versions and the changelog without a hand edit, keeps every
+# other change from both sides, and undoes the merge when a conflict is a real one.
+#
+# Self-contained: throwaway git repos, the REAL helper, no network.
+set -uo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TAKE="$SCRIPT_DIR/take-main.sh"
+GATE="$SCRIPT_DIR/check-plugin-version-bump.sh"
+prettier="$SCRIPT_DIR/../node_modules/.bin/prettier"
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+
+pass=0
+fail=0
+ok() {
+  echo "  ✓ $1"
+  pass=$((pass + 1))
+}
+ko() {
+  echo "  ✗ $1"
+  fail=$((fail + 1))
+}
+check() { # check <description> <command...>
+  local desc=$1
+  shift
+  if "$@" >/dev/null 2>&1; then ok "$desc"; else ko "$desc"; fi
+}
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+today=$(date -u +%Y-%m-%d)
+
+# Set one plugin's version in every manifest, and change nothing else.
+set_version() {
+  local root=$1 name=$2 version=$3 file
+  for file in "plugins/$name/.claude-plugin/plugin.json" "plugins/$name/.codex-plugin/plugin.json"; do
+    [ -f "$root/$file" ] || continue
+    jq --arg v "$version" '.version = $v' "$root/$file" >"$tmp/j"
+    "$prettier" --parser json --no-config <"$tmp/j" >"$root/$file"
+  done
+  file=.claude-plugin/marketplace.json
+  jq --arg n "$name" --arg v "$version" \
+    '.plugins |= map(if .name == $n then .version = $v else . end)' "$root/$file" >"$tmp/j"
+  "$prettier" --parser json --no-config <"$tmp/j" >"$root/$file"
+}
+
+# Put a changelog entry on top.
+add_entry() {
+  local log="$1/plugins/$2/CHANGELOG.md"
+  { head -2 "$log"; printf '## %s — 2020-01-01\n\n%s\n\n' "$3" "$4"; tail -n +3 "$log"; } >"$tmp/l"
+  cat "$tmp/l" >"$log"
+}
+
+save() { git -C "$1" add -A && git -C "$1" commit -q -m "$2"; }
+
+make_repo() {
+  local root=$1 name
+  mkdir -p "$root/.claude-plugin"
+  printf '%s' '{"name":"m","metadata":{"version":"1.0.0"},"plugins":[
+    {"name":"alpha","description":"a","version":"1.2.3","source":"./plugins/alpha"},
+    {"name":"beta","description":"b","version":"4.0.0","source":"./plugins/beta"}]}' |
+    "$prettier" --parser json --no-config >"$root/.claude-plugin/marketplace.json"
+  for name in alpha beta; do
+    mkdir -p "$root/plugins/$name/.claude-plugin" "$root/plugins/$name/.codex-plugin"
+    printf '{"name":"%s","description":"%s","version":"0.0.0"}' "$name" "$name" \
+      >"$root/plugins/$name/.claude-plugin/plugin.json"
+    cp "$root/plugins/$name/.claude-plugin/plugin.json" "$root/plugins/$name/.codex-plugin/plugin.json"
+    printf '# Changelog\n\n## start — 2019-01-01\n\nFirst.\n' >"$root/plugins/$name/CHANGELOG.md"
+    printf 'one\ntwo\nthree\n' >"$root/plugins/$name/guide.md"
+  done
+  set_version "$root" alpha 1.2.3
+  set_version "$root" beta 4.0.0
+  git -C "$root" init -q --initial-branch=main
+  git -C "$root" config user.email test@example.com
+  git -C "$root" config user.name Test
+  git -C "$root" config commit.gpgsign false
+  save "$root" base
+  git -C "$root" checkout -q -b work
+}
+
+# One side's change to a plugin: a file, its version and its entry.
+change() {
+  local root=$1 name=$2 version=$3 file=$4 text=$5
+  printf '%s\n' "$text" >"$root/plugins/$name/$file"
+  set_version "$root" "$name" "$version"
+  add_entry "$root" "$name" "$version" "$text"
+  save "$root" "$text"
+}
+
+take() { (cd "$1" && "$TAKE" "${2:-main}") >"$tmp/out" 2>&1; }
+version_is() { # every manifest agrees on <version>
+  local root=$1 name=$2 want=$3
+  [ "$(jq -r .version "$root/plugins/$name/.claude-plugin/plugin.json")" = "$want" ] &&
+    [ "$(jq -r .version "$root/plugins/$name/.codex-plugin/plugin.json")" = "$want" ] &&
+    [ "$(jq -r --arg n "$name" '.plugins[]|select(.name==$n).version' "$root/.claude-plugin/marketplace.json")" = "$want" ]
+}
+headings() { grep '^## ' "$1/plugins/$2/CHANGELOG.md" | tr '\n' '|'; }
+headings_are() { [ "$(headings "$1" "$2")" = "$3" ]; }
+# Refused: status 1, no merge left behind, and the checkout is exactly as before.
+refused() {
+  local root=$1 before=$2 status=$3
+  [ "$status" = 1 ] && ! git -C "$root" rev-parse -q --verify MERGE_HEAD &&
+    [ "$(git -C "$root" rev-parse HEAD)" = "$before" ] &&
+    [ -z "$(git -C "$root" status --porcelain)" ]
+}
+
+echo "Two branches take the same version"
+r="$tmp/same"
+make_repo "$r"
+change "$r" alpha 1.3.0 mine.md "Mine."
+git -C "$r" checkout -q main
+change "$r" alpha 1.3.0 theirs.md "Theirs."
+git -C "$r" checkout -q work
+take "$r"
+check "the command succeeds" test $? = 0
+check "this branch gets the next version of the same kind" version_is "$r" alpha 1.4.0
+check "the other plugin keeps its version" version_is "$r" beta 4.0.0
+check "both entries stay, with this branch's on top and dated today" \
+  headings_are "$r" alpha "## 1.4.0 — $today|## 1.3.0 — 2020-01-01|## start — 2019-01-01|"
+check "this branch's text stays in its own entry" \
+  test "$(sed -n 5p "$r/plugins/alpha/CHANGELOG.md")" = "Mine."
+check "both sides' files are there" test -f "$r/plugins/alpha/mine.md" -a -f "$r/plugins/alpha/theirs.md"
+check "nothing is left in conflict" test -z "$(git -C "$r" diff --name-only --diff-filter=U)"
+check "the merge waits for the author's own commit" git -C "$r" rev-parse -q --verify MERGE_HEAD
+git -C "$r" commit -q --no-edit
+check "the version gate accepts the result" bash -c 'cd "$1" && "$2" main HEAD' _ "$r" "$GATE"
+take "$r"
+check "running it again changes nothing" grep -q 'already contains' "$tmp/out"
+
+echo "The kind of step is kept"
+for row in "1.2.4 2.0.0 2.0.1" "2.0.0 1.3.0 2.0.0" "2.0.0 2.0.0 3.0.0" "1.3.0 2.0.0 2.1.0"; do
+  read -r mine theirs want <<<"$row"
+  r="$tmp/step-$mine-$theirs"
+  make_repo "$r"
+  change "$r" alpha "$mine" mine.md "Mine."
+  git -C "$r" checkout -q main
+  change "$r" alpha "$theirs" theirs.md "Theirs."
+  git -C "$r" checkout -q work
+  take "$r"
+  check "own $mine on top of $theirs becomes $want" version_is "$r" alpha "$want"
+done
+
+echo "Changes besides the version survive"
+r="$tmp/other"
+make_repo "$r"
+jq '.description = "better"' "$r/plugins/alpha/.claude-plugin/plugin.json" >"$tmp/j"
+cat "$tmp/j" >"$r/plugins/alpha/.claude-plugin/plugin.json"
+change "$r" alpha 1.2.4 mine.md "Mine."
+change "$r" beta 4.0.1 mine.md "Mine too."
+git -C "$r" checkout -q main
+jq '.metadata.version = "1.1.0" | .plugins += [{"name":"gamma","version":"1.0.0"}]' \
+  "$r/.claude-plugin/marketplace.json" >"$tmp/j"
+cat "$tmp/j" >"$r/.claude-plugin/marketplace.json"
+change "$r" alpha 1.2.4 theirs.md "Theirs."
+change "$r" alpha 1.2.5 theirs2.md "Theirs again."
+git -C "$r" checkout -q work
+take "$r"
+check "a plugin the base branch moved twice continues from there" version_is "$r" alpha 1.2.6
+check "a second bumped plugin that nobody else moved keeps its version" version_is "$r" beta 4.0.1
+check "this branch's manifest change is kept" \
+  test "$(jq -r .description "$r/plugins/alpha/.claude-plugin/plugin.json")" = better
+check "the base branch's marketplace changes are kept" \
+  jq -e '.metadata.version == "1.1.0" and (.plugins | length == 3)' "$r/.claude-plugin/marketplace.json"
+check "every entry is kept once" headings_are "$r" alpha \
+  "## 1.2.6 — $today|## 1.2.5 — 2020-01-01|## 1.2.4 — 2020-01-01|## start — 2019-01-01|"
+
+echo "A branch that bumped nothing is merged as usual"
+r="$tmp/plain"
+make_repo "$r"
+echo note >"$r/notes.md"
+save "$r" notes
+git -C "$r" checkout -q main
+change "$r" alpha 1.3.0 theirs.md "Theirs."
+git -C "$r" checkout -q work
+take "$r"
+check "the command succeeds" test $? = 0
+check "the base branch's version is taken as it is" version_is "$r" alpha 1.3.0
+
+echo "Real conflicts are refused and undone"
+r="$tmp/real"
+make_repo "$r"
+change "$r" alpha 1.3.0 guide.md "Mine."
+git -C "$r" checkout -q main
+change "$r" alpha 1.3.0 guide.md "Theirs."
+git -C "$r" checkout -q work
+before=$(git -C "$r" rev-parse HEAD)
+take "$r"
+check "a conflict in a normal file leaves the checkout as it was" refused "$r" "$before" $?
+check "the file is named" grep -q 'plugins/alpha/guide.md' "$tmp/out"
+
+r="$tmp/manifest"
+make_repo "$r"
+sed -i.bak 's/"description": "a"/"description": "mine"/' "$r/.claude-plugin/marketplace.json"
+rm "$r/.claude-plugin/marketplace.json.bak"
+change "$r" alpha 1.3.0 mine.md "Mine."
+git -C "$r" checkout -q main
+sed -i.bak 's/"description": "a"/"description": "theirs"/' "$r/.claude-plugin/marketplace.json"
+rm "$r/.claude-plugin/marketplace.json.bak"
+change "$r" alpha 1.3.0 theirs.md "Theirs."
+git -C "$r" checkout -q work
+before=$(git -C "$r" rev-parse HEAD)
+take "$r"
+check "two different descriptions are never settled by guessing" refused "$r" "$before" $?
+
+r="$tmp/entry"
+make_repo "$r"
+set_version "$r" alpha 1.3.0
+save "$r" "no entry"
+git -C "$r" checkout -q main
+change "$r" alpha 1.3.0 theirs.md "Theirs."
+git -C "$r" checkout -q work
+before=$(git -C "$r" rev-parse HEAD)
+take "$r"
+check "a bump without its changelog entry is refused" refused "$r" "$before" $?
+
+r="$tmp/wrong"
+make_repo "$r"
+add_entry "$r" alpha 1.9.0 "Wrong number."
+set_version "$r" alpha 1.3.0
+save "$r" "wrong entry"
+git -C "$r" checkout -q main
+change "$r" alpha 1.3.0 theirs.md "Theirs."
+git -C "$r" checkout -q work
+before=$(git -C "$r" rev-parse HEAD)
+take "$r"
+check "an entry for another version is refused" refused "$r" "$before" $?
+
+echo "Unsafe starts are refused"
+r="$tmp/same2"
+make_repo "$r"
+change "$r" alpha 1.3.0 mine.md "Mine."
+git -C "$r" checkout -q main
+change "$r" alpha 1.3.0 theirs.md "Theirs."
+git -C "$r" checkout -q work
+echo draft >>"$r/plugins/alpha/mine.md"
+take "$r"
+status=$?
+check "uncommitted work stops the command" test "$status" = 1
+check "and the work is still there" grep -q draft "$r/plugins/alpha/mine.md"
+git -C "$r" checkout -q -- plugins/alpha/mine.md
+take "$r" missing/branch
+check "an unknown base branch is an error" test $? = 1
+
+echo
+echo "take-main: $pass passed, $fail failed"
+[ "$fail" -eq 0 ]

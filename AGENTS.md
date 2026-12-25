@@ -215,6 +215,7 @@ observation refuses validation. Run `bash scripts/check-matt-skill-license.test.
    entry) — a hand-edit easily half-lands. The updater checks identities, unique membership and version parity before
    writing any manifest, including when several plugins changed. Cache versions must increase using
    canonical stable versions; a downgrade cannot reuse an older cache identity.
+   After another plugin PR merges, `bash scripts/take-main.sh` merges main and settles the version files.
    The `Check version bump` CI job enforces it on every PR, and the daily skill-sync
    workflow bumps itself via `--changed-since` and writes dated skill/source/ref release notes with
    `bash scripts/plugin-changelog.sh write origin/main`. Existing hand-written entries stay intact.

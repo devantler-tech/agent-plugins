@@ -32,6 +32,10 @@ author, programmatic validation with all required CI and pre-merge quality check
 unresolved thread and non-thread review findings, no merge conflict, a green review at the current
 head, and tried and evaluated as a user.**
 
+To see what a pull request still needs, run `<installed plugin>/scripts/pr-status.sh --repo OWNER/REPO NUMBER`
+instead of reading checks, threads and the merge queue one by one. It accepts several numbers. It doesn't judge
+reviews, non-thread findings or the trial as a user. Judge those yourself.
+
 **Companion skills — install them together.** This loop delegates its *advance* movement to
 `product-engineering` and its learnings-distil step to `self-improvement`; a single-skill install
 does not pull companions in automatically. Install all three from this library, or — when a

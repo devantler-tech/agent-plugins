@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+# Hermetic tests for pr-status.sh. A stub gh on PATH answers from files, so nothing is sent.
+set -euo pipefail
+
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/pr-status.test.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/bin"
+
+# The checks query names statusCheckRollup, the thread query names reviewThreads.
+cat >"$tmp/bin/gh" <<'STUB'
+#!/usr/bin/env bash
+case "$*" in
+*statusCheckRollup*) file=$STUB_DIR/pr.json ;;
+*reviewThreads*) file=$STUB_DIR/threads.json ;;
+*) exit 9 ;;
+esac
+[ -s "$file" ] || exit 1
+cat "$file"
+STUB
+chmod +x "$tmp/bin/gh"
+export STUB_DIR=$tmp
+
+pass=0
+fail=0
+run() { out=$(PATH="$tmp/bin:$PATH" "$here/pr-status.sh" "$@" 2>&1) && rc=0 || rc=$?; }
+check() { # name, expected exit status, text that must be in the output
+  if [ "$rc" -eq "$2" ] && [[ "$out" == *"$3"* ]]; then
+    pass=$((pass + 1))
+  else
+    fail=$((fail + 1))
+    printf 'FAIL %s: exit %s, wanted %s with "%s"\n%s\n' "$1" "$rc" "$2" "$3" "$out"
+  fi
+}
+
+run_check() { # name, status, conclusion, [startedAt], [required]
+  jq -nc --arg n "$1" --arg s "$2" --arg c "$3" --arg t "${4:-2026-01-01T00:00:00Z}" --argjson r "${5:-false}" \
+    '{__typename:"CheckRun",name:$n,status:$s,conclusion:(if $c=="" then null else $c end),startedAt:$t,
+      isRequired:$r,checkSuite:{workflowRun:{event:"pull_request",workflow:{name:"CI"}}}}'
+}
+passed=$(run_check Test COMPLETED SUCCESS)
+
+# page <nodes as JSON lines> [jq edit of the pull request]
+page() {
+  jq -sc '{data:{repository:{pullRequest:{number:7,state:"OPEN",isDraft:false,headRefOid:"abc",
+    baseRefName:"main",mergeStateStatus:"CLEAN",reviewDecision:null,mergeQueueEntry:null,
+    statusCheckRollup:{contexts:{totalCount:length,pageInfo:{hasNextPage:false,endCursor:null},nodes:.}}}}}}
+    | .data.repository.pullRequest |= ('"${2:-.}"')' <<<"$1"
+}
+threads() { # resolved flags
+  jq -nc --argjson r "$1" '{data:{repository:{nameWithOwner:"o/r",pullRequest:{number:7,reviewThreads:{
+    totalCount:($r|length),nodes:[$r|to_entries[]|{id:"t\(.key)",isResolved:.value}],
+    pageInfo:{hasNextPage:false,endCursor:(if ($r|length)>0 then "x" else null end)}}}}}}' >"$tmp/threads.json"
+}
+expect_next() { # name, nodes, jq edit, next step
+  page "$2" "$3" >"$tmp/pr.json"
+  run --repo o/r 7
+  check "$1" 0 "o/r#7 NEXT: $4"
+}
+
+threads '[true]'
+expect_next clean "$passed" . 'merge it, once your review rule is met'
+check 'counts' 0 'checks: 1 passed, 0 failed, 0 running, 0 skipped'
+check 'threads line' 0 'threads: 0 unresolved of 1'
+expect_next draft "$passed" '.isDraft=true' 'mark it ready, once your review rule is met'
+expect_next conflict "$passed" '.mergeStateStatus="DIRTY"' 'resolve the merge conflict with main'
+expect_next behind "$passed" '.mergeStateStatus="BEHIND"' 'bring the branch up to date with main'
+expect_next blocked "$passed" '.mergeStateStatus="BLOCKED"' 'find the missing required review or check'
+expect_next unknown "$passed" '.mergeStateStatus="UNKNOWN"' 'read it again'
+expect_next changes "$passed" '.reviewDecision="CHANGES_REQUESTED"' 'answer the requested changes'
+expect_next merged "$passed" '.state="MERGED"' 'nothing, it is merged'
+expect_next queued "$passed" '.mergeQueueEntry={state:"QUEUED",position:2}' 'wait for the merge queue'
+check 'queue place' 0 'queue place 2 (QUEUED)'
+
+# No passed check is never ready.
+expect_next 'no checks' '' '.statusCheckRollup=null' 'find out why no check has run'
+expect_next 'only skipped' "$(run_check Test COMPLETED SKIPPED)" . 'find out why no check has run'
+
+failed=$(run_check Lint COMPLETED FAILURE 2026-01-01T00:00:00Z true)
+running=$(run_check Build IN_PROGRESS '')
+expect_next failed "$passed"$'\n'"$failed"$'\n'"$running" . 'fix the failed checks'
+check 'names the failed check' 0 'failed: Lint (required)'
+check 'names the running check' 0 'running: Build'
+expect_next running "$passed"$'\n'"$running" . 'wait for the running checks'
+for conclusion in CANCELLED TIMED_OUT ACTION_REQUIRED STALE; do
+  expect_next "$conclusion counts as failed" "$(run_check Lint COMPLETED "$conclusion")" . 'fix the failed checks'
+done
+
+# Only the newest run of a check counts, whichever order they come in.
+newer=$(run_check Lint COMPLETED SUCCESS 2026-01-02T00:00:00Z)
+expect_next 'rerun passed' "$newer"$'\n'"$failed" . 'merge it'
+later_failure=$(run_check Test COMPLETED FAILURE 2026-01-03T00:00:00Z)
+expect_next 'rerun failed' "$later_failure"$'\n'"$passed" . 'fix the failed checks'
+
+expect_next 'status pending' "$passed"$'\n''{"__typename":"StatusContext","context":"bot","state":"PENDING"}' . 'wait for'
+expect_next 'status error' "$passed"$'\n''{"__typename":"StatusContext","context":"bot","state":"ERROR"}' . 'fix the failed'
+
+many=$(for i in 1 2 3 4 5 6 7 8 9 10 11 12; do run_check "Job$i" IN_PROGRESS ''; done; run_check Gate IN_PROGRESS '' 2026-01-01T00:00:00Z true)
+expect_next 'long list' "$many" . 'wait for'
+check 'required first and shortened' 0 'running: Gate (required), Job1'
+check 'says how many more' 0 'and 3 more'
+
+threads '[true,false]'
+expect_next threads "$passed" . 'answer and resolve the review threads'
+threads '[true]'
+
+# Two pages of checks are read as one list.
+{
+  page "$passed" '.statusCheckRollup.contexts |= (.totalCount=2 | .pageInfo={hasNextPage:true,endCursor:"a"})'
+  page "$failed" '.statusCheckRollup.contexts.totalCount=2'
+} >"$tmp/pr.json"
+run --repo o/r 7
+check 'second page' 0 'fix the failed checks'
+
+# Anything short of a complete read is UNKNOWN.
+expect_unknown() { # name, nodes, jq edit, reason
+  page "$2" "$3" >"$tmp/pr.json"
+  run --repo o/r 7
+  check "$1" 2 "o/r#7 UNKNOWN: $4"
+}
+expect_unknown 'missing page' "$passed" '.statusCheckRollup.contexts.totalCount=2' 'incomplete checks'
+expect_unknown 'more pages left' "$passed" '.statusCheckRollup.contexts.pageInfo.hasNextPage=true' 'incomplete checks'
+expect_unknown 'other pull request' "$passed" '.number=8' 'not found'
+expect_unknown 'missing field' "$passed" 'del(.mergeStateStatus)' 'incomplete answer'
+expect_unknown 'new conclusion shape' "$(run_check Test COMPLETED '')" . 'unknown conclusion'
+{
+  page "$passed" '.statusCheckRollup.contexts |= (.totalCount=2 | .pageInfo={hasNextPage:true,endCursor:"a"})'
+  page "$newer" '.headRefOid="def" | .statusCheckRollup.contexts.totalCount=2'
+} >"$tmp/pr.json"
+run --repo o/r 7
+check 'pushed while reading' 2 'it changed while it was read'
+page "$passed" | jq -c '.errors=[{message:"x"}]' >"$tmp/pr.json"
+run --repo o/r 7
+check 'error in the answer' 2 'read failed'
+: >"$tmp/pr.json"
+run --repo o/r 7
+check 'failed read' 2 'could not be read'
+page "$passed" >"$tmp/pr.json"
+: >"$tmp/threads.json"
+run --repo o/r 7
+check 'failed thread read' 2 'the review threads could not be read (read-failed)'
+
+# One unreadable pull request does not hide the others.
+threads '[true]'
+run --repo o/r 8 7
+check 'keeps going' 2 'o/r#7 NEXT: merge it'
+
+for args in '' '--repo o/r' '--repo o 7' '--repo o/r x' '--repo o/r 0' '7 --repo o/r'; do
+  # shellcheck disable=SC2086 # each word is an argument
+  run $args
+  check "usage: $args" 2 'usage: pr-status.sh'
+done
+
+printf 'pr-status: %s passed, %s failed\n' "$pass" "$fail"
+[ "$fail" -eq 0 ]

@@ -1,0 +1,144 @@
+#!/usr/bin/env bash
+# Say what one or more pull requests still need before they can merge.
+#
+#   pr-status.sh --repo OWNER/REPO NUMBER [NUMBER ...]
+#
+# Agents ask this all day, and putting the answer together by hand takes a read of the pull
+# request, its checks, its review threads and the merge queue. This helper does it in two reads
+# per pull request and prints one block for each:
+#
+#   OWNER/REPO#12 NEXT: fix the failed checks
+#     state: open draft, merge BLOCKED, into main
+#     head: 0123456789abcdef0123456789abcdef01234567
+#     checks: 30 passed, 1 failed, 0 running, 4 skipped
+#     failed: Test (required)
+#     threads: 0 unresolved of 3
+#
+# NEXT names the first thing in the way. It never says that a review is good enough: that
+# depends on your own review rule, so "ready" always means "once your review rule is met".
+#
+# Exit status: 0 when every pull request was read completely, 2 when any was not (its line says
+# UNKNOWN) or the call is wrong. It only reads.
+set -euo pipefail
+
+usage() {
+  echo 'usage: pr-status.sh --repo OWNER/REPO NUMBER [NUMBER ...]' >&2
+  exit 2
+}
+
+[ "$#" -ge 3 ] && [ "$1" = --repo ] || usage
+repo=$2
+shift 2
+[[ "$repo" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || usage
+for number in "$@"; do
+  [[ "$number" =~ ^[1-9][0-9]*$ ]] || usage
+done
+
+if ! command -v jq >/dev/null 2>&1 || ! command -v gh >/dev/null 2>&1; then
+  echo 'pr-status.sh needs gh and jq' >&2
+  exit 2
+fi
+export GH_TELEMETRY=0 GH_HOST=github.com
+
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
+
+# shellcheck disable=SC2016 # GraphQL variables, not shell expansions
+query='query($owner:String!,$name:String!,$number:Int!,$endCursor:String){
+  repository(owner:$owner,name:$name){pullRequest(number:$number){
+    number state isDraft headRefOid baseRefName mergeStateStatus reviewDecision
+    mergeQueueEntry{state position}
+    statusCheckRollup{contexts(first:100,after:$endCursor){
+      totalCount pageInfo{hasNextPage endCursor}
+      nodes{__typename
+        ... on CheckRun{name status conclusion startedAt isRequired(pullRequestNumber:$number)
+          checkSuite{workflowRun{event workflow{name}}}}
+        ... on StatusContext{context state isRequired(pullRequestNumber:$number)}}}}}}}'
+
+# Turns all pages and the thread count into the printed block. A page that is missing a field, or
+# pages that disagree about the pull request, are an error and never an empty list of checks.
+# shellcheck disable=SC2016 # jq program
+program='
+  def fail($why): error($why);
+  def kind:
+    if .__typename == "StatusContext" then
+      if .state == "SUCCESS" then "passed"
+      elif .state == "PENDING" or .state == "EXPECTED" then "running"
+      elif .state == "FAILURE" or .state == "ERROR" then "failed"
+      else fail("unknown status") end
+    elif .__typename == "CheckRun" then
+      if .status != "COMPLETED" then "running"
+      elif .conclusion == "SUCCESS" or .conclusion == "NEUTRAL" then "passed"
+      elif .conclusion == "SKIPPED" then "skipped"
+      elif (.conclusion | type) == "string" then "failed"
+      else fail("unknown conclusion") end
+    else fail("unknown check") end;
+  def key: [.__typename, (.name // .context), .checkSuite.workflowRun.workflow.name,
+            .checkSuite.workflowRun.event];
+  if length == 0 or any(.[]; (.errors // []) != []) then fail("read failed") else . end
+  | [.[].data.repository.pullRequest] as $pages
+  | if any($pages[]; type != "object" or .number != $pr) then fail("not found") else . end
+  | if ([$pages[] | {state, isDraft, headRefOid, mergeStateStatus}] | unique | length) != 1
+    then fail("it changed while it was read") else . end
+  | $pages[0] as $p
+  | if any($p.state, $p.headRefOid, $p.baseRefName, $p.mergeStateStatus; type != "string")
+      or ($p.isDraft | type) != "boolean" then fail("incomplete answer") else . end
+  | [$pages[].statusCheckRollup | select(. != null) | .contexts] as $c
+  | [$c[].nodes[]] as $all
+  | if ($c | length) > 0 and (($all | length) != $c[0].totalCount or $c[-1].pageInfo.hasNextPage != false)
+    then fail("incomplete checks") else . end
+  # A rerun leaves the older run in the list, so only the newest of each check counts.
+  | [$all | group_by(key)[] | max_by(.startedAt // "") | . + {kind: kind, label: (.name // .context)}] as $checks
+  | def count($k): [$checks[] | select(.kind == $k)] | length;
+    # Required ones first, and at most ten, since a large repository can run dozens at once.
+    def names($k): [$checks[] | select(.kind == $k)] | sort_by(.isRequired != true) | map(
+      (.label | gsub("[[:cntrl:]]"; " ")) + (if .isRequired then " (required)" else "" end))
+      | (.[:10] | join(", ")) + (if length > 10 then " and \(length - 10) more" else "" end);
+    (if $p.state != "OPEN" then "nothing, it is " + ($p.state | ascii_downcase)
+     elif $p.mergeQueueEntry != null then "wait for the merge queue"
+     elif $p.mergeStateStatus == "DIRTY" then "resolve the merge conflict with " + $p.baseRefName
+     elif count("failed") > 0 then "fix the failed checks"
+     elif $unresolved > 0 then "answer and resolve the review threads"
+     elif count("running") > 0 then "wait for the running checks"
+     elif $p.mergeStateStatus == "BEHIND" then "bring the branch up to date with " + $p.baseRefName
+     elif $p.reviewDecision == "CHANGES_REQUESTED" then "answer the requested changes"
+     elif count("passed") == 0 then "find out why no check has run"
+     elif $p.isDraft then "mark it ready, once your review rule is met"
+     elif $p.mergeStateStatus == "UNKNOWN" then "read it again, GitHub is still working out if it can merge"
+     elif $p.mergeStateStatus == "BLOCKED" then "find the missing required review or check"
+     else "merge it, once your review rule is met" end) as $next
+  | "\($repo)#\($pr) NEXT: \($next)",
+    "  state: \($p.state | ascii_downcase)\(if $p.isDraft then " draft" else "" end), merge \($p.mergeStateStatus), into \($p.baseRefName)"
+      + (if $p.mergeQueueEntry != null then ", queue place \($p.mergeQueueEntry.position) (\($p.mergeQueueEntry.state))" else "" end),
+    "  head: \($p.headRefOid)",
+    "  checks: \(count("passed")) passed, \(count("failed")) failed, \(count("running")) running, \(count("skipped")) skipped",
+    (if count("failed") > 0 then "  failed: " + names("failed") else empty end),
+    (if count("running") > 0 then "  running: " + names("running") else empty end),
+    "  threads: \($unresolved) unresolved of \($total)"'
+
+status=0
+unknown() {
+  printf '%s#%s UNKNOWN: %s\n' "$repo" "$1" "$2"
+  status=2
+}
+
+for number in "$@"; do
+  if ! pages=$(gh api graphql --paginate -f owner="${repo%%/*}" -f name="${repo#*/}" \
+    -F number="$number" -f query="$query" 2>/dev/null); then
+    unknown "$number" 'the pull request could not be read'
+    continue
+  fi
+  threads=$("$here/count-unresolved-review-threads.sh" --repo "$repo" --pr "$number") || [ "$?" -eq 1 ] || {
+    unknown "$number" "the review threads could not be read (${threads#UNKNOWN })"
+    continue
+  }
+  unresolved=${threads#unresolved=}
+  unresolved=${unresolved%% *}
+  if ! block=$(jq -s -r --arg repo "$repo" --argjson pr "$number" --argjson unresolved "$unresolved" \
+    --argjson total "${threads##*total=}" "$program" <<<"$pages" 2>&1); then
+    block=${block##*: }
+    unknown "$number" "${block%%$'\n'*}"
+    continue
+  fi
+  printf '%s\n' "$block"
+done
+exit "$status"

@@ -1,5 +1,11 @@
 # Changelog — `agentic-engineering`
 
+## 9.1.0 — 2026-12-25
+
+**Added** — `pr-status.sh`. One command says what a pull request still needs before it can merge: failed or running
+checks, open review threads, a conflict, or a place in the merge queue. In our own work this question was put
+together by hand from several reads more than 2,000 times in three days. ([#867](https://github.com/devantler-tech/agent-plugins/issues/867))
+
 ## 9.0.0 — 2026-12-25
 
 **Changed (breaking)** — CodeRabbit replaced its `code-review` and `autofix` skills. `coderabbit-review`, from

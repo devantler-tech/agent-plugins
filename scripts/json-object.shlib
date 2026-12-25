@@ -53,9 +53,10 @@ json_source_retain() {
 }
 
 # Pass when the JSON on stdin declares no decoded key twice. Completed streaming paths catch
-# repeated values and containers before normal object decoding can collapse their declarations.
+# repeated values and containers before normal object decoding can collapse their declarations. The
+# added newline ends the document: without one, jq can report on only its last part.
 json_keys_unique() {
-  jq --stream -es '
+  { cat && printf '\n'; } | jq --stream -es '
     reduce .[] as $event ({complete:{}, valid:true};
       if ($event|length)==2 then
         .complete as $complete | $event[0] as $path |

@@ -54,7 +54,7 @@ query='query($owner:String!,$name:String!,$number:Int!,$endCursor:String){
       totalCount pageInfo{hasNextPage endCursor}
       nodes{__typename
         ... on CheckRun{id name status conclusion isRequired(pullRequestNumber:$number)
-          checkSuite{databaseId app{slug} workflowRun{databaseId event workflow{name}}}}
+          checkSuite{databaseId app{slug} workflowRun{databaseId event workflow{databaseId}}}}
         ... on StatusContext{id context state isRequired(pullRequestNumber:$number)}}}}}}}'
 
 # Turns all pages and the thread count into the printed block. A page that is missing a field, or
@@ -76,9 +76,9 @@ program='
       else fail("unknown conclusion") end
     else fail("unknown check") end;
   # Text from GitHub, without characters that could move the cursor or turn the line around.
-  def clean: gsub("\\p{C}"; " ");
+  def clean: gsub("[\\p{C}\\p{Zl}\\p{Zp}]"; " ");
   def key: [.__typename, (.name // .context), .checkSuite.app.slug,
-            .checkSuite.workflowRun.workflow.name, .checkSuite.workflowRun.event];
+            .checkSuite.workflowRun.workflow.databaseId, .checkSuite.workflowRun.event];
   if length == 0 or any(.[]; (.errors // []) != []) then fail("read failed") else . end
   | [.[].data.repository.pullRequest] as $pages
   | if any($pages[]; type != "object" or .number != $pr) then fail("not found") else . end
@@ -92,19 +92,25 @@ program='
   | .[-1].data.repository.defaultBranchRef.name as $default
   | if any($default, $p.state, $p.headRefOid, $p.baseRefName, $p.mergeStateStatus; type != "string")
       or ($p.isDraft | type) != "boolean" then fail("incomplete answer") else . end
+  | ($p.baseRefName | clean) as $base | ($default | clean) as $default
   | [$pages[].statusCheckRollup | select(. != null) | .contexts] as $c
   | [$c[].nodes[]] as $all
   | if ($c | length) > 0 and (any($c[]; .totalCount != ($all | length)) or $c[-1].pageInfo.hasNextPage != false
         or ([$all[].id | strings] | unique | length) != ($all | length))
     then fail("incomplete checks") else . end
-  # A new run leaves the checks of the older run in the list, so a check counts only when no newer
-  # run has it. Two with the same name in one run are two jobs, and both count: after a rerun of
-  # one job GitHub lists only the latest attempt.
-  | if any($all[]; .__typename == "CheckRun" and (.checkSuite.databaseId | type) != "number")
+  # A new run leaves the checks of the older run in the list, so only the newest run of each check
+  # counts. Two with the same name in one run are two jobs, and both count: after a rerun of one
+  # job GitHub lists only the latest attempt. A newer run that skipped the check says nothing about
+  # it, so then the last run that finished it, or is still at it, counts.
+  | if any($all[]; .__typename == "CheckRun" and ((.checkSuite.databaseId | type) != "number"
+      or (.checkSuite.workflowRun != null and any(.checkSuite.workflowRun | .databaseId, .workflow.databaseId; type != "number"))))
     then fail("incomplete checks") else . end
   | def run: .checkSuite.workflowRun.databaseId // .checkSuite.databaseId // 0;
-    [$all | group_by(key)[] | (map(run) | max) as $newest | .[] | select(run == $newest)
-      | . + {kind: kind, label: (.name // .context)}] as $checks
+    def newest: (map(run) | max) as $run | map(select(run == $run));
+    [$all | map(. + {kind: kind, label: (.name // .context)}) | group_by(key)[]
+      | map(select(.kind != "skipped" and .conclusion != "CANCELLED")) as $told
+      | if (newest | all(.kind == "skipped")) and ($told | length) > 0 then $told | newest else newest end
+      | .[]] as $checks
   | def count($k): [$checks[] | select(.kind == $k)] | length;
     # Bots that only comment also report a check. Only a workflow is known to have run anything.
     def tested: any($checks[]; .kind == "passed" and .checkSuite.workflowRun != null);
@@ -115,15 +121,15 @@ program='
     def finish($step): $step + ", once your review rule is met"
       + (if tested then "" else ", but no workflow has passed: make sure the tests have run" end)
       + (if names("skipped") != "" then ", but a required check was skipped: make sure that is right" else "" end)
-      + (if $p.baseRefName != $default then " (it goes into \($p.baseRefName | clean), not \($default))" else "" end);
+      + (if $base != $default then " (it goes into \($base), not \($default))" else "" end);
     (if $p.state != "OPEN" then "nothing, it is " + ($p.state | ascii_downcase)
      elif $p.mergeQueueEntry.state == "UNMERGEABLE" then "find out why the merge queue cannot merge it"
      elif $p.mergeQueueEntry != null then "wait for the merge queue"
-     elif $p.mergeStateStatus == "DIRTY" then "resolve the merge conflict with " + $p.baseRefName
+     elif $p.mergeStateStatus == "DIRTY" then "resolve the merge conflict with " + $base
      elif count("failed") > 0 then "fix the failed checks"
      elif $unresolved > 0 then "answer and resolve the review threads"
      elif count("running") > 0 then "wait for the running checks"
-     elif $p.mergeStateStatus == "BEHIND" then "bring the branch up to date with " + $p.baseRefName
+     elif $p.mergeStateStatus == "BEHIND" then "bring the branch up to date with " + $base
      elif $p.reviewDecision == "CHANGES_REQUESTED" then "answer the requested changes"
      elif count("passed") == 0 then "find out why no check has run"
      elif $p.mergeStateStatus == "UNKNOWN" then "read it again, GitHub is still working out if it can merge"
@@ -135,7 +141,7 @@ program='
      then finish(if $p.isDraft then "mark it ready" else "merge it" end)
      else "look at it on GitHub, its merge state is \($p.mergeStateStatus)" end) as $next
   | "\($repo)#\($pr) NEXT: \($next)",
-    "  state: \($p.state | ascii_downcase)\(if $p.isDraft then " draft" else "" end), merge \($p.mergeStateStatus), into \($p.baseRefName | clean)"
+    "  state: \($p.state | ascii_downcase)\(if $p.isDraft then " draft" else "" end), merge \($p.mergeStateStatus), into \($base)"
       + (if $p.mergeQueueEntry != null then ", queue place \($p.mergeQueueEntry.position) (\($p.mergeQueueEntry.state))" else "" end),
     "  head: \($p.headRefOid)",
     "  checks: \(count("passed")) passed, \(count("failed")) failed, \(count("running")) running, \(count("skipped")) skipped",

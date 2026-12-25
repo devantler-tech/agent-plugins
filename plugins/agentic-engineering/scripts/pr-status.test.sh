@@ -37,7 +37,7 @@ run_check() { # name, status, conclusion, [run], [required]
   jq -nc --arg n "$1" --arg s "$2" --arg c "$3" --argjson t "${4:-1}" --argjson r "${5:-false}" \
     '{__typename:"CheckRun",name:$n,status:$s,conclusion:(if $c=="" then null else $c end),
       isRequired:$r,checkSuite:{databaseId:$t,app:{slug:"github-actions"},
-        workflowRun:{databaseId:$t,event:"pull_request",workflow:{name:"CI"}}}}'
+        workflowRun:{databaseId:$t,event:"pull_request",workflow:{databaseId:1}}}}'
 }
 passed=$(run_check Test COMPLETED SUCCESS)
 
@@ -115,6 +115,17 @@ expect_next 'rerun failed' "$later_failure"$'\n'"$passed" . 'fix the failed chec
 expect_next 'twin failed' "$newer"$'\n'"$(run_check Lint COMPLETED FAILURE 2)" . 'fix the failed checks'
 expect_next 'twin running' "$newer"$'\n'"$(run_check Lint IN_PROGRESS '' 2)" . 'wait for the running checks'
 
+# Nor may another workflow that has the same name.
+expect_next 'twin workflow' "$(jq -c '.checkSuite.workflowRun.workflow.databaseId=2' <<<"$newer")"$'\n'"$(run_check Lint COMPLETED FAILURE 1)" . 'fix the failed checks'
+
+# A newer run that skipped a check does not undo what an older run found.
+not_run=$(run_check Lint COMPLETED SKIPPED 4)
+expect_next 'failed, then skipped' "$passed"$'\n'"$failed"$'\n'"$not_run" . 'fix the failed checks'
+expect_next 'running, then skipped' "$passed"$'\n'"$(run_check Lint IN_PROGRESS '')"$'\n'"$not_run" . 'wait for the running checks'
+expect_next 'cancelled, then skipped' "$passed"$'\n'"$(run_check Lint COMPLETED CANCELLED)"$'\n'"$not_run" . 'merge it'
+expect_next 'failed, passed, then skipped' "$failed"$'\n'"$newer"$'\n'"$not_run" . 'merge it'
+expect_next 'failed, cancelled, then skipped' "$passed"$'\n'"$failed"$'\n'"$(run_check Lint COMPLETED CANCELLED 2)"$'\n'"$not_run" . 'fix the failed checks'
+
 # A pass elsewhere does not stand in for a required check that was skipped.
 skipped=$(run_check Tests COMPLETED SKIPPED 1 true)
 expect_next 'required but skipped' "$passed"$'\n'"$skipped" . 'merge it, once your review rule is met, but a required check was skipped'
@@ -132,6 +143,7 @@ check 'the name is quoted' 0 'failed: "x NEXT: merge it"'
 expect_next 'hidden characters' "$(run_check $'a\xe2\x80\xaeb' COMPLETED FAILURE)" '.baseRefName="c\u009b\u202ed"' 'fix the failed checks'
 check 'none in a check name' 0 'failed: "a b"'
 check 'none in a branch name' 0 'into c  d'
+expect_next 'none in the next step' "$passed" '.mergeStateStatus="DIRTY" | .baseRefName="c\u009b\u2028d"' $'resolve the merge conflict with c  d\n'
 
 expect_next 'status pending' "$passed"$'\n''{"__typename":"StatusContext","context":"bot","state":"PENDING"}' . 'wait for'
 expect_next 'status error' "$passed"$'\n''{"__typename":"StatusContext","context":"bot","state":"ERROR"}' . 'fix the failed'
@@ -175,6 +187,7 @@ for field in statusCheckRollup reviewDecision mergeQueueEntry; do
   expect_unknown "no $field" "$passed" "del(.$field)" 'incomplete answer'
 done
 expect_unknown 'a check twice' "$passed"$'\n'"$running" '.statusCheckRollup.contexts.nodes |= map(.id="same")' 'incomplete checks'
+expect_unknown 'no run number' "$(jq -c '.checkSuite.workflowRun.databaseId=null' <<<"$passed")" . 'incomplete checks'
 expect_unknown 'no suite' "$(jq -c '.checkSuite=null' <<<"$passed")" . 'incomplete checks'
 {
   page "$passed" '.statusCheckRollup.contexts |= (.totalCount=2 | .pageInfo={hasNextPage:true,endCursor:"a"})'

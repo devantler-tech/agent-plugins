@@ -75,6 +75,7 @@ check 'queue place' 0 'queue place 2 (QUEUED)'
 # No passed check is never ready.
 expect_next 'no checks' '' '.statusCheckRollup=null' 'find out why no check has run'
 expect_next 'only skipped' "$(run_check Test COMPLETED SKIPPED)" . 'find out why no check has run'
+expect_next 'only neutral' "$(run_check Test COMPLETED NEUTRAL)" . 'find out why no check has run'
 
 failed=$(run_check Lint COMPLETED FAILURE 2026-01-01T00:00:00Z true)
 running=$(run_check Build IN_PROGRESS '')

@@ -67,8 +67,8 @@ program='
       else fail("unknown status") end
     elif .__typename == "CheckRun" then
       if .status != "COMPLETED" then "running"
-      elif .conclusion == "SUCCESS" or .conclusion == "NEUTRAL" then "passed"
-      elif .conclusion == "SKIPPED" then "skipped"
+      elif .conclusion == "SUCCESS" then "passed"
+      elif .conclusion == "SKIPPED" or .conclusion == "NEUTRAL" then "skipped"
       elif (.conclusion | type) == "string" then "failed"
       else fail("unknown conclusion") end
     else fail("unknown check") end;

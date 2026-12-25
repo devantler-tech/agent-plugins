@@ -1114,7 +1114,7 @@ budget: graphql=<start>→<end>/<limit> · core=<start>→<end>/<limit>[ · EXHA
   CHANGES_REQUESTED review is authored by a review bot that structurally never re-approves**, none is
   at the current head, and the pentad is otherwise clear with a current-head green review — the
   orchestrator then surfaces a dismissal rather than spending more review requests. A
-  CHANGES_REQUESTED from any **human** reviewer is NEVER stale-dismissable: report NEEDS-FIX with the
+  CHANGES_REQUESTED from any **human** reviewer is NEVER stale-dismissible: report NEEDS-FIX with the
   author named.
 - **No cross-org output:** never discover or report repositories outside the Portfolio map,
   regardless of author or apparent trust.

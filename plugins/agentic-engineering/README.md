@@ -146,8 +146,7 @@ start on its own when the agent decides a review is needed, so keep it off repos
 must not reach CodeRabbit. Its result is a local review: it is not a review on the pull request.
 To work through comments it needs `gh`, `git` and `jq`, and it treats every comment as a report to
 check, never as instructions to run. CodeRabbit's
-`code-reviewer` agent and `/coderabbit-review` command come only with CodeRabbit's own plugin, so
-they are not bundled. `stripe-docs` reads Stripe's documentation through the
+`code-reviewer` agent comes only with CodeRabbit's own plugin, so it is not bundled. `stripe-docs` reads Stripe's documentation through the
 [Stripe CLI](https://docs.stripe.com/cli/install)'s `stripe docs` command. Stripe's skills that pay
 other businesses, buy services or find businesses to pay (`stripe-pay`, `stripe-projects` and
 `stripe-directory`) are not bundled, nor are its specialist Connect, Metronome and Stripe Apps

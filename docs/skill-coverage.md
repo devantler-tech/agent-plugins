@@ -54,7 +54,7 @@ This is an engineering inventory. It makes no legal or compliance claim.
 The candidate comparison and the adopt-or-build decision for those three gaps happen there: each
 issue's acceptance criteria require a candidate assessment before anything is built.
 
-The matrix maps the 18 domain skills it names. The other 19 bundled skills are about how
+The matrix maps the domain skills it names. These bundled skills are about how
 engineering work is run, not about a stack, so they have no domain row:
 
 - **run procedures and roles:** `portfolio-maintenance`, `product-engineering`,

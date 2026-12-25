@@ -49,7 +49,7 @@ declared_license() {
 # tab-separated cells without the backticks.
 skill_rows() {
   [ -f "$1" ] || return 0
-  awk -F'|' '/^\| `[a-z0-9-]+` \|/ {
+  awk -F'|' '/^\| `[a-z0-9-]+` +\|/ {
     out = ""
     for (i = 2; i < NF; i++) { c = $i; gsub(/^[[:space:]]+|[[:space:]]+$/, "", c); gsub(/`/, "", c); out = out (i > 2 ? "\t" : "") c }
     print out

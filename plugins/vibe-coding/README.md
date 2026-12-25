@@ -42,4 +42,4 @@ including at work, but not to provide a product that
 competes with it or with a product we provide using it. Versions published under Apache-2.0
 keep that license.
 
-> Required Notice: Copyright (c) 2026 Nikolai Emil Damm, Devantler Tech (https://github.com/devantler-tech/agent-plugins)
+> Required Notice: Copyright (c) 2026 Nikolai Emil Damm, Devantler Tech (<https://github.com/devantler-tech/agent-plugins>)

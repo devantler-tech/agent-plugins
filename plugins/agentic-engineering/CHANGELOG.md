@@ -1,5 +1,9 @@
 # Changelog — `agentic-engineering`
 
+## 9.0.1 — 2026-12-25
+
+**Fixed** — three review test scripts can be run directly again, and the licence link in the README is clickable.
+
 ## 9.0.0 — 2026-12-25
 
 **Changed (breaking)** — CodeRabbit replaced its `code-review` and `autofix` skills. `coderabbit-review`, from

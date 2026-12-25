@@ -106,10 +106,11 @@ program='
       or (.checkSuite.workflowRun != null and any(.checkSuite.workflowRun | .databaseId, .workflow.databaseId; type != "number"))))
     then fail("incomplete checks") else . end
   | def run: .checkSuite.workflowRun.databaseId // .checkSuite.databaseId // 0;
-    def newest: (map(run) | max) as $run | map(select(run == $run));
+    def newest($runs): ($runs | max) as $run | map(select(run == $run));
     [$all | map(. + {kind: kind, label: (.name // .context)}) | group_by(key)[]
-      | map(select(.kind != "skipped" and .conclusion != "CANCELLED")) as $told
-      | if (newest | all(.kind == "skipped")) and ($told | length) > 0 then $told | newest else newest end
+      | map(select(.kind != "skipped" and .conclusion != "CANCELLED") | run) as $told
+      | newest(map(run)) as $last
+      | if ($last | all(.kind == "skipped")) and $told != [] then newest($told) else $last end
       | .[]] as $checks
   | def count($k): [$checks[] | select(.kind == $k)] | length;
     # Bots that only comment also report a check. Only a workflow is known to have run anything.

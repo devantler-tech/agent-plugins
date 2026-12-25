@@ -123,6 +123,7 @@ not_run=$(run_check Lint COMPLETED SKIPPED 4)
 expect_next 'failed, then skipped' "$passed"$'\n'"$failed"$'\n'"$not_run" . 'fix the failed checks'
 expect_next 'running, then skipped' "$passed"$'\n'"$(run_check Lint IN_PROGRESS '')"$'\n'"$not_run" . 'wait for the running checks'
 expect_next 'cancelled, then skipped' "$passed"$'\n'"$(run_check Lint COMPLETED CANCELLED)"$'\n'"$not_run" . 'merge it'
+expect_next 'one of two cancelled, then skipped' "$newer"$'\n'"$(run_check Lint COMPLETED CANCELLED 2)"$'\n'"$not_run" . 'fix the failed checks'
 expect_next 'failed, passed, then skipped' "$failed"$'\n'"$newer"$'\n'"$not_run" . 'merge it'
 expect_next 'failed, cancelled, then skipped' "$passed"$'\n'"$failed"$'\n'"$(run_check Lint COMPLETED CANCELLED 2)"$'\n'"$not_run" . 'fix the failed checks'
 

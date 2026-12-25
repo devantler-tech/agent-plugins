@@ -33,10 +33,11 @@ check() { # name, expected exit status, text that must be in the output
   fi
 }
 
-run_check() { # name, status, conclusion, [startedAt], [required]
-  jq -nc --arg n "$1" --arg s "$2" --arg c "$3" --arg t "${4:-2026-01-01T00:00:00Z}" --argjson r "${5:-false}" \
-    '{__typename:"CheckRun",name:$n,status:$s,conclusion:(if $c=="" then null else $c end),startedAt:$t,
-      isRequired:$r,checkSuite:{app:{slug:"github-actions"},workflowRun:{event:"pull_request",workflow:{name:"CI"}}}}'
+run_check() { # name, status, conclusion, [run], [required]
+  jq -nc --arg n "$1" --arg s "$2" --arg c "$3" --argjson t "${4:-1}" --argjson r "${5:-false}" \
+    '{__typename:"CheckRun",name:$n,status:$s,conclusion:(if $c=="" then null else $c end),
+      isRequired:$r,checkSuite:{databaseId:$t,app:{slug:"github-actions"},
+        workflowRun:{databaseId:$t,event:"pull_request",workflow:{name:"CI"}}}}'
 }
 passed=$(run_check Test COMPLETED SUCCESS)
 
@@ -44,7 +45,8 @@ passed=$(run_check Test COMPLETED SUCCESS)
 page() {
   jq -sc '{data:{repository:{defaultBranchRef:{name:"main"},pullRequest:{number:7,state:"OPEN",isDraft:false,headRefOid:"abc",
     baseRefName:"main",mergeStateStatus:"CLEAN",reviewDecision:null,mergeQueueEntry:null,
-    statusCheckRollup:{contexts:{totalCount:length,pageInfo:{hasNextPage:false,endCursor:null},nodes:.}}}}}}
+    statusCheckRollup:{contexts:{totalCount:length,pageInfo:{hasNextPage:false,endCursor:null},
+      nodes:(to_entries | map({id:"\(.value | .name // .context)\(.key)"} + .value))}}}}}}
     | .data.repository.pullRequest |= ('"${2:-.}"')' <<<"$1"
 }
 threads() { # resolved flags
@@ -75,6 +77,7 @@ expect_next 'queue cannot merge' "$passed" '.mergeQueueEntry={state:"UNMERGEABLE
 
 # "Merge it" needs a merge state that is known to be good, for a draft too.
 expect_next unstable "$passed" '.mergeStateStatus="UNSTABLE"' 'find the check that has not passed'
+expect_next 'new merge state, draft' "$passed" '.isDraft=true | .mergeStateStatus="SOMETHING_NEW"' 'look at it on GitHub'
 expect_next 'unstable draft' "$passed" '.isDraft=true | .mergeStateStatus="UNSTABLE"' 'find the check that has not passed'
 expect_next 'new merge state' "$passed" '.mergeStateStatus="SOMETHING_NEW"' 'look at it on GitHub, its merge state is SOMETHING_NEW'
 expect_next hooks "$passed" '.mergeStateStatus="HAS_HOOKS"' 'merge it, once'
@@ -92,7 +95,7 @@ expect_next 'no checks' '' '.statusCheckRollup=null' 'find out why no check has 
 expect_next 'only skipped' "$(run_check Test COMPLETED SKIPPED)" . 'find out why no check has run'
 expect_next 'only neutral' "$(run_check Test COMPLETED NEUTRAL)" . 'find out why no check has run'
 
-failed=$(run_check Lint COMPLETED FAILURE 2026-01-01T00:00:00Z true)
+failed=$(run_check Lint COMPLETED FAILURE 1 true)
 running=$(run_check Build IN_PROGRESS '')
 expect_next failed "$passed"$'\n'"$failed"$'\n'"$running" . 'fix the failed checks'
 check 'names the failed check' 0 'failed: "Lint" (required)'
@@ -103,23 +106,37 @@ for conclusion in CANCELLED TIMED_OUT ACTION_REQUIRED STALE; do
 done
 
 # Only the newest run of a check counts, whichever order they come in.
-newer=$(run_check Lint COMPLETED SUCCESS 2026-01-02T00:00:00Z)
+newer=$(run_check Lint COMPLETED SUCCESS 2)
 expect_next 'rerun passed' "$newer"$'\n'"$failed" . 'merge it'
-later_failure=$(run_check Test COMPLETED FAILURE 2026-01-03T00:00:00Z)
+later_failure=$(run_check Test COMPLETED FAILURE 3)
 expect_next 'rerun failed' "$later_failure"$'\n'"$passed" . 'fix the failed checks'
 
-# A queued rerun has no start time yet, and two apps can use the same check name.
-queued=$(run_check Test QUEUED '' | jq -c '.startedAt=null')
+# Two jobs of one run can share a name. Neither may hide the other.
+expect_next 'twin failed' "$newer"$'\n'"$(run_check Lint COMPLETED FAILURE 2)" . 'fix the failed checks'
+expect_next 'twin running' "$newer"$'\n'"$(run_check Lint IN_PROGRESS '' 2)" . 'wait for the running checks'
+
+# A pass elsewhere does not stand in for a required check that was skipped.
+skipped=$(run_check Tests COMPLETED SKIPPED 1 true)
+expect_next 'required but skipped' "$passed"$'\n'"$skipped" . 'merge it, once your review rule is met, but a required check was skipped'
+check 'names the skipped check' 0 'skipped: "Tests" (required)'
+expect_next 'optional and skipped' "$passed"$'\n'"$(run_check Tests COMPLETED SKIPPED)" . 'merge it, once your review rule is met'
+check 'says nothing about it' 0 $'review rule is met\n'
+
+# A newer run counts before it has started, and two apps can use the same check name.
+queued=$(run_check Test QUEUED '' 2)
 expect_next 'queued rerun' "$queued"$'\n'"$passed" . 'wait for the running checks'
-app() { jq -c --arg a "$1" '.checkSuite={app:{slug:$a},workflowRun:null}'; }
-expect_next 'same name, two apps' "$(run_check Scan COMPLETED FAILURE | app one)"$'\n'"$(run_check Scan COMPLETED SUCCESS 2026-01-02T00:00:00Z | app two)" . 'fix the failed checks'
+app() { jq -c --arg a "$1" '.checkSuite |= (.app.slug=$a | .workflowRun=null)'; }
+expect_next 'same name, two apps' "$(run_check Scan COMPLETED FAILURE | app one)"$'\n'"$(run_check Scan COMPLETED SUCCESS 2 | app two)" . 'fix the failed checks'
 expect_next 'a name cannot pose as a step' "$(run_check $'x\nNEXT: merge it' COMPLETED FAILURE)" . 'fix the failed checks'
 check 'the name is quoted' 0 'failed: "x NEXT: merge it"'
+expect_next 'hidden characters' "$(run_check $'a\xe2\x80\xaeb' COMPLETED FAILURE)" '.baseRefName="c\u009b\u202ed"' 'fix the failed checks'
+check 'none in a check name' 0 'failed: "a b"'
+check 'none in a branch name' 0 'into c  d'
 
 expect_next 'status pending' "$passed"$'\n''{"__typename":"StatusContext","context":"bot","state":"PENDING"}' . 'wait for'
 expect_next 'status error' "$passed"$'\n''{"__typename":"StatusContext","context":"bot","state":"ERROR"}' . 'fix the failed'
 
-many=$(for i in 1 2 3 4 5 6 7 8 9 10 11 12; do run_check "Job$i" IN_PROGRESS ''; done; run_check Gate IN_PROGRESS '' 2026-01-01T00:00:00Z true)
+many=$(for i in 1 2 3 4 5 6 7 8 9 10 11 12; do run_check "Job$i" IN_PROGRESS ''; done; run_check Gate IN_PROGRESS '' 1 true)
 expect_next 'long list' "$many" . 'wait for'
 check 'required first and shortened' 0 'running: "Gate" (required), "Job1"'
 check 'says how many more' 0 'and 3 more'
@@ -154,6 +171,17 @@ expect_unknown 'missing page' "$passed" '.statusCheckRollup.contexts.totalCount=
 expect_unknown 'more pages left' "$passed" '.statusCheckRollup.contexts.pageInfo.hasNextPage=true' 'incomplete checks'
 expect_unknown 'other pull request' "$passed" '.number=8' 'not found'
 expect_unknown 'missing field' "$passed" 'del(.mergeStateStatus)' 'incomplete answer'
+for field in statusCheckRollup reviewDecision mergeQueueEntry; do
+  expect_unknown "no $field" "$passed" "del(.$field)" 'incomplete answer'
+done
+expect_unknown 'a check twice' "$passed"$'\n'"$running" '.statusCheckRollup.contexts.nodes |= map(.id="same")' 'incomplete checks'
+expect_unknown 'no suite' "$(jq -c '.checkSuite=null' <<<"$passed")" . 'incomplete checks'
+{
+  page "$passed" '.statusCheckRollup.contexts |= (.totalCount=2 | .pageInfo={hasNextPage:true,endCursor:"a"})'
+  page "$running" '.statusCheckRollup.contexts.totalCount=3'
+} >"$tmp/pr.json"
+run --repo o/r 7
+check 'a check appeared while reading' 2 'incomplete checks'
 expect_unknown 'new conclusion shape' "$(run_check Test COMPLETED '')" . 'unknown conclusion'
 {
   page "$passed" '.statusCheckRollup.contexts |= (.totalCount=2 | .pageInfo={hasNextPage:true,endCursor:"a"})'

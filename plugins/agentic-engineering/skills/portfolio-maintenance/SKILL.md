@@ -34,7 +34,8 @@ head, and tried and evaluated as a user.**
 
 To see what a pull request still needs, run `<installed plugin>/scripts/pr-status.sh --repo OWNER/REPO NUMBER`
 instead of reading checks, threads and the merge queue one by one. It accepts several numbers. It doesn't judge
-reviews, non-thread findings or the trial as a user. Judge those yourself.
+reviews, non-thread findings, whether the right tests ran, or the trial as a user. Judge those yourself. `UNKNOWN`
+means not ready. Its answer holds for the commit on the `head` line, so merge with `--match-head-commit <head>`.
 
 **Companion skills — install them together.** This loop delegates its *advance* movement to
 `product-engineering` and its learnings-distil step to `self-improvement`; a single-skill install

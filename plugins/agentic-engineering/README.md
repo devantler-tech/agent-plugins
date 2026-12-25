@@ -598,7 +598,8 @@ your-org/your-repo#12 NEXT: fix the failed checks
   threads: 0 unresolved of 3
 ```
 
-An answer that could not be read completely says `UNKNOWN` and exits with status 2.
+An answer that could not be read completely says `UNKNOWN` and exits with status 2. Treat it as not ready. The
+answer holds for the commit on the `head` line, so merge with `gh pr merge --match-head-commit <head>`.
 
 ## One agent per issue
 

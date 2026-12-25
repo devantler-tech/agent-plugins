@@ -14,15 +14,13 @@ license: PolyForm-Shield-1.0.0
 
 # Portfolio maintenance — the run loop
 
-This is the run procedure for an autonomous engineer that both **operates** a portfolio of products
-(keeps CI, dependencies, and PRs healthy) and **advances** it (strategy, features, coverage,
-performance, quality). Each run follows the same four movements — **survey (or resume) → select → act → report**
+An autonomous engineer uses this procedure to **operate** a portfolio of products (keep CI, dependencies
+and PRs healthy) and **advance** it (features, coverage, quality). Each run has the same four movements — **survey (or resume) → select → act → report**
 — under one discipline: an isolated per-run working copy, validate before any PR, fix at the root
 cause, a **draft PR** with an AI-disclosure line (the checkpoint), **self-promoted only on genuine
 readiness as defined below**, then driven to merge per the **Trust gate**, one concern per PR, never
-weaken a safety/security guardrail. The *advance* half's how-to (strategy
-and roadmaps, triage, implementation, coverage, performance, refactoring, docs, security posture)
-lives in the companion `product-engineering` skill; this skill is the loop that schedules it.
+weaken a safety/security guardrail. The companion `product-engineering` skill says how to *advance* a
+product (strategy, triage, implementation, performance, docs, security); this loop schedules it.
 
 For authorized third-party PRs, use [the upstream contribution procedure](references/upstream-contributions.md)
 instead of the portfolio merge gate. It covers quiet review, handoff and follow-up on every run.
@@ -32,14 +30,15 @@ author, programmatic validation with all required CI and pre-merge quality check
 unresolved thread and non-thread review findings, no merge conflict, a green review at the current
 head, and tried and evaluated as a user.**
 
-**Companion skills — install them together.** This loop delegates its *advance* movement to
-`product-engineering` and its learnings-distil step to `self-improvement`; a single-skill install
-does not pull companions in automatically. Install all three from this library, or — when a
-companion is absent — the corresponding movement falls back to the consuming deployment's own
-`AGENTS.md` guidance rather than being silently skipped.
+`<installed plugin>/scripts/pr-status.sh --repo OWNER/REPO NUMBER...` says what each pull request still needs.
+`UNKNOWN` means not ready. Merge only the commit it names, with `--match-head-commit`. Judge the reviews, non-thread
+findings, whether the right tests ran and the trial as a user yourself.
 
-This skill is authored against the consumer contract sections defined by the consuming deployment's
-`AGENTS.md` (per the agentic-engineering plugin's parameterization contract): the **Portfolio map**
+**Companion skills — install them together.** This loop delegates its *advance* movement to `product-engineering`
+and its learnings-distil step to `self-improvement`; installing one skill does not pull in the others. Without a
+companion, use the consuming deployment's own `AGENTS.md` guidance for that movement; never skip it silently.
+
+This skill relies on the contract sections in the consuming deployment's `AGENTS.md`: the **Portfolio map**
 (which repositories are in scope, plus each product's `## Maintenance` card — validate commands,
 labels, protected/generated files, roadmap home), the **Trust gate** (the exact logins that may be
 auto-driven, which bots are reviewer-only, and the per-repo merge mechanics such as merge queues or

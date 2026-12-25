@@ -84,6 +84,15 @@ fresh() {
   make_repo "$d"
   printf '%s' "$d"
 }
+# The same repository on a feature branch whose only change is alpha's content.
+fresh_with_edited_alpha() {
+  local d
+  d=$(fresh)
+  git -C "$d" checkout --quiet -b feature
+  make_plugin "$d" alpha "1.2.3" "edited"
+  git -C "$d" add -A && git -C "$d" commit --quiet -m "content"
+  printf '%s' "$d"
+}
 
 echo "bump-plugin-version.sh self-test"
 
@@ -110,19 +119,13 @@ d=$(fresh)
 expect_all "an untouched sibling keeps its version" "$d" beta "1.2.3"
 
 # --- --changed-since bumps exactly what moved ---
-d=$(fresh)
-git -C "$d" checkout --quiet -b feature
-make_plugin "$d" alpha "1.2.3" "edited"
-git -C "$d" add -A && git -C "$d" commit --quiet -m "content"
+d=$(fresh_with_edited_alpha)
 (cd "$d" && "$BUMP" --changed-since main >/dev/null)
 expect_all "--changed-since bumps the changed plugin" "$d" alpha "1.2.4"
 expect_all "--changed-since leaves the unchanged plugin" "$d" beta "1.2.3"
 
 # Re-running must not double-bump: only the manifests changed on the second pass.
-d=$(fresh)
-git -C "$d" checkout --quiet -b feature
-make_plugin "$d" alpha "1.2.3" "edited"
-git -C "$d" add -A && git -C "$d" commit --quiet -m "content"
+d=$(fresh_with_edited_alpha)
 (cd "$d" && "$BUMP" --changed-since main >/dev/null)
 git -C "$d" add -A && git -C "$d" commit --quiet -m "bump"
 (cd "$d" && "$BUMP" --changed-since main >/dev/null)

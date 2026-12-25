@@ -69,13 +69,20 @@ faults() {
   mkdir -p "$root/bin"
   real_cat=$(command -v cat)
   real_mv=$(command -v mv)
+  # Both commands count their calls in one file and fail on the second.
+  cat >"$root/bin/fail-second" <<'STUB'
+#!/usr/bin/env bash
+count=0
+[[ ! -f "$FAULT_COUNT" ]] || read -r count <"$FAULT_COUNT"
+count=$((count + 1))
+printf '%s\n' "$count" >"$FAULT_COUNT"
+[[ $count != 2 ]]
+STUB
   cat >"$root/bin/cat" <<'EOF'
 #!/usr/bin/env bash
 case "$1" in
   */update-*|*/plugin-*)
-    count=0; [[ ! -f "$FAULT_COUNT" ]] || read -r count < "$FAULT_COUNT"
-    count=$((count+1)); printf '%s\n' "$count" > "$FAULT_COUNT"
-    [[ $count != 2 ]] || exit 1 ;;
+    fail-second || exit 1 ;;
 esac
 exec "$REAL_CAT" "$@"
 EOF
@@ -84,13 +91,11 @@ EOF
 last=${!#}
 case "$last" in
   *.json)
-    count=0; [[ ! -f "$FAULT_COUNT" ]] || read -r count < "$FAULT_COUNT"
-    count=$((count+1)); printf '%s\n' "$count" > "$FAULT_COUNT"
-    [[ $count != 2 ]] || exit 1 ;;
+    fail-second || exit 1 ;;
 esac
 exec "$REAL_MV" "$@"
 EOF
-  chmod +x "$root/bin/cat" "$root/bin/mv"
+  chmod +x "$root/bin/fail-second" "$root/bin/cat" "$root/bin/mv"
   export REAL_CAT="$real_cat" REAL_MV="$real_mv" FAULT_ROOT="$root" FAULT_COUNT="$work/count"
   rm -f "$FAULT_COUNT"
 }

@@ -94,7 +94,7 @@ change() {
 take() {
   local new
   new=$(cd "$1" && "$TAKE" --no-sign "${2:-main}" 2>"$tmp/out") || return
-  git -C "$1" merge -q --ff-only "$new" >>"$tmp/out" 2>&1
+  git -C "$1" merge -q --ff-only --no-overwrite-ignore "$new" >>"$tmp/out" 2>&1
 }
 version_is() { # every manifest agrees on <version>
   local root=$1 name=$2 want=$3
@@ -115,6 +115,9 @@ refused() {
 echo "Two branches take the same version"
 r="$tmp/same"
 make_repo "$r"
+chmod +x "$r/plugins/alpha/CHANGELOG.md"
+save "$r" mode
+git -C "$r" branch -f main work
 change "$r" alpha 1.3.0 mine.md "Mine."
 git -C "$r" checkout -q main
 change "$r" alpha 1.3.0 theirs.md "Theirs."
@@ -128,6 +131,7 @@ check "both entries stay, with this branch's on top and dated today" \
 check "this branch's text stays in its own entry" \
   test "$(sed -n 5p "$r/plugins/alpha/CHANGELOG.md")" = "Mine."
 check "both sides' files are there" test -f "$r/plugins/alpha/mine.md" -a -f "$r/plugins/alpha/theirs.md"
+check "file modes are kept" test -x "$r/plugins/alpha/CHANGELOG.md"
 check "the merge has both parents" \
   test "$(git -C "$r" rev-parse HEAD^2)" = "$(git -C "$r" rev-parse main)"
 check "the checkout is clean" test -z "$(git -C "$r" status --porcelain)"
@@ -293,8 +297,9 @@ git -C "$r" add -f local.env
 change "$r" alpha 1.3.0 theirs.md "Theirs."
 git -C "$r" checkout -q work
 echo precious >"$r/local.env"
-(cd "$r" && "$TAKE" --no-sign main) >/dev/null 2>&1
-check "the command leaves an ignored file alone" grep -q precious "$r/local.env"
+take "$r"
+check "an ignored file in the way is kept" grep -q precious "$r/local.env"
+check "and git names it" grep -q local.env "$tmp/out"
 
 for setting in "branch.work.mergeoptions=-X theirs" "pull.twohead=ours"; do
   r="$tmp/set-${setting%%=*}"
@@ -317,6 +322,23 @@ change "$r" alpha 1.3.0 theirs.md "Theirs."
 git -C "$r" checkout -q work
 take "$r/plugins/beta"
 check "it works from a folder inside the repository" version_is "$r" alpha 1.4.0
+
+r="$tmp/tools"
+make_repo "$r"
+change "$r" alpha 1.3.0 guide.md "Mine."
+git -C "$r" checkout -q main
+change "$r" alpha 1.3.0 guide.md "Theirs."
+git -C "$r" checkout -q work
+for tool in sort grep sed tr; do
+  mkdir -p "$tmp/broken-$tool"
+  printf '#!/bin/sh\nexit 2\n' >"$tmp/broken-$tool/$tool"
+  chmod +x "$tmp/broken-$tool/$tool"
+  out=$(cd "$r" && PATH="$tmp/broken-$tool:$PATH" "$TAKE" --no-sign main 2>/dev/null)
+  check "a failing $tool never lets a conflict through" test $? != 0 -a -z "$out"
+done
+echo 'guide.md merge=union' >"$r/.gitattributes"
+out=$(cd "$r" && "$TAKE" --no-sign main 2>/dev/null)
+check "an uncommitted attribute does not hide a conflict" test $? = 1 -a -z "$out"
 
 echo "Your checkout is never touched"
 r="$tmp/dirty"

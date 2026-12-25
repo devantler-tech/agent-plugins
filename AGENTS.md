@@ -219,7 +219,7 @@ observation refuses validation. Run `bash scripts/check-matt-skill-license.test.
    workflow bumps itself via `--changed-since` and writes dated skill/source/ref release notes with
    `bash scripts/plugin-changelog.sh write origin/main`. Existing hand-written entries stay intact.
    After another plugin PR merges, `git fetch origin` and let `bash scripts/take-main.sh` settle the
-   version files: it prints a signed merge commit to read and take with `git merge --ff-only`.
+   version files: it prints a signed merge commit to read and take with `git merge --ff-only --no-overwrite-ignore`.
    Both the writer and checker compare against the merge base, so unrelated releases on an advanced
    main branch do not need entries here. A completed base-tree query proves whether a manifest or
    skill is absent; a listed but unreadable blob is a verification failure, never a new item.

@@ -13,7 +13,7 @@
 # signed commit and prints it; you take it with an ordinary fast-forward:
 #
 #   git fetch origin
-#   new=$(bash scripts/take-main.sh) && git show "$new" && git merge --ff-only "$new"
+#   new=$(bash scripts/take-main.sh) && git show "$new" && git merge --ff-only --no-overwrite-ignore "$new"
 #
 # Usage:  ./scripts/take-main.sh [--no-sign] [base-ref]        # default: origin/main
 #
@@ -175,13 +175,18 @@ if [ -s "$work/moved" ]; then
 fi
 touch "$work/paths"
 
-# Let git merge everything else, in its object store only.
+# Let git merge everything else, in its object store only and with committed attributes.
 status=0
-git merge-tree --write-tree --name-only --no-messages -z "$ours" "$theirs" >"$work/result" || status=$?
+git --attr-source="$ours" merge-tree --write-tree --name-only --no-messages -z "$ours" "$theirs" >"$work/result" || status=$?
 [ "$status" -le 1 ] || refuse 'Git could not work out the merge. Merge by hand.'
 tr '\0' '\n' <"$work/result" >"$work/lines"
 tree=$(sed -n 1p "$work/lines")
-real=$(sed 1d "$work/lines" | sort -u | grep -vxFf "$work/paths" || true)
+sed 1d "$work/lines" | sort -u >"$work/conflicts"
+# Git says 1 when there are conflicts. An empty list then means that it was not read.
+[ "$status" = 0 ] || [ -s "$work/conflicts" ] || refuse 'The conflicts could not be read. Merge by hand.'
+status=0
+real=$(grep -vxFf "$work/paths" "$work/conflicts") || status=$?
+[ "$status" -le 1 ] || refuse 'The conflicts could not be checked. Merge by hand.'
 if [ -n "$real" ]; then
   printf '%s\n' "$real" | sed 's/^/  /' >&2
   refuse 'These files have real conflicts. Merge by hand.'
@@ -192,12 +197,14 @@ export GIT_INDEX_FILE="$work/index"
 git read-tree "$tree"
 while IFS= read -r path; do
   blob=$(git hash-object -w --no-filters "$work/tree/$path")
-  git update-index --add --cacheinfo "100644,$blob,$path"
+  mode=$(git ls-tree "$tree" -- "$path" | cut -d " " -f 1)
+  [[ "$mode" == 100644 || "$mode" == 100755 ]] || refuse "$path is not a regular file. Merge by hand."
+  git update-index --add --cacheinfo "$mode,$blob,$path"
 done <"$work/paths"
 tree=$(git write-tree)
 unset GIT_INDEX_FILE
 
 git commit-tree "$sign" -p "$ours" -p "$theirs" -m "Merge $BASE_REF" "$tree" >"$work/commit" ||
   refuse 'The merge commit could not be made. This repository needs signed commits; set up signing first.'
-echo '✓ The merge is ready. Read it with git show, then take it with git merge --ff-only.' >&2
+echo '✓ The merge is ready. Read it with git show, then take it with git merge --ff-only --no-overwrite-ignore.' >&2
 cat "$work/commit"

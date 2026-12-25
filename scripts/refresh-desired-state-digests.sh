@@ -29,6 +29,8 @@ set -euo pipefail
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/sha256.shlib
 . "$script_dir/sha256.shlib"
+# shellcheck source=scripts/json-object.shlib
+. "$script_dir/json-object.shlib"
 # shellcheck source=scripts/atomic-write.shlib
 . "$script_dir/atomic-write.shlib"
 
@@ -170,17 +172,7 @@ while IFS= read -r -d '' resource; do
     missing=1
     continue
   fi
-  # Completed streaming paths catch repeated values and containers before
-  # normal object decoding can collapse their declarations.
-  if ! jq --stream -es '
-      reduce .[] as $event ({complete:{}, valid:true};
-        if ($event|length)==2 then
-          .complete as $complete | $event[0] as $path |
-          .valid = (.valid and (any(range(0;($path|length)+1);
-            $complete[($path[0:.]|tojson)]==true)|not)) |
-          .complete[($path|tojson)] = true
-        else .complete[($event[0][0:-1]|tojson)] = true end) | .valid
-    ' "$observed_resource" >/dev/null ||
+  if ! json_keys_unique <"$observed_resource" ||
     ! jq -e '
        def digest_fields: all(to_entries[]; if (.key|endswith("Sha256")) then (.value|type)=="string" else true end);
        (.spec|type)=="object" and

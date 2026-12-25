@@ -1,5 +1,10 @@
 # Changelog — `agentic-engineering`
 
+## 9.0.1 — 2026-12-25
+
+**Changed** — [Claiming an issue](skills/portfolio-maintenance/references/claiming-issues.md) now says that the two-hour
+claim depends on the clocks of the computers involved, so you know to keep them in sync.
+
 ## 9.0.0 — 2026-12-25
 
 **Changed (breaking)** — CodeRabbit replaced its `code-review` and `autofix` skills. `coderabbit-review`, from

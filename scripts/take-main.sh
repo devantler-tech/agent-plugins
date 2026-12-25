@@ -136,7 +136,12 @@ while read -r name old own new level; do
     refuse "$log must have exactly one new entry on top, for $own. Merge by hand."
   git merge-file -p -q "$work/log.ours" "$work/log.base" "$work/log.theirs" >"$work/log.merged" ||
     refuse "$log also changes older entries in conflict. Merge by hand."
-  sed -E "1s/^## [0-9.]+/## $next/; 1s/[0-9]{4}-[0-9]{2}-[0-9]{2}/$(date -u +%Y-%m-%d)/" "$work/entry" >"$work/entry.next"
+  sed -E "1s/^## [0-9.]+/## $next/; 1s/[0-9]{4}-[0-9]{2}-[0-9]{2}/$(date -u +%Y-%m-%d)/
+    s/^(#+ Upgrading to )${own//./\\.}\$/\1$next/" "$work/entry" >"$work/entry.next"
+  if [ "$own" != "$next" ] && grep -E "(^|[^0-9.])${own//./\\.}([^0-9.]|\.?\$)" "$work/entry.next" >"$work/mentions"; then
+    echo "note: the entry in $log still mentions $own. Check whether it should say $next:" >&2
+    sed 's/^/  /' "$work/mentions" >&2
+  fi
   mkdir -p "$work/tree/plugins/$name"
   changelog_insert >"$work/tree/$log" || refuse "$log on $BASE_REF has no entry to put yours above. Merge by hand."
   printf '%s\n' "$log" >>"$work/paths"
@@ -175,9 +180,14 @@ if [ -s "$work/moved" ]; then
 fi
 touch "$work/paths"
 
-# Let git merge everything else, in its object store only and with committed attributes.
+# Let git merge everything else, in its object store only and with committed attributes. Personal
+# settings can join both sides of a conflict without a word, so none of them may apply.
+private=$(git rev-parse --git-path info/attributes)
+if [ -f "$private" ] && grep -E '^[^#]*[[:space:]][^#]*merge' "$private" >/dev/null; then
+  refuse "Your own $private changes how files are merged. Merge by hand."
+fi
 status=0
-git --attr-source="$ours" merge-tree --write-tree --name-only --no-messages -z "$ours" "$theirs" >"$work/result" || status=$?
+GIT_ATTR_NOSYSTEM=1 git -c merge.default=text -c core.attributesFile=/dev/null --attr-source="$ours" merge-tree --write-tree --name-only --no-messages -z "$ours" "$theirs" >"$work/result" || status=$?
 [ "$status" -le 1 ] || refuse 'Git could not work out the merge. Merge by hand.'
 tr '\0' '\n' <"$work/result" >"$work/lines"
 tree=$(sed -n 1p "$work/lines")

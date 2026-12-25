@@ -284,6 +284,18 @@ before=$(git -C "$r" rev-parse HEAD)
 take "$r"
 check "an entry for another version is refused" refused "$r" "$before" $?
 
+echo "The upgrade heading follows a major version"
+r="$tmp/upgrade"
+make_repo "$r"
+change "$r" alpha 2.0.0 mine.md $'Mine.\n\n### Upgrading to 2.0.0\n\nLeave 1.2.0.0 alone. See 2.0.0.'
+git -C "$r" checkout -q main
+change "$r" alpha 2.0.0 theirs.md $'Theirs.\n\n### Upgrading to 2.0.0\n\nSteps.'
+git -C "$r" checkout -q work
+take "$r"
+check "each entry keeps its own upgrade heading" \
+  test "$(grep '^### ' "$r/plugins/alpha/CHANGELOG.md" | tr '\n' '|')" = "### Upgrading to 3.0.0|### Upgrading to 2.0.0|"
+check "and another mention of the old version is pointed out" grep -q '  Leave 1.2.0.0 alone. See 2.0.0.' "$tmp/out"
+
 echo "Local files and personal settings"
 r="$tmp/ignored"
 make_repo "$r"
@@ -312,6 +324,25 @@ for setting in "branch.work.mergeoptions=-X theirs" "pull.twohead=ours"; do
   before=$(git -C "$r" rev-parse HEAD)
   take "$r"
   check "$setting does not hide a real conflict" refused "$r" "$before" $?
+done
+
+echo '*.md merge=union' >"$tmp/personal-attributes"
+for setting in "merge.default=union" "core.attributesFile=$tmp/personal-attributes" info/attributes; do
+  r="$tmp/join-${setting%%[=/]*}"
+  make_repo "$r"
+  change "$r" alpha 1.3.0 guide.md "Mine."
+  git -C "$r" checkout -q main
+  change "$r" alpha 1.3.0 guide.md "Theirs."
+  git -C "$r" checkout -q work
+  if [ "$setting" = info/attributes ]; then
+    mkdir -p "$r/.git/info"
+    cp "$tmp/personal-attributes" "$r/.git/info/attributes"
+  else
+    git -C "$r" config "${setting%%=*}" "${setting#*=}"
+  fi
+  before=$(git -C "$r" rev-parse HEAD)
+  take "$r"
+  check "a personal ${setting%%=*} does not join a real conflict" refused "$r" "$before" $?
 done
 
 r="$tmp/subdir"

@@ -215,10 +215,11 @@ observation refuses validation. Run `bash scripts/check-matt-skill-license.test.
    entry) — a hand-edit easily half-lands. The updater checks identities, unique membership and version parity before
    writing any manifest, including when several plugins changed. Cache versions must increase using
    canonical stable versions; a downgrade cannot reuse an older cache identity.
-   After another plugin PR merges, `bash scripts/take-main.sh` merges main and settles the version files.
    The `Check version bump` CI job enforces it on every PR, and the daily skill-sync
    workflow bumps itself via `--changed-since` and writes dated skill/source/ref release notes with
    `bash scripts/plugin-changelog.sh write origin/main`. Existing hand-written entries stay intact.
+   After another plugin PR merges, run `git fetch origin && bash scripts/take-main.sh` to merge main and
+   settle the version files.
    Both the writer and checker compare against the merge base, so unrelated releases on an advanced
    main branch do not need entries here. A completed base-tree query proves whether a manifest or
    skill is absent; a listed but unreadable blob is a verification failure, never a new item.

@@ -7,12 +7,14 @@
 # same kind of step (patch, minor or major), and puts this branch's changelog entry on top.
 #
 # It settles only versions and the changelog entry. Any other conflict is a real one: the
-# merge is undone, the files are named, and nothing changes.
+# files are named and nothing changes. Everything is worked out before the checkout is touched.
 #
 # Usage:  ./scripts/take-main.sh [base-ref]        # default: origin/main; fetch it first
 #
 # On success the merge is staged, not committed, so you can read it and sign it:
 #         git commit -S
+#
+# A branch with several new changelog entries for one plugin is refused; merge that one by hand.
 #
 # Exit codes: 0 merge staged, or nothing to merge
 #             1 refused; the checkout is as it was
@@ -39,7 +41,8 @@ finish() {
   local status=$?
   trap - EXIT
   if [ "$merging" = 1 ]; then
-    git merge --abort || echo '::error::The merge could not be undone. Run: git merge --abort' >&2
+    git merge --abort ||
+      echo '::error::The merge could not be undone. Your work is committed; run: git restore --source=HEAD --staged --worktree .' >&2
   fi
   rm -rf "$work"
   exit "$status"
@@ -60,7 +63,7 @@ theirs=$(git rev-parse --verify --quiet "$BASE_REF^{commit}") || refuse "Cannot 
 base=$(git merge-base --all "$ours" "$theirs") || refuse "'$BASE_REF' shares no history with this branch."
 [[ "$base" =~ ^[0-9a-f]{40}$ ]] || refuse 'The branches have more than one merge base. Merge by hand.'
 if [ "$base" = "$theirs" ]; then
-  echo "✓ This branch already contains $BASE_REF"
+  echo "✓ This branch already contains $BASE_REF at ${theirs:0:8}. Fetch if you expected something newer."
   exit 0
 fi
 
@@ -106,23 +109,35 @@ manifest_side() {
     "$prettier" --parser json --no-config --no-editorconfig --ignore-path /dev/null <"$work/json") >"$out"
 }
 
+# Every reader below sees the same headings: "## " lines, but not those inside a code example.
+heading='/^ *(```|~~~)/ { fence = !fence } { head = (!fence && /^## /) }'
+
 # Split this branch's own changelog entry from the part it shares with the base branch.
 changelog_own_entry() {
   local own=$1 first
-  first=$(sed -n '/^## /{p;q;}' "$work/log.base")
+  : >"$work/entry"
+  : >"$work/log.ours"
+  first=$(awk "$heading"' head && !seen { seen = 1; print }' "$work/log.base")
   [ -n "$first" ] || return 1
-  awk -v first="$first" -v entry="$work/entry" -v rest="$work/log.ours" '
-    /^## / && !seen { seen = 1; own = ($0 != first) }
-    own && $0 == first { own = 0 }
+  awk -v first="$first" -v entry="$work/entry" -v rest="$work/log.ours" "$heading"'
+    head && !seen { seen = 1; own = ($0 != first) }
+    own && head && $0 == first { own = 0 }
     { print > (own ? entry : rest) }' "$work/log.full"
-  [ -s "$work/entry" ] || return 1
   # Exactly one entry, and it is for the version this branch claimed.
-  [ "$(grep -c '^## ' "$work/entry")" = 1 ] && grep -qE "^## ${own//./\\.}( |$)" "$work/entry"
+  [ "$(awk "$heading"' head { n++ } END { print n + 0 }' "$work/entry")" = 1 ] &&
+    sed -n 1p "$work/entry" | grep -E "^## ${own//./\\.}( |$)" >/dev/null
+}
+
+# Put the entry above the first heading, and fail when there is no place for it.
+changelog_insert() {
+  awk -v entry="$work/entry.next" "$heading"'
+    head && !seen { seen = 1; while ((getline line < entry) > 0) print line }
+    { print }
+    END { exit !seen }' "$work/log.merged"
 }
 
 while read -r name old own new level; do
   next=$(plugin_version_next "$new" "$level")
-  : >"$work/entry"
   log="plugins/$name/CHANGELOG.md"
   if ! side "$base" "$log" >"$work/log.base" || ! side "$theirs" "$log" >"$work/log.theirs" ||
     ! side "$ours" "$log" >"$work/log.full"; then
@@ -132,11 +147,9 @@ while read -r name old own new level; do
     refuse "$log must have exactly one new entry on top, for $own. Merge by hand."
   git merge-file -p -q "$work/log.ours" "$work/log.base" "$work/log.theirs" >"$work/log.merged" ||
     refuse "$log also changes older entries in conflict. Merge by hand."
-  sed -E "1s/^## .*/## $next — $(date -u +%Y-%m-%d)/" "$work/entry" >"$work/entry.next"
+  sed -E "1s/^## [0-9.]+/## $next/; 1s/[0-9]{4}-[0-9]{2}-[0-9]{2}/$(date -u +%Y-%m-%d)/" "$work/entry" >"$work/entry.next"
   mkdir -p "$work/tree/plugins/$name"
-  awk -v entry="$work/entry.next" '
-    /^## / && !seen { seen = 1; while ((getline line < entry) > 0) print line }
-    { print }' "$work/log.merged" >"$work/tree/$log"
+  changelog_insert >"$work/tree/$log" || refuse "$log on $BASE_REF has no entry to put yours above. Merge by hand."
   printf '%s\n' "$log" >>"$work/paths"
 
   for path in "plugins/$name/.claude-plugin/plugin.json" "plugins/$name/.codex-plugin/plugin.json"; do
@@ -173,18 +186,51 @@ if [ -s "$work/moved" ]; then
 fi
 touch "$work/paths"
 
-merging=1
-git merge --no-ff --no-commit --quiet "$theirs" >"$work/merge.log" 2>&1 || true
-git rev-parse --quiet --verify MERGE_HEAD >/dev/null || {
-  merging=0
-  cat "$work/merge.log" >&2
-  refuse 'Git could not start the merge.'
-}
-git diff --name-only --diff-filter=U | sort -u >"$work/conflicts"
+# Find the conflicts and the resulting files without touching the checkout.
+status=0
+git merge-tree --write-tree --name-only --no-messages -z "$ours" "$theirs" >"$work/result" || status=$?
+[ "$status" -le 1 ] || refuse 'Git could not work out the merge. Merge by hand.'
+tr '\0' '\n' <"$work/result" >"$work/lines"
+tree=$(sed -n 1p "$work/lines")
+sed 1d "$work/lines" | sort -u >"$work/conflicts"
 real=$(grep -vxFf "$work/paths" "$work/conflicts" || true)
 if [ -n "$real" ]; then
   printf '%s\n' "$real" | sed 's/^/  /' >&2
   refuse 'These files have real conflicts. Nothing was changed; merge by hand.'
+fi
+
+# Git overwrites an ignored file without a word when the base branch starts to track its path.
+git diff --no-ext-diff --no-renames --no-relative --name-only --diff-filter=A -z "$ours" "$tree" >"$work/added"
+while IFS= read -r -d '' path; do
+  if [ -e "$path" ] || [ -L "$path" ]; then
+    refuse "$BASE_REF adds '$path', and you have a local file there. Move it first."
+  fi
+  parent=$path
+  while [[ "$parent" == */* ]]; do
+    parent=${parent%/*}
+    if [ -L "$parent" ] || { [ -e "$parent" ] && [ ! -d "$parent" ]; }; then
+      refuse "$BASE_REF adds '$path', and '$parent' is a local file. Move it first."
+    fi
+  done
+done <"$work/added"
+
+# From here the checkout changes. It takes a moment, so an interrupt waits until it is whole.
+# The options undo personal settings that would settle a conflict without telling anyone.
+trap '' INT TERM HUP
+merging=1
+branch=$(git symbolic-ref --quiet --short HEAD || true)
+options=(-c rerere.enabled=false)
+[ -z "$branch" ] || options+=(-c "branch.$branch.mergeoptions=")
+git "${options[@]}" merge --no-ff --no-commit --quiet -m "Merge $BASE_REF" "$theirs" >"$work/merge.log" 2>&1 || true
+git rev-parse --quiet --verify MERGE_HEAD >/dev/null || {
+  cat "$work/merge.log" >&2
+  dirty=$(git status --porcelain --untracked-files=no)
+  [ -n "$dirty" ] || merging=0
+  refuse 'Git could not start the merge.'
+}
+git diff --name-only --diff-filter=U | sort -u >"$work/unmerged"
+if grep -vxFf "$work/paths" "$work/unmerged" >/dev/null; then
+  refuse 'The merge gave other conflicts than expected. It is undone; merge by hand.'
 fi
 while IFS= read -r path; do
   cat "$work/tree/$path" >"$path"

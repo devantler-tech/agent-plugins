@@ -126,7 +126,8 @@ check "both sides' files are there" test -f "$r/plugins/alpha/mine.md" -a -f "$r
 check "nothing is left in conflict" test -z "$(git -C "$r" diff --name-only --diff-filter=U)"
 check "the merge waits for the author's own commit" git -C "$r" rev-parse -q --verify MERGE_HEAD
 git -C "$r" commit -q --no-edit
-check "the version gate accepts the result" bash -c 'cd "$1" && "$2" main HEAD' _ "$r" "$GATE"
+gate() { (cd "$1" && "$GATE" main HEAD); }
+check "the version gate accepts the result" gate "$r"
 take "$r"
 check "running it again changes nothing" grep -q 'already contains' "$tmp/out"
 
@@ -179,6 +180,52 @@ take "$r"
 check "the command succeeds" test $? = 0
 check "the base branch's version is taken as it is" version_is "$r" alpha 1.3.0
 
+echo "The changelog is never lost or misplaced"
+r="$tmp/archived"
+make_repo "$r"
+change "$r" alpha 1.3.0 mine.md "Mine."
+git -C "$r" checkout -q main
+set_version "$r" alpha 1.3.0
+printf '# Changelog\n\nOlder notes moved to the archive.\n' >"$r/plugins/alpha/CHANGELOG.md"
+save "$r" archived
+git -C "$r" checkout -q work
+before=$(git -C "$r" rev-parse HEAD)
+take "$r"
+check "a log with no entry to put it above is refused" refused "$r" "$before" $?
+
+r="$tmp/fence"
+make_repo "$r"
+change "$r" alpha 1.3.0 mine.md "Mine."
+sed -i.bak 's/^## 1.3.0 — 2020-01-01$/## 1.3.0 — 2020-01-01 — Good news/' "$r/plugins/alpha/CHANGELOG.md"
+rm "$r/plugins/alpha/CHANGELOG.md.bak"
+save "$r" title
+git -C "$r" checkout -q main
+# shellcheck disable=SC2016 # A literal code fence.
+printf '# Changelog\n\n```\n## X.Y.Z — date\n```\n\n## start — 2019-01-01\n\nFirst.\n' \
+  >"$r/plugins/alpha/CHANGELOG.md"
+set_version "$r" alpha 1.2.4
+save "$r" sample
+git -C "$r" checkout -q work
+take "$r"
+check "a sample heading in a code example is not an entry" \
+  test "$(sed -n 7p "$r/plugins/alpha/CHANGELOG.md")" = "## 1.3.0 — $today — Good news"
+
+r="$tmp/bare"
+make_repo "$r"
+printf '## start — 2019-01-01\n\nFirst.\n' >"$r/plugins/beta/CHANGELOG.md"
+save "$r" bare
+git -C "$r" branch -f main work
+change "$r" alpha 1.3.0 mine.md "Mine."
+set_version "$r" beta 4.1.0
+printf '## 4.1.0 — 2020-01-01\n\nOnly this.\n' >"$r/plugins/beta/CHANGELOG.md"
+save "$r" replaced
+git -C "$r" checkout -q main
+change "$r" alpha 1.3.0 theirs.md "Theirs."
+git -C "$r" checkout -q work
+take "$r"
+check "one plugin's notes never reach another's" \
+  test "$(sed -n 3p "$r/plugins/beta/CHANGELOG.md")" = "Only this." -a "$(grep -c Changelog "$r/plugins/beta/CHANGELOG.md")" = 0
+
 echo "Real conflicts are refused and undone"
 r="$tmp/real"
 make_repo "$r"
@@ -227,6 +274,46 @@ git -C "$r" checkout -q work
 before=$(git -C "$r" rev-parse HEAD)
 take "$r"
 check "an entry for another version is refused" refused "$r" "$before" $?
+
+echo "Local files and personal settings"
+r="$tmp/ignored"
+make_repo "$r"
+echo local.env >"$r/.gitignore"
+save "$r" ignore
+git -C "$r" branch -f main work
+change "$r" alpha 1.3.0 mine.md "Mine."
+git -C "$r" checkout -q main
+echo shared >"$r/local.env"
+git -C "$r" add -f local.env
+change "$r" alpha 1.3.0 theirs.md "Theirs."
+git -C "$r" checkout -q work
+echo precious >"$r/local.env"
+before=$(git -C "$r" rev-parse HEAD)
+take "$r"
+check "an ignored file in the way stops the command" refused "$r" "$before" $?
+check "and it is not overwritten" grep -q precious "$r/local.env"
+
+for setting in "branch.work.mergeoptions=-X theirs" "branch.work.mergeoptions=-X ours"; do
+  r="$tmp/set-${setting##* }"
+  make_repo "$r"
+  change "$r" alpha 1.3.0 guide.md "Mine."
+  git -C "$r" checkout -q main
+  change "$r" alpha 1.3.0 guide.md "Theirs."
+  git -C "$r" checkout -q work
+  git -C "$r" config "${setting%%=*}" "${setting#*=}"
+  before=$(git -C "$r" rev-parse HEAD)
+  take "$r"
+  check "$setting does not hide a real conflict" refused "$r" "$before" $?
+done
+
+r="$tmp/subdir"
+make_repo "$r"
+change "$r" alpha 1.3.0 mine.md "Mine."
+git -C "$r" checkout -q main
+change "$r" alpha 1.3.0 theirs.md "Theirs."
+git -C "$r" checkout -q work
+take "$r/plugins/beta"
+check "it works from a folder inside the repository" version_is "$r" alpha 1.4.0
 
 echo "Unsafe starts are refused"
 r="$tmp/same2"

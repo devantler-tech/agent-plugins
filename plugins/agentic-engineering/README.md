@@ -588,22 +588,29 @@ repository, lasts 30 minutes unless its owner renews it, and needs no settings. 
 ## One agent per issue
 
 Several agents can also pick the same issue, and you only find out when both have built it.
-`scripts/agent-claim.sh` lets one of them hold it. Run it from the installed plugin, in a clone of your repository:
+`scripts/agent-claim.sh` lets one of them hold it. Your agents run it from the installed plugin. To try it
+yourself, get a copy of this repository and use the helper in a clone of your own:
 
 ```bash
+git clone --depth 1 https://github.com/devantler-tech/agent-plugins ~/agent-plugins
+helper=~/agent-plugins/plugins/agentic-engineering/scripts/agent-claim.sh
+
 # Prints the commit that proves the claim is yours, or fails with status 1 when another agent has the issue.
-claim=$(agent-claim.sh acquire 42 --unsigned)
+claim=$("$helper" acquire 42 --unsigned)
 
 # When your pull request is open, or you give up:
-agent-claim.sh retire 42 "$claim"
+"$helper" retire 42 "$claim"
 ```
 
 Leave out `--unsigned` if your repository uses signed commits. The claim is then signed as well.
 
-The claim is a branch named `agent-claim/42` with one empty commit, so you can see who holds what. It lasts
-two hours unless its owner renews it. If your workflows run on every branch, leave out `agent-claim/**`.
+The claim is a branch named `agent-claim/42` that adds only empty commits. The commit author shows who holds it,
+if your agents use different git names. It lasts two hours unless its owner renews it. If your workflows run on
+every branch, leave out `agent-claim/**`.
+
 [Claiming an issue](skills/portfolio-maintenance/references/claiming-issues.md) has the full steps. For the
-surveyor, declare a lease of two hours, counted from the date of the newest commit on that branch.
+surveyor, add `agent-claim/` to **Writer namespaces** and declare a lease of two hours, counted from the date of
+the newest commit on the branch.
 
 ## Runtime guard note
 

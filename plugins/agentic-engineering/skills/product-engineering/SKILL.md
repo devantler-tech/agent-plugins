@@ -101,8 +101,8 @@ comprehension and the existing adoption, authorization, and promotion gates rema
    deeply, make the call yourself, and **express the decision as a draft PR** (that is exactly where
    the maintainer redirects what they disapprove of); if you genuinely cannot proceed, raise it
    *actively* per the **Maintainer channels** section, never as a passive "awaiting maintainer"
-   note. Re-verify any remembered "blocked/gated" against live state before trusting it. A bare
-   assignee does not reserve an issue — only an open PR does; if a trusted-author, non-draft PR
+   note. Re-verify any remembered "blocked/gated" against live state before trusting it. An
+   assignee reserves nothing; an open PR or a claim does. If a trusted-author, non-draft PR
    already exists, drive *that* to merge per the **Trust gate** instead of duplicating.
 2. **Implement at the root cause, with tests.** Work in an isolated per-run working copy. Tests that
    pin the new behaviour and its edge cases are part of the change, not optional. For a non-trivial

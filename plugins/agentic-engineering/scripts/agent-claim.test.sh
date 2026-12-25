@@ -34,7 +34,7 @@ chmod +x "$tool"
 tmp="$(mktemp -d)"
 test_run_finished=0
 # bash 3.2 can report a set -e abort inside an EXIT trap as exit 0, so require completion.
-# shellcheck disable=SC2329 # Invoked indirectly by the EXIT trap.
+# shellcheck disable=SC2317,SC2329 # Invoked indirectly by the EXIT trap.
 on_test_exit() {
   local status=$?
   rm -rf "$tmp"

@@ -46,5 +46,4 @@ ok 'one role needs no --role, and optional settings can be absent' cmp -s clean.
 judge 'the optional settings do not matter to a normal review' 0 "GREEN self@$HEAD" reviews.json \
   --head "$HEAD" --settings small.json
 
-
 finish

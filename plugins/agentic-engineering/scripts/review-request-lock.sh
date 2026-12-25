@@ -168,21 +168,21 @@ case "$command" in acquire | sweep) shift ;; *) usage ;; esac
 repo="" pr="" head="" service="" owner="" lease_minutes=30 apply=false
 while [ $# -gt 0 ]; do
   case "$command $1" in
-    'sweep --apply')
-      apply=true
-      shift
-      continue
-      ;;
+  'sweep --apply')
+    apply=true
+    shift
+    continue
+    ;;
   esac
   [ $# -ge 2 ] || usage
   case "$command $1" in
-    *' --repo') repo=$2 ;;
-    'acquire --pr') pr=$2 ;;
-    'acquire --head') head=$2 ;;
-    'acquire --service') service=$2 ;;
-    'acquire --owner') owner=$2 ;;
-    'acquire --lease-minutes') lease_minutes=$2 ;;
-    *) usage ;;
+  *' --repo') repo=$2 ;;
+  'acquire --pr') pr=$2 ;;
+  'acquire --head') head=$2 ;;
+  'acquire --service') service=$2 ;;
+  'acquire --owner') owner=$2 ;;
+  'acquire --lease-minutes') lease_minutes=$2 ;;
+  *) usage ;;
   esac
   shift 2
 done

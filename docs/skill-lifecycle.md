@@ -20,6 +20,8 @@ here.
   format, spelling and duplication checks leave copies out. Security, secret, link and schema
   checks still read them. `scripts/synced-skill-lint-scope.test.sh` keeps both lists exact: update
   `.mega-linter.yml` and `.jscpd.json` when a copied skill is added or removed.
+  The table check leaves out every plugin file, because aligned tables would only make the files that
+  assistants load longer.
 - **First-party skills are owned here**, at `plugins/<plugin>/skills/<skill>/`, and carry no
   install provenance. [ADR 0006](adr/0006-maintained-skill-ownership.md) records that boundary.
 - **Replacing a skill removes the old one in the same change**, with the reason in the

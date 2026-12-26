@@ -531,8 +531,7 @@ jobs:
       # These still have old findings (#766). Every other linter must be clean. Remove a
       # name when its findings are gone; the check gives a notice when that is the case.
       linters-with-open-findings: >-
-        BASH_SHFMT COPYPASTE_JSCPD MARKDOWN_MARKDOWNLINT MARKDOWN_MARKDOWN_TABLE_FORMATTER
-        REPOSITORY_BETTERLEAKS SPELL_LYCHEE
+        BASH_SHFMT COPYPASTE_JSCPD REPOSITORY_BETTERLEAKS SPELL_LYCHEE
 
   ci-required-checks:
     name: CI - Required Checks

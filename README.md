@@ -40,3 +40,6 @@ competes with it or with a product we provide using it. Versions published under
 keep that license. Bundled skills keep their own licenses, listed in the
 [plugin catalogue](docs/plugins.md#skill-licenses); third-party skills ship their copyright notices and license texts, or links to the license files beside them, in their plugin's
 `resources/THIRD-PARTY-NOTICES.md`.
+
+The license covers the code, not the name. You may say that your work uses this marketplace or is compatible with it.
+Please don't name your own product after it, or suggest that Devantler Tech made or approved it.

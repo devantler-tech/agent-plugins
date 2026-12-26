@@ -1,0 +1,15 @@
+---
+# MegaLinter's default rules, with one difference: table rows may be longer than 400 characters,
+# because a row cannot be wrapped. Ordinary text keeps the limit.
+MD004: false
+MD007:
+  indent: 2
+MD013:
+  line_length: 400
+  tables: false
+MD026:
+  punctuation: ".,;:!。，；:"
+MD029: false
+MD033: false
+MD036: false
+blank_lines: false

@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# The shared workflow puts its link checker here. It fails only for links that are wrong, not for
+# a site that is briefly down. Elsewhere the folder does not exist and the normal lychee runs.
+export PATH="/github/runner_temp/tolerate-unavailable-sites:$PATH"
+
 for argument in "$@"; do
   case "$argument" in
   -h | --help | -V | --version | --dump | --dump-inputs) exec lychee "$@" ;;

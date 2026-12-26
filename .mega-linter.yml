@@ -28,6 +28,13 @@ SPELL_LYCHEE_ARGUMENTS:
   - >-
     ^https:\/\/github\.com/kubernetes/community/blob/(?:master|main)/contributors/design-proposals/api-machinery/api-group\.md$
     https://github.com/kubernetes/design-proposals-archive/blob/acc25e14ca83dfda4f66d8cb1f1b491f26e78ffe/api-machinery/api-group.md
+  # The Flux skill's practice questions use a made-up company, alert key and local server.
+  - --exclude
+  - ^https://github\.com/acme-corp/
+  - --exclude
+  - ^https://api\.incident\.io/v2/alert_events/http/01JABCDEF$
+  - --exclude
+  - ^http://localhost:9090/mcp$
 
 # The full v8r pass tolerates JSON files with no catalog entry. Fail closed for Codex manifests,
 # which have a known local schema and must all be validated.

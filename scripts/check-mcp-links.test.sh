@@ -13,6 +13,7 @@ cat >"$work/lychee" <<'BASH'
 set -euo pipefail
 for argument in "$@"; do
   if [[ "$argument" == --dump ]]; then
+    printf '%s\n' "${PATH%%:*}" >"$FIXTURE/first-on-path"
     printf '%s\n' "$@" >"$FIXTURE/discovery-arguments"
     cat "$FIXTURE/links"
     if [[ -f "$FIXTURE/discovery-warning" ]]; then printf '%s\n' '[WARN] missing input' >&2; fi
@@ -88,6 +89,7 @@ printf '%s\n' "${links[@]}" >"$work/links"
 remap='^https://example\.com/$ https://example.net/'
 bash "$check" --format detailed --remap "$remap" example.md >"$work/output"
 grep -qx 'Verified 4 MCP transports.' "$work/output"
+grep -qx '/github/runner_temp/tolerate-unavailable-sites' "$work/first-on-path"
 test "$(wc -l <"$TRACE" | tr -d '[:space:]')" = 4
 grep -qxF 'example.md' "$work/final-arguments"
 for arguments in "$work/discovery-arguments" "$work/final-arguments"; do

@@ -85,7 +85,7 @@ with the others.
 
 ## Any other agent — skills only, via `npx skills`
 
-[`npx skills`](https://github.com/vercel-labs/skills) reads this repo's [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json) and installs the bundled **skills** into its supported agents — useful when your agent isn't one of the three above:
+[`npx skills`](https://github.com/vercel-labs/skills) reads this repo's [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json) and installs the bundled **skills** into its supported agents — useful when your agent isn't one of the four above:
 
 ```sh
 # Browse the bundled skills without installing
@@ -100,7 +100,7 @@ npx skills add devantler-tech/agent-plugins --skill gitops-knowledge --agent cur
 > `--all` to install every bundled skill across detected agents, or choose another skill by name
 > with `--skill <name>` and `--agent cursor` to target that agent. None of these skills-only forms
 > install the [MCP servers](resources.md#mcp-servers) or [custom agents](resources.md#custom-agents). To get everything a
-> plugin bundles, install it as a plugin in **VS Code**, **Copilot CLI**, or **Claude Code** above —
+> plugin bundles, install it as a plugin in **VS Code**, **Copilot CLI**, **Claude Code**, or **Codex** above —
 > all three load a plugin's bundled `.mcp.json` and `agents/` automatically.
 
 ## Moving from the retired category plugins

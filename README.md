@@ -1,6 +1,6 @@
 # Agent Plugins
 
-A plugin marketplace: ready-to-install bundles that teach your AI coding assistant new skills, connect it to tools, and give it specialist roles. For developers using **VS Code**, **GitHub Copilot CLI**, or **Claude Code**.
+A plugin marketplace: ready-to-install bundles that teach your AI coding assistant new skills, connect it to tools, and give it specialist roles. For developers using **VS Code**, **GitHub Copilot CLI**, **Claude Code**, or **Codex**.
 
 ## Start here
 
@@ -10,7 +10,7 @@ In **Claude Code** (2.1.275 or later), install the agentic engineering bundle wi
 /plugin install agentic-engineering --marketplace devantler-tech/agent-plugins
 ```
 
-Using another tool? Follow the [VS Code](docs/installation.md#vs-code), [Copilot CLI](docs/installation.md#copilot-cli), [Claude Code](docs/installation.md#claude-code), or [skills-only installation guide](docs/installation.md#any-other-agent--skills-only-via-npx-skills). Every tool reads the same manifests; the guide lists [which file each one reads](docs/installation.md#one-manifest-set-for-every-tool).
+Using another tool? Follow the [VS Code](docs/installation.md#vs-code), [Copilot CLI](docs/installation.md#copilot-cli), [Claude Code](docs/installation.md#claude-code), [Codex](docs/installation.md#codex), or [skills-only installation guide](docs/installation.md#any-other-agent--skills-only-via-npx-skills). Every tool reads the same manifests; the guide lists [which file each one reads](docs/installation.md#one-manifest-set-for-every-tool).
 
 ## Choose a bundle
 

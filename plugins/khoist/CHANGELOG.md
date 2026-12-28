@@ -1,5 +1,9 @@
 # Changelog — `khoist`
 
+## 1.0.1 — 2026-12-28
+
+**Changed** — sync `khoist` from `https://github.com/devantler-tech/khoist` at `refs/tags/v11.7.0`.
+
 ## 1.0.0 — 2026-12-28
 
 - First release, with one skill: `khoist`, from `https://github.com/devantler-tech/khoist` at

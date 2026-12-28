@@ -43,3 +43,7 @@ keep that license. Bundled skills keep their own licenses, listed in the
 
 The license covers the code, not the name. You may say that your work uses this marketplace or is compatible with it.
 Please don't name your own product after it, or suggest that Devantler Tech made or approved it.
+
+[Devantler Tech](https://devantler.tech/) is a small software business in Denmark. We also build
+[web apps](https://devantler.tech/web-apps/) and
+[integrations](https://devantler.tech/integrations/) for others at a fixed price.

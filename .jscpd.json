@@ -93,6 +93,7 @@
     "plugins/agentic-engineering/skills/variance-analysis/**",
     "plugins/agentic-engineering/skills/web-design-guidelines/**",
     "plugins/agentic-engineering/skills/write-spec/**",
+    "plugins/khoist/skills/khoist/**",
     "plugins/ksail/skills/ksail/**"
   ]
 }

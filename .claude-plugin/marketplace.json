@@ -38,7 +38,7 @@
     {
       "name": "khoist",
       "description": "KHoist expertise — describe, check, publish, find and combine data products on Kubernetes",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "./plugins/khoist"
     }
   ]

@@ -1,0 +1,21 @@
+{
+  "name": "khoist",
+  "description": "KHoist expertise — describe, check, publish, find and combine data products on Kubernetes",
+  "version": "1.0.0",
+  "author": {
+    "name": "devantler-tech",
+    "url": "https://github.com/devantler-tech"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://khoist.devantler.tech",
+  "repository": "https://github.com/devantler-tech/khoist",
+  "keywords": [
+    "kubernetes",
+    "k8s",
+    "khoist",
+    "data-products",
+    "data-mesh",
+    "data-catalog",
+    "gitops"
+  ]
+}

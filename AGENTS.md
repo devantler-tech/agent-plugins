@@ -2,8 +2,8 @@
 
 A tool-neutral agent-plugin marketplace that owns the suite's maintained skills and bundles them with curated
 external skills: `agentic-engineering` carries everything the engineering agents need ([ADR
-0017](docs/adr/0017-agentic-engineering-bundles-the-agents-toolbox.md)), `ksail` is the KSail product's
-plugin, and `vibe-coding` serves building by conversation. One repository owns authoring, validation and
+0017](docs/adr/0017-agentic-engineering-bundles-the-agents-toolbox.md)), `ksail` and `khoist` are those
+products' plugins, and `vibe-coding` serves building by conversation. One repository owns authoring, validation and
 delivery across VS Code, GitHub Copilot CLI and Claude Code through one manifest set that every tool reads.
 
 By design the marketplace is **not scoped to skills-only** — a plugin may bundle any agent resource

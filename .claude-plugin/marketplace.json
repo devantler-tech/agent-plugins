@@ -34,6 +34,12 @@
       "description": "KSail CLI expertise and MCP server — create and operate Kubernetes clusters (Kind, K3d, Talos, vCluster, KWOK, EKS) and GitOps workloads declaratively",
       "version": "1.0.5",
       "source": "./plugins/ksail"
+    },
+    {
+      "name": "khoist",
+      "description": "KHoist expertise — describe, check, publish, find and combine data products on Kubernetes",
+      "version": "1.0.0",
+      "source": "./plugins/khoist"
     }
   ]
 }

@@ -770,16 +770,17 @@ Verify what *is* observable: that both operands were enumerated completely and c
 Only where the forge can project each issue's type per in-scope repository is a direct count
 available; prefer it when it is, and never gate the residual on it when it is not.
 
-🔴 **AN UNRECOVERABLY TRUNCATED OPERAND IS A MANDATORY-QUERY FAILURE — fail the digest closed.**
+🔴 **AN UNRECOVERABLY TRUNCATED OPERAND IS A MANDATORY-QUERY FAILURE — withhold what it would have fed.**
 Post-retrieval filtering cannot recover rows a cap already dropped, so a truncated operand makes the
 subtraction report genuinely-typed issues as untyped. Caps are easy to miss because a capped search
 is a **successful** response, not an error, and the limit is usually **caller-supplied** — a sweep
 asking for fewer results than the surface holds returns a full-looking page with no warning, so a
 generic failure rule keyed on failed queries will not fire. Assert each operand's retrieved rows
 against the surface's reported total. If an operand cannot be completed, do not merely omit the
-residual: classify it as a failed mandatory query, emit the digest's unavailable-residual row, and
-set `nothing_on_fire: false` — ready-work output must never be derived from a partition known to be
-incomplete.
+residual: emit the digest's unavailable-residual row — ready-work output must never be derived from a
+partition known to be incomplete. **Leave `nothing_on_fire` to the pull requests and the default
+branches.** A cut-off issue search delays later work and says nothing about a broken pull request, so
+calling it a fire would send the orchestrator after breakage that does not exist.
 
 ⚠️ **Withhold only the AFFECTED repository's residual, not every repository's.** Because the sweeps
 above are already scoped per in-scope repository, a cap failure is inherently local to one of them,
@@ -1025,7 +1026,7 @@ Markdown; **omit repositories with no signal entirely** (don't echo empty lists)
 
 ```markdown
 ## Survey digest — <UTC date>
-nothing_on_fire: <true|false|unknown>   # false for a known fire or another mandatory-query failure; unknown for step-4 classifier failure without a known fire; otherwise true only after complete clean evidence
+nothing_on_fire: <true|false|unknown>   # false for a known fire or another mandatory-query failure except a cut-off issue search; unknown for step-4 classifier failure without a known fire; otherwise true only after complete clean evidence
 budget: graphql=<start>→<end>/<limit> · core=<start>→<end>/<limit>[ · EXHAUSTED_AT_START]
 # or, when the probe fails: budget: unavailable:<reason>
 
@@ -1052,7 +1053,7 @@ budget: graphql=<start>→<end>/<limit> · core=<start>→<end>/<limit>[ · EXHA
 - <repo>: NO roadmap yet → strategy-review candidate
 - <repo> #<n> "<title>" — CLAIMED: assignee=<login>|none(<lane>), claim-branch=<name>, no open PR
 - <repo>: untyped issues (invisible to type filters) → #a,#b
-- UNTYPED-RESIDUAL-UNAVAILABLE — <repo>: operand=<primary|typed:<Type>> truncated at <cap> of <total> → THAT repo's residual withheld (others unaffected); mandatory-query failure ⇒ nothing_on_fire: false
+- UNTYPED-RESIDUAL-UNAVAILABLE — <repo>: operand=<primary|typed:<Type>> truncated at <cap> of <total> → THAT repo's residual withheld (others unaffected); never changes nothing_on_fire
 - <repo> #<n> "<title>" — future-dated measurement, date=<UTC date> (not yet actionable)
 - <repo> #<n> "<title>" — subissues=<completed>/<total> DELIVERY-CHECK (every child closed; completion check before starting, never a skip)
 - <repo> #<n> "<title>" — labels=<name,...>|none   # from the candidate's own deepening read; absent on a row that was never deepened, and never inferred from a listing
@@ -1081,6 +1082,7 @@ budget: graphql=<start>→<end>/<limit> · core=<start>→<end>/<limit>[ · EXHA
   **Default-branch CI unknown is unavailable evidence, not a fire. A failed step-4 classifier produces
   `nothing_on_fire: unknown` only when no completed signal independently establishes fire and no other
   mandatory query failed. Any other mandatory-query failure also wins as `nothing_on_fire: false`.
+  The one exception is a cut-off issue search: it withholds that repository's residual and changes nothing here.
   Any independently known fire still wins as `nothing_on_fire: false`.**
 - **Classify, don't decide.** Surface signals; the orchestrator selects the work and overlays its own
   memory cursors — **you do not read memory**, only live state.

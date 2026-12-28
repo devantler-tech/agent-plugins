@@ -1,5 +1,10 @@
 # Changelog — `agentic-engineering`
 
+## 9.1.2 — 2026-12-28
+
+**Fixed** — A cut-off issue search no longer makes the portfolio surveyor report a fire. It withholds the incomplete list for
+that repository, as before, and leaves `nothing_on_fire` to the pull requests and the default branches.
+
 ## 9.1.1 — 2026-12-25
 
 **Fixed** — three review test scripts can be run directly again, and the licence link in the README is clickable.

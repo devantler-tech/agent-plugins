@@ -1,5 +1,10 @@
 # Changelog — `agentic-engineering`
 
+## 9.1.5 — 2026-12-29
+
+**Fixed** — The surveyor excludes Codex requests from GitHub Apps and their no-gate records when
+checking whether an eligible review request can proceed. ([#765](https://github.com/devantler-tech/agent-plugins/issues/765))
+
 ## 9.1.4 — 2026-12-29
 
 **Changed** — sync `find-skills` from `https://github.com/vercel-labs/skills` at `refs/tags/v1.13.0`.

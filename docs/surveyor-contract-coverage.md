@@ -80,7 +80,8 @@ run alone, and that every outcome other than a complete read is `unknown`, never
 newest-review selection by submission time, empty newest findings, and stale body findings; R01
 pins connector authentication; K01/K05/K06 pin the check-run versus login split; K03 pins neutral
 findings; P01/D05/D06 pin complete queries and incomplete-candidate handling; T01/T02 pin
-evidence-bearing, per-lane `none` output.
+evidence-bearing, per-lane `none` output. C06–C09 cover App-posted Codex requests, their linked progress
+markers and the eligibility of a user request at the same head.
 
 The separate existing suites retain their own responsibilities:
 

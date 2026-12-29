@@ -50,6 +50,10 @@ scope() {
     START='### 3d. Programmed-bot'
     END='### 3e. Review coordination'
     ;;
+  coordination)
+    START='### 3e. Review coordination'
+    END='### 3f. Candidate maintainer'
+    ;;
   pagination)
     START='### 6. Reconcile the repo set'
     END='## Return —'
@@ -154,6 +158,10 @@ E02|exemption|the complete commit list from the forge's commits endpoint (not a 
 E03|exemption|The last commit must equal the head, so an adaptation commit revokes the exemption
 E04|exemption|exit 2 or any query/classifier failure is a survey error and **fails closed**
 E05|exemption|report `green_review=exempt-programmed-bot` and never classify them NEEDS-FIX for lacking a review — their (a)–(d) hygiene still counts
+C06|coordination|Treat an API author whose actor type is `Bot` or whose REST login ends in `[bot]` as a bot.
+C07|coordination|Exclude its Codex request marker and every Codex `no-gate` record linked to that request.
+C08|coordination|Neither artifact contributes to `review_pending` or `review_progress`, or supersedes a reservation.
+C09|coordination|A valid user-account request at the same head remains eligible regardless of artifact order.
 P01|pagination|if a result set reaches it, paginate or raise it and say so, rather than surveying a partial list
 T01|reporting|**A bare `none` is never emittable**
 T02|reporting|**Per-lane, never combined:** an aggregate count lets one lane's stale artifact mask another lane's missed one

@@ -533,6 +533,13 @@ The three marker forms are a **wire format shared with the orchestrator** — ma
 <!-- review-progress-head: <full sha> provider=<lane> outcome=no-gate request=<comment-id> reason=<no-reaction-expired|ack-expired|uninstalled|service-failure> -->
 ```
 
+**Codex requires a request posted by a user account.** Apply this additional filter even where the
+consumer registers Apps for review coordination. Treat an API author whose actor type is `Bot` or
+whose REST login ends in `[bot]` as a bot. Exclude its Codex request marker and every Codex
+`no-gate` record linked to that request. Neither artifact contributes to `review_pending` or
+`review_progress`, or supersedes a reservation. A valid user-account request at the same head
+remains eligible regardless of artifact order.
+
 - **`review_reservation=<cr@<sha>|codex@<sha>|bugbot@<sha>|none>`** from reservation markers. Among
   concurrent current-head reservations the winner is the **oldest creation time, then lowest comment
   id**. A winning *request* supersedes **every** reservation for that provider/head election, not

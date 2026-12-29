@@ -140,6 +140,16 @@ program='
       | newest(map(run)) as $last
       | if ($last | all(.kind == "skipped")) and $told != [] then newest($told) else $last end
       | .[]] as $listed
+  # A newer run that skipped a check hides an older one that is still going and has yet to report
+  # that check. Count the older run as well.
+  | ($runs + [$suites[] | select(.status != "COMPLETED") | .workflowRun as $older
+      | select(any($listed[]; .kind == "skipped" and run > $older.databaseId
+          and .checkSuite.workflowRun.workflow.databaseId == $older.workflow.databaseId
+          and .checkSuite.workflowRun.event == $older.event
+          and (key as $k | any($all[]; key == $k and run == $older.databaseId) | not)))
+      | select(any($runs[]; .run == $older.databaseId) | not)
+      | {run: $older.databaseId, workflow: $older.workflow.databaseId, event: $older.event,
+         label: "workflow \($older.workflow.name)", isRequired: false, kind: "running"}]) as $runs
   # While a newer run of the same workflow is going, an older result no longer counts.
   | [$listed[] | . as $check | select(any($runs[]; .kind == "running" and .run > ($check | run)
         and .workflow == $check.checkSuite.workflowRun.workflow.databaseId

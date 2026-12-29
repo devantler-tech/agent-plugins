@@ -168,6 +168,13 @@ expect_next 'app suite stuck in the queue' "$passed" "$(suite QUEUED null 5) | .
 expect_next 'green, newer run between jobs' "$passed" "$(suite IN_PROGRESS null 5 1)" 'wait for the running checks'
 expect_next 'red, newer run between jobs' "$passed"$'\n'"$failed" "$(suite IN_PROGRESS null 5 1)" 'wait for the running checks'
 expect_next 'red, another workflow still going' "$failed" "$(suite IN_PROGRESS null 5)" 'fix the failed checks'
+# An older run that is still going can have yet to report a check that the newer run skipped.
+both=$(run_check Test COMPLETED SUCCESS 4)$'\n'$not_run
+expect_next 'older run still going, newer one skipped its check' "$both" "$(suite IN_PROGRESS null 3 1)" 'wait for the running checks'
+check 'names the older run' 0 'running: "workflow Go"'
+expect_next 'older run finished, newer one skipped its check' "$both" "$(suite COMPLETED '"SUCCESS"' 3 1)" 'merge it'
+expect_next 'older run of another workflow' "$both" "$(suite IN_PROGRESS null 3) | $(suite COMPLETED '"SUCCESS"' 5)" 'merge it'
+expect_next 'older run skipped it as well' "$both"$'\n'"$(run_check Lint COMPLETED SKIPPED 3)"$'\n'"$(run_check Build IN_PROGRESS '' 3)"$'\n'"$(run_check Build COMPLETED SUCCESS 4)" . 'merge it'
 expect_next 'a failed check counts once' "$passed"$'\n'"$failed" . 'fix the failed checks'
 check 'not again for its run' 0 '1 passed, 1 failed, 0 running'
 

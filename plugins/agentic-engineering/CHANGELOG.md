@@ -1,5 +1,9 @@
 # Changelog — `agentic-engineering`
 
+## 9.1.4 — 2026-12-29
+
+**Changed** — sync `find-skills` from `https://github.com/vercel-labs/skills` at `refs/tags/v1.13.0`.
+
 ## 9.1.3 — 2026-12-29
 
 **Fixed** — `pr-status.sh` no longer calls a pull request ready while an older run of a check is still going at the same

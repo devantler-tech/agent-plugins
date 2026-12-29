@@ -1,5 +1,10 @@
 # Changelog — `agentic-engineering`
 
+## 9.1.3 — 2026-12-29
+
+**Fixed** — `pr-status.sh` no longer calls a pull request ready while an older run of a check is still going at the same
+commit. GitHub waits for that run, so the command now does too. ([#874](https://github.com/devantler-tech/agent-plugins/issues/874))
+
 ## 9.1.2 — 2026-12-28
 
 **Fixed** — A cut-off issue search no longer makes the portfolio surveyor report a fire. It withholds the incomplete list for

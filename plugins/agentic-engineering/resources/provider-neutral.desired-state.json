@@ -38,7 +38,7 @@
         },
         {
           "path": "scripts/evaluate-inference-routing.sh",
-          "sha256": "bfedc79415e87fdf9a80638b0acc061fd2c5bba6bd97908e8c11688b429b92bd",
+          "sha256": "0cb0aba97558e2e06a6713e8a7423e6280320ec115a211579449441321bef886",
           "executable": true
         }
       ],

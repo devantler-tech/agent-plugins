@@ -1,5 +1,10 @@
 # Changelog — `agentic-engineering`
 
+## 9.3.0 — 2026-12-30
+
+**Changed** — `deniedModelTerms` in an inference routing policy may be an empty list, so a deployment can let its own
+evidence decide about every model instead of barring one by name. The field is still required.
+
 ## 9.2.0 — 2026-12-30
 
 **Added** — The security posture reference says how to order Dependabot alerts by GitHub's reachability verdict, and what

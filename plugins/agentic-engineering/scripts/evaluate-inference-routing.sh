@@ -35,7 +35,7 @@ result=$(jq -sce --argjson now "$now" '
       exact(["version","revision","enabled","billingMode","paidFallback","deniedModelTerms","routes","runtimes","limits"])
       and .version == 1 and (.revision | identifier) and (.enabled | boolean)
       and .billingMode == "subscription-only" and .paidFallback == false
-      and (.deniedModelTerms | type == "array" and length > 0
+      and (.deniedModelTerms | type == "array"
         and all(.[]; identifier) and (map(ascii_downcase) | unique | length) == length)
       and (.routes | exact(["support","workhorse","diagnosis","deepRefactor"])
         and all(.[]; exact(["model","runtime","effort"])

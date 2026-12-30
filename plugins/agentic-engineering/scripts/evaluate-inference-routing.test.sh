@@ -65,6 +65,8 @@ run_case unresolved-provider-alias '.policy.routes.workhorse.model="reasoner-sta
 run_case no-paid-fallback '.policy.paidFallback=true' 2 '.decision == "INVALID"'
 run_case denied-case '.policy.routes.workhorse.model="FORBIDDEN-FAMILY-v2"' 2 '.decision == "INVALID"'
 run_case denied-unused-route '.policy.routes.support.model="forbidden-family-v1"' 2 '.decision == "INVALID"'
+run_case nothing-denied '.policy.deniedModelTerms=[]' 0 '.decision == "RECOMMEND"'
+run_case denial-list-required 'del(.policy.deniedModelTerms)' 2 '.decision == "INVALID"'
 run_case opaque-default '.policy.routes.workhorse.model="default" | .snapshot.model="default"' 2 '.decision == "INVALID"'
 run_case opaque-best '.policy.routes.workhorse.model="best" | .snapshot.model="best"' 2 '.decision == "INVALID"'
 run_case duplicated-denial '.policy.deniedModelTerms=["prohibited","PROHIBITED"]' 2 '.decision == "INVALID"'

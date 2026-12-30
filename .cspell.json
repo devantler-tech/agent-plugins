@@ -145,6 +145,7 @@
     "googlechat",
     "googlepubsub",
     "gotoolchain",
+    "govulncheck",
     "gowork",
     "gpgsig",
     "gpgsign",

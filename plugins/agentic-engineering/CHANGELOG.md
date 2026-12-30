@@ -1,5 +1,10 @@
 # Changelog — `agentic-engineering`
 
+## 9.2.0 — 2026-12-30
+
+**Added** — The security posture reference says how to order Dependabot alerts by GitHub's reachability verdict, and what
+a verdict can't tell. ([#805](https://github.com/devantler-tech/.github/issues/805))
+
 ## 9.1.5 — 2026-12-29
 
 **Fixed** — The surveyor excludes Codex requests from GitHub Apps and their no-gate records when

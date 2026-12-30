@@ -36,7 +36,7 @@ hostile-input authentication boundary.
 | --- | --- |
 | `version`, `revision`, `enabled` | `1`, immutable review identifier, and explicit boolean opt-in |
 | `billingMode`, `paidFallback` | Exactly `subscription-only` and `false` |
-| `deniedModelTerms` | Nonempty distinct case-insensitive literal substrings; every route is checked, including unused routes |
+| `deniedModelTerms` | Distinct case-insensitive literal substrings; every route is checked, including unused routes. An empty list bars no model by name |
 | `routes` | Exactly `support`, `workhorse`, `diagnosis`, `deepRefactor`; each has an exact `model`, registered `runtime`, and `effort` (`low`, `medium`, `high`, `xhigh`) |
 | `runtimes` | Map of runtime registration IDs to `enabled`, `role` (`owner`, `builder`, `observer`), and `expiresAt` in Unix seconds |
 | `limits` | `maxDepth` and `maxChildren` (0 or 1 initially), positive integer `repairHypotheses`, `activeMinutes`, `snapshotMaxAgeSeconds` (1–300), and `reservePercent` with positive `short` and `weekly` percentages |

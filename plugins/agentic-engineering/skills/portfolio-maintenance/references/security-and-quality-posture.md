@@ -90,6 +90,32 @@ hotfix procedure; never delay containment or credential revocation to file an is
 sanitized work as that procedure permits. Private source details and weakness inventories never
 cross into public artifacts.
 
+### Let reachability order dependency alerts
+
+GitHub can say for each open Dependabot alert whether the repository's code can call the vulnerable
+function. Read that verdict in the same observation as the alerts:
+
+```bash
+gh api --paginate "orgs/<org>/dependabot/alerts?state=open&per_page=100" --jq '.[] | [.repository.name,
+  .number, .security_advisory.severity, (.reachability.verdict // "missing"), (.reachability.reason // "")] | @tsv'
+```
+
+| Verdict | What to do |
+| --- | --- |
+| `reachable` | First among alerts of the same severity. The call paths on the alert show where the code is used. |
+| `potentially_reachable` | The same as `reachable`: the analysis could not rule a call out. `reason` says why. |
+| `unreachable` | After the others of the same severity. Still update the dependency in the normal flow. |
+| `unavailable`, `disabled` or missing | No information, not good news. Use the other signals. |
+
+- Severity, known exploitation, exposure and dated obligations come before the verdict. A reachable
+  function is not proof that somebody can exploit it, so the verdict alone never makes work urgent.
+- Never dismiss or close an alert because it is `unreachable`. The next commit or a changed advisory
+  can turn it around.
+- A verdict is up to a day old, and a push starts no new scan. After a fix, wait for the next scan
+  before using the verdict as evidence.
+- The analysis covers JavaScript and TypeScript with an npm, pnpm or Yarn lockfile. Elsewhere, look for
+  the call yourself, for Go with `govulncheck`.
+
 After a fix, bind fresh native analysis and finding state to the delivered commit. Source merge,
 deployment, scanner reanalysis and finding resolution are separate observations. Do not close the
 outcome solely because its PR merged or a finding was suppressed.
@@ -133,6 +159,8 @@ limitations and unsupported adoption separately from delivered coverage.
   from its finding API; CodeQL analysis from another product does not establish its liveness.
 - Coverage rules judge available uploads rather than waiting for their producer. Require the
   upload-producing checks when coverage is a merge gate.
+- Reachability analysis for Dependabot is a public preview: free, with no billed Actions minutes, on
+  Enterprise Cloud only. Recheck plan, languages and price when the preview ends.
 - Secret push protection and secret merge protection are different controls. Preview/API/provider
   support and scanner coverage must be verified before declaring either enforced.
 
@@ -143,6 +171,7 @@ Primary references: [GitHub security features](https://docs.github.com/en/code-s
 [code scanning APIs](https://docs.github.com/en/rest/code-scanning/code-scanning),
 [secret scanning APIs](https://docs.github.com/en/rest/secret-scanning/secret-scanning),
 [Dependabot APIs](https://docs.github.com/en/rest/dependabot/alerts),
+[Dependabot reachability](https://docs.github.com/en/code-security/concepts/supply-chain-security/about-reachability-analysis-for-dependabot-alerts),
 [Code Quality APIs](https://docs.github.com/en/rest/code-quality/code-quality),
 [configuration APIs](https://docs.github.com/en/rest/code-security/configurations),
 [merge protection](https://docs.github.com/en/code-security/concepts/code-scanning/merge-protection),

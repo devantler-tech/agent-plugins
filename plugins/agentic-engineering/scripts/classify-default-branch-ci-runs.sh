@@ -163,10 +163,7 @@ success_schedule_filter='
 
 # Read one GitHub API result into memory, refusing undecodable or ambiguous bytes.
 retained_read() {
-  local raw
-  raw=$(gh api "$@" | json_stream_retain_raw) || return 2
-  printf '%s\n' "$raw" | json_stream_unique || return 2
-  printf '%s\n' "$raw"
+  gh api "$@" | json_stream_retain_unique || return 2
 }
 
 # Read IDs from the classified evidence. A different ID, unknown state, or failed read
@@ -253,11 +250,11 @@ else
   export GH_TELEMETRY=0
   export GH_HOST=github.com
 
-  if ! payload=$(gh api --paginate --slurp --method GET "repos/${repo}/actions/runs" \
+  if ! payload=$(retained_read --paginate --slurp --method GET "repos/${repo}/actions/runs" \
     -f head_sha="$head_sha" \
     -f branch="$branch" \
-    -F per_page=100 | json_stream_retain_raw); then
-    echo "classify-default-branch-ci-runs: GitHub Actions pagination failed; health is unknown" >&2
+    -F per_page=100); then
+    echo "classify-default-branch-ci-runs: GitHub Actions read failed or produced an ambiguous or incomplete raw observation; health is unknown" >&2
     exit 2
   fi
   if ! schedule_runs=$(collect_schedule_evidence); then
@@ -405,12 +402,10 @@ classification=""
 if [ -n "$payload_path" ]; then
   # PATH names a file; cat's special '-' operand must never substitute stdin.
   [[ $payload_path == /* ]] || payload_path="./$payload_path"
-  payload=$(cat -- "$payload_path" | json_stream_retain_raw) || exit 2
-  payload_path=""
-fi
-if ! printf '%s\n' "$payload" | json_stream_unique; then
-  echo 'classify-default-branch-ci-runs: ambiguous or incomplete raw observation; health is unknown' >&2
-  exit 2
+  if ! payload=$(json_stream_retain_unique <"$payload_path"); then
+    echo 'classify-default-branch-ci-runs: ambiguous or incomplete raw observation; health is unknown' >&2
+    exit 2
+  fi
 fi
 if ! classification=$(printf '%s\n' "$payload" | jq -cs \
   --arg expected_head_sha "$head_sha" \

@@ -2,11 +2,13 @@
 # Retain producer bytes before Bash command substitution can erase literal NULs
 # or jq can repair invalid UTF-8. No temporary response files or compiler.
 json_stream_retain_raw() {
-  local raw='' converted read_status=0
+  local raw converted
   local LC_ALL=C
-  IFS= read -r -d '' raw || read_status=$?
-  # read succeeds only when its NUL delimiter was encountered. EOF is status 1.
-  [ "$read_status" = 1 ] && [ -n "$raw" ] || return 2
+  # Map forbidden NULs to an invalid UTF-8 byte before Bash can discard them.
+  # The final dot preserves trailing newlines through command substitution.
+  raw=$(LC_ALL=C tr '\000' '\377' && printf '.') || return 2
+  raw=${raw%.}
+  [[ -n "$raw" && "$raw" != *$'\377'* ]] || return 2
   command -v iconv >/dev/null 2>&1 || return 2
   # Some iconv versions repair malformed characters yet return success. A bounded
   # UTF-16 round trip must preserve every original byte, including trailing LFs.
@@ -20,6 +22,11 @@ json_stream_retain_raw() {
   [ "$converted" = "$raw" ] || return 2
   # jq repairs lone surrogate escapes. Refuse those original bytes before an
   # identity can collapse onto a distinct literal replacement character.
+  # With no possible surrogate escape, no quote-aware scan is necessary.
+  case "$raw" in
+    *'\u'[dD][89a-fA-F][[:xdigit:]][[:xdigit:]]*) ;;
+    *) printf '%s' "$raw"; return ;;
+  esac
   # Byte-by-byte Bash substring expansion stalls on large retained responses. Scan
   # in bounded awk byte arrays instead, retaining quote/escape state across lines.
   # macOS awk substr also walks from the start of its string for each offset;
@@ -57,21 +64,36 @@ json_stream_retain_raw() {
   printf '%s' "$raw"
 }
 
-# Observe raw paginated JSON before semantic parsing can erase repeated decoded keys.
-# An internal final separator makes jq produce one verdict even at scalar EOF.
-json_stream_unique() {
+# Retain original bytes only after checking for repeated decoded keys.
+json_stream_retain_unique() {
   local raw
-  raw=$(json_stream_retain_raw) || return 2
-  printf '%s\n' "$raw" | jq --stream -es '
-  if length==0 then false else
-  reduce .[] as $event ({complete:{}, valid:true};
-   (if .complete["[]"]==true then .complete={} else . end) |
-   if ($event|length)==2 then
-    .complete as $complete | $event[0] as $path |
-    .valid = (.valid and (any(range(0;($path|length)+1);
-      $complete[($path[0:.]|tojson)]==true)|not)) |
-    .complete[($path|tojson)] = true
-   else .complete[($event[0][0:-1]|tojson)] = true end
-  ) | .valid end
- ' >/dev/null 2>&1
+  raw=$(json_stream_retain_raw && printf '.') || return 2
+  raw=${raw%.}
+  # Add a final separator so jq emits a scalar that ends at EOF.
+  printf '%s\n' "$raw" | jq --stream -en '
+    reduce inputs as $event ({containers: [{}], seen: false, valid: true};
+      $event[0] as $path
+      | .seen = true
+      | if ($event | length) == 1 then
+          # A close event names the last child of the closing container.
+          .containers = if ($path | length) == 1 then [{}]
+                        else .containers[:($path | length) - 1] end
+        else
+          # The stack already contains the still-open ancestors. Visit each
+          # new child once. Array indices are unique by construction.
+          reduce range((.containers | length) - 1; $path | length) as $depth (.;
+            .containers[$depth] //= {}
+            | $path[$depth] as $key
+            | if ($key | type) == "string" then
+                if .containers[$depth][$key] then .valid = false
+                else .containers[$depth][$key] = true end
+              else . end)
+        end)
+    | .seen and .valid
+  ' >/dev/null 2>&1 || return
+  printf '%s' "$raw"
+}
+
+json_stream_unique() {
+  json_stream_retain_unique >/dev/null
 }

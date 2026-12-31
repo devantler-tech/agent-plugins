@@ -1,5 +1,10 @@
 # Changelog — `agentic-engineering`
 
+## 9.3.1 — 2026-12-31
+
+**Fixed** — Default-branch CI classification processes large workflow histories faster and still
+rejects malformed, incomplete or ambiguous evidence. ([#731](https://github.com/devantler-tech/agent-plugins/issues/731))
+
 ## 9.3.0 — 2026-12-30
 
 **Changed** — `deniedModelTerms` in an inference routing policy may be an empty list, so a deployment can let its own

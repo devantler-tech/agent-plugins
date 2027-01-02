@@ -136,14 +136,7 @@ Code's `mcp__plugin_<plugin>_<server>__<tool>` for the server this plugin bundle
 As with MCP, hand-placing an agent at `.github/agents/<name>.agent.md` is only for setups that aren't
 installing this as a plugin.
 
-The [`vibe-coding`](../plugins/vibe-coding/) plugin bundles
-[`vibe-coding-companion`](../plugins/vibe-coding/agents/vibe-coding-companion.agent.md) — a plain-language
-build companion for a non-technical audience (design:
-[ADR 0003](../docs/adr/0003-vibe-coding-plugin-design.md)). Same delivery rules. Its guardrail requires
-the consuming deployment to author a `## Stack map` section in its `AGENTS.md` (see the
-[plugin README](../plugins/vibe-coding/README.md)).
-
-The [`agentic-engineering`](../plugins/agentic-engineering/) plugin bundles three agents —
+The same plugin bundles three portfolio roles —
 [`agentic-engineer`](../plugins/agentic-engineering/agents/agentic-engineer.agent.md) (the
 autonomous portfolio-engineer actor),
 [`portfolio-surveyor`](../plugins/agentic-engineering/agents/portfolio-surveyor.agent.md) (its read-only

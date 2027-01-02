@@ -12,8 +12,7 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 GUARD="$SCRIPT_DIR/validate-manifests.sh"
-# ADR 0017 folds five category plugins into agentic-engineering; ksail and vibe-coding stay.
-PUBLISHED_RENAMES='{"automated-ai-engineer":"agentic-engineering","github":"agentic-engineering","go":"agentic-engineering","gitops-kubernetes":"agentic-engineering","engineering-practices":"agentic-engineering","frontend-design":"agentic-engineering"}'
+PUBLISHED_RENAMES='{"automated-ai-engineer":"agentic-engineering","github":"agentic-engineering","go":"agentic-engineering","gitops-kubernetes":"agentic-engineering","engineering-practices":"agentic-engineering","frontend-design":"agentic-engineering","vibe-coding":null}'
 
 # shellcheck source=scripts/guard-test.shlib
 source "$SCRIPT_DIR/guard-test.shlib"

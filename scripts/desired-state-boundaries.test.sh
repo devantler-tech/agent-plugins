@@ -14,9 +14,9 @@ for scenario in healthy empty-resources canonical-internal canonical-external ca
   mkdir -p "$root"
   tar -xf "$work/package.tar" -C "$root"
   canonical="$root/plugins/agentic-engineering/resources/provider-neutral.desired-state.json"
-  # The vibe-coding plugin's resources directory is replaced below, so start each scenario from a known
+  # KHoist's resources directory is replaced below, so start each scenario from a known
   # state rather than from whatever the package ships there.
-  other_resources="$root/plugins/vibe-coding/resources"
+  other_resources="$root/plugins/khoist/resources"
   candidate="$root/plugins/agentic-engineering/resources/other.desired-state.json"
   diagnostic='regular packaged desired-state file'
   expected=reject
@@ -119,7 +119,7 @@ for mode in partial-failure truncated empty-record; do
   root="$work/parents-$mode"
   mkdir -p "$root"
   tar -xf "$work/package.tar" -C "$root"
-  mkdir -p "$root/plugins/vibe-coding/resources"
+  mkdir -p "$root/plugins/khoist/resources"
   case "$mode" in
   partial-failure) diagnostic='Could not enumerate desired-state resource parents' ;;
   truncated) diagnostic='Incomplete record in desired-state resource parents' ;;

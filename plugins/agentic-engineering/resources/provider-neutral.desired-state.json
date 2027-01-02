@@ -18,7 +18,7 @@
         },
         {
           "path": "scripts/classify-default-branch-ci-runs.sh",
-          "sha256": "25e726f98d07528fa0cf3aaea2ca1b7907e58f225ef288c6bdc2688b94632de4",
+          "sha256": "bcd33e14231afc2bf1ad594b68acd13e076ee177764365cf8c3ded784b24e4a6",
           "executable": true
         },
         {

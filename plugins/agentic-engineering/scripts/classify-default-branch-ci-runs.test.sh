@@ -495,9 +495,17 @@ for mutation in '.workflow_runs[0].workflow_id=22' '.workflow_runs[0].event="pus
 done
 
 new_case contradiction
-run_json 500 21 schedule success "$t_old" "$head_sha" | pages >"$SCHEDULE_CASE/head.json"
-run_json 500 21 schedule failure "$t_old" "$head_sha" | pages >"$SCHEDULE_CASE/failure.json"
+raw_workflow_name='synthetic-raw-workflow-name'
+run_json 500 21 schedule success "$t_old" "$head_sha" "$raw_workflow_name" | pages >"$SCHEDULE_CASE/head.json"
+run_json 500 21 schedule failure "$t_old" "$head_sha" "$raw_workflow_name" | pages >"$SCHEDULE_CASE/failure.json"
 expect_schedule 'two reads that disagree about one run attempt make health unknown' 2 ''
+if grep -Fq 'run=500 attempt=1 outcomes=completed/failure, completed/success' "$TEST_TMP/stderr" &&
+  ! grep -Fq "$raw_workflow_name" "$TEST_TMP/stderr"; then
+  pass=$((pass + 1))
+else
+  record_failure 'the conflict diagnostic identifies the run attempt and outcomes without exposing the workflow name'
+  sed 's/^/      stderr: /' "$TEST_TMP/stderr" >&2
+fi
 
 for conclusion in failure timed_out startup_failure; do
   new_case producer
@@ -624,7 +632,7 @@ elif [ -n "$missing" ]; then
 else
   pass=$((pass + 1))
 fi
-if jq -r '.spec.onboarding.steps[]' "$DESIRED_STATE" | grep -Fq 'surveyor-forge-readonly.sh only where'; then
+if jq -r '.spec.onboarding.steps[]' "$DESIRED_STATE" | grep -F 'surveyor-forge-readonly.sh only where' >/dev/null; then
   record_failure 'onboarding makes a required runtime asset optional'
 else
   pass=$((pass + 1))

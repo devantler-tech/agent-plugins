@@ -83,6 +83,18 @@ The `ksail` plugin ships one for its OpenAI plugin directory listing; it offers 
 component paths, app list and listing, and `scripts/bump-plugin-version.sh` moves its version
 with the others.
 
+### Pin a marketplace release in Codex
+
+For a fresh Codex setup, pick a [published marketplace tag](https://github.com/devantler-tech/agent-plugins/releases)
+and pass it with `--ref` when adding the marketplace. Replace `v5.4.2` with the tag you reviewed.
+
+```bash
+codex plugin marketplace add https://github.com/devantler-tech/agent-plugins.git --ref v5.4.2
+codex plugin add agentic-engineering@devantler-plugins
+```
+
+The tag selects the marketplace contents for that release. Each bundled plugin keeps its own version.
+
 ## Any other agent — skills only, via `npx skills`
 
 [`npx skills`](https://github.com/vercel-labs/skills) reads this repo's [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json) and installs the bundled **skills** into its supported agents — useful when your agent isn't one of the four above:

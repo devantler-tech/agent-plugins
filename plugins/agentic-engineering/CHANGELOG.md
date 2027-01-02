@@ -1,5 +1,10 @@
 # Changelog — `agentic-engineering`
 
+## 9.3.2 — 2027-01-02
+
+**Fixed** — The `agent-instructions` skill shows a heading and one relative import for Claude Code
+and Gemini CLI compatibility files. ([#767](https://github.com/devantler-tech/agent-plugins/issues/767))
+
 ## 9.3.1 — 2026-12-31
 
 **Fixed** — Default-branch CI classification processes large workflow histories faster and still

@@ -103,6 +103,12 @@ npx skills add devantler-tech/agent-plugins --skill gitops-knowledge --agent cur
 > plugin bundles, install it as a plugin in **VS Code**, **Copilot CLI**, or **Claude Code** above —
 > all three load a plugin's bundled `.mcp.json` and `agents/` automatically.
 
+## The retired `vibe-coding` plugin
+
+The marketplace has retired `vibe-coding` and sets its `renames` entry to `null`.
+Refresh the marketplace in your tool. If `vibe-coding@devantler-plugins` still appears in your
+installed plugins, uninstall it there. Some tools ignore the map.
+
 ## Moving from the retired category plugins
 
 The `github`, `go`, `gitops-kubernetes`, `engineering-practices` and `frontend-design` plugins were

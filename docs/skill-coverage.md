@@ -12,9 +12,10 @@ This is an engineering inventory. It makes no legal or compliance claim.
 
 ## Method
 
-- **Skills:** 39 skills at
+- **Skills:** The original survey counted 39 skills at
   [`73c39b3`](https://github.com/devantler-tech/agent-plugins/tree/73c39b359c175c3929aabc0bec2268dfce93d0ec):
-  35 in `agentic-engineering`, 1 in `ksail` and 3 in `vibe-coding`. The monorepo also carries 4
+  35 in `agentic-engineering`, 1 in `ksail` and 3 in the now-retired `vibe-coding` plugin.
+  See the [plugin catalogue](plugins.md) for the current inventory. The monorepo also carries 4
   deployment overlays and 17 product cards under `.claude/skills/`. Three of the overlays extend the
   bundled `portfolio-maintenance`, `product-engineering` and `self-improvement` skills for that
   deployment. The fourth, `finops`, is a deployment-only procedure for the engineer's spend mandate.
@@ -62,9 +63,7 @@ engineering work is run, not about a stack, so they have no domain row:
 - **repository workflow:** `ways-of-working`, `git-commit`, `conventional-release`, `github-issues`,
   `gh-stack`, `github-actions-docs`;
 - **writing:** `agent-instructions`, `write-readme`, `write-contributing`;
-- **thinking aids:** `grilling`, `prototype`, `find-skills`;
-- **conversational building (`vibe-coding`):** `needs-stack-mapping`, `allowed-stack-guardrail`,
-  `jargon-free-voice`.
+- **thinking aids:** `grilling`, `prototype`, `find-skills`.
 
 Whether these load when they should is part of #642's baseline and #651's suite. The adoption
 process itself belongs to #641.

@@ -386,7 +386,12 @@ jq_filter='
   | (. + $schedule_evidence[0])
   | group_by([.id, .run_attempt])
   | map(if (map([.status, .conclusion]) | unique | length) != 1 then
-          error("contradictory observations of one workflow run attempt")
+          .[0] as $run
+          # IDs and outcome values are validated above. Keep the error bounded
+          # and omit workflow names, URLs, and the original API records.
+          | (map([.status // "absent", .conclusion // "none"] | join("/"))
+             | unique | .[:4] | join(", ")) as $outcomes
+          | error("contradictory observations of one workflow run attempt: run=\($run.id) attempt=\($run.run_attempt) outcomes=\($outcomes)")
         else .[0] end)
   | group_by(run_identity)
   | map(

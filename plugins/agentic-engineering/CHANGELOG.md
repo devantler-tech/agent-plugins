@@ -1,5 +1,10 @@
 # Changelog — `agentic-engineering`
 
+## 9.3.3 — 2027-01-02
+
+**Fixed** — Default-branch CI classification identifies the run, attempt and observed outcomes
+when two GitHub responses disagree. ([#879](https://github.com/devantler-tech/agent-plugins/issues/879))
+
 ## 9.3.2 — 2027-01-02
 
 **Fixed** — The `agent-instructions` skill shows a heading and one relative import for Claude Code

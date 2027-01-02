@@ -79,8 +79,8 @@ Read each guide before doing the work its row names.
 ```
 
 With Claude Code's default instruction setting, a root `CLAUDE.md` suppresses native discovery of
-nested `AGENTS.md` files. Put a `CLAUDE.md` containing `@AGENTS.md` beside each nested file in that
-layout. Current Claude versions can read `AGENTS.md` directly when no project `CLAUDE.md` or
+nested `AGENTS.md` files. Put the [same `CLAUDE.md` shim](#write-an-import-shim) beside each nested
+file in that layout. Current Claude versions can read `AGENTS.md` directly when no project `CLAUDE.md` or
 `CLAUDE.local.md` takes precedence; verify the configured behavior before removing shims.
 [Claude discovery and imports](https://code.claude.com/docs/en/memory#when-claude-code-reads-agentsmd).
 
@@ -93,14 +93,26 @@ loads the applicable rules. A passing size check alone does not prove discovery 
 
 | Tool | File it reads | How to wire it |
 | --- | --- | --- |
-| Codex / Cursor / Gemini / generic | `AGENTS.md` | Read natively — no shim needed. |
-| Claude Code | `CLAUDE.md` | One-line **shim**: a single `@AGENTS.md` line (Claude expands `@`-includes), so there is one source, not two. |
-| Gemini CLI | `GEMINI.md` | Same shim approach — include `AGENTS.md` rather than duplicating it. |
+| Codex / Cursor | `AGENTS.md` | Read natively. |
+| Claude Code | `CLAUDE.md` | For repositories using `CLAUDE.md`, import the adjacent `AGENTS.md` with the shim below. |
+| Gemini CLI | `GEMINI.md` by default | Import the adjacent `AGENTS.md` with the shim below, or configure `context.fileName` to read `AGENTS.md` directly. |
 | GitHub Copilot — code review | `AGENTS.md` | Read natively ([since 2026-06-18](https://github.blog/changelog/2026-06-18-copilot-code-review-agents-md-support-and-ui-improvements/)) — no separate file needed. |
 | GitHub Copilot — coding agent / chat | `AGENTS.md` **plus** optional `.github/copilot-instructions.md` + `.github/instructions/**/*.instructions.md` | Reads `AGENTS.md`; an optional `copilot-instructions.md` adds always-on emphasis (see below). |
 
-**Shims need no upkeep.** A *shim* (`CLAUDE.md`, `GEMINI.md`) just includes the canonical file, so it
-never drifts. Everything else reads `AGENTS.md` directly.
+### Write an import shim
+
+Save this as `CLAUDE.md` or `GEMINI.md` alongside the `AGENTS.md` file to import:
+
+```markdown
+# Agent instructions
+
+@AGENTS.md
+```
+
+The heading gives the shim a document title for Markdown linters. The single relative import keeps
+the instructions in `AGENTS.md`.
+[Claude Code imports](https://code.claude.com/docs/en/memory#import-additional-files) ·
+[Gemini CLI context files and imports](https://geminicli.com/docs/cli/gemini-md/).
 
 ## Copilot now reads `AGENTS.md`
 
@@ -147,9 +159,8 @@ surest way never to go stale is one canonical home per rule, with no hand-mainta
 
 1. **Write `AGENTS.md`** — the small, tool-neutral core and guide index (sections above). Put detailed
    procedures in linked guides and directory-specific rules in nested instruction files.
-2. **Add shims** for include-capable tools you support:
-   - `CLAUDE.md` → a single line: `@AGENTS.md`; include nested shims where that layout requires them.
-   - `GEMINI.md` → include `AGENTS.md` the same way.
+2. **Add [import shims](#write-an-import-shim)** for `CLAUDE.md` and `GEMINI.md` where the tools you
+   support need them. Add nested shims alongside the applicable `AGENTS.md` files.
 3. **(Optional) `.github/copilot-instructions.md`** — only if you want a few always-on rules weighted
    highest for Copilot's coding agent; keep it a concise subset, not a dump of `AGENTS.md`.
 4. **(Optional) `.github/instructions/<area>.instructions.md`** with `applyTo:` globs for rules that
@@ -164,8 +175,8 @@ surest way never to go stale is one canonical home per rule, with no hand-mainta
 - ❌ Importing every guide with `@` and calling it on-demand — imports still load eagerly.
 - ❌ Assuming a nested `AGENTS.md` is visible to Claude when a root `CLAUDE.md` takes precedence —
   add the nested shim and verify discovery in the supported runtime.
-- ❌ Duplicating full `AGENTS.md` content into `CLAUDE.md`/`GEMINI.md` — use a one-line include
-  instead so there is a single source.
+- ❌ Duplicating full `AGENTS.md` content into `CLAUDE.md`/`GEMINI.md` — use the heading and single
+  relative import shown above.
 - ❌ Keeping a `.github/copilot-instructions.md` that just **duplicates** `AGENTS.md` — now that
   Copilot reads `AGENTS.md`, a full copy is pure drift risk; drop it, or trim it to a small focused subset.
 - ❌ Putting *new* canonical guidance in a kept `copilot-instructions.md` — durable rules belong in

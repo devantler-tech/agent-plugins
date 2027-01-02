@@ -43,7 +43,10 @@ see [validation](validation.md).
 
 ## Install a released version
 
-Consumers can pin a release tag. For a skills-only smoke test in a disposable directory:
+To install `agentic-engineering` from a specific release,
+[pin a marketplace release in Codex](installation.md#pin-a-marketplace-release-in-codex).
+
+For a skills-only smoke test in a disposable directory:
 
 ```sh
 gh skill install devantler-tech/agent-plugins \
